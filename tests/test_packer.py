@@ -1,6 +1,6 @@
 from corpus.packer import pack_directory
 from corpus.analysis import parse_findings
-from corpus.storage import ScanStore, compare_findings
+from corpus.storage import ScanStore, compare_documents, compare_findings
 
 
 def test_pack_directory_is_deterministic_and_ignores_build_outputs(tmp_path):
@@ -42,3 +42,7 @@ def test_scan_store_round_trips_findings_and_classifies_rescans(tmp_path):
     assert loaded.findings == (finding,)
     comparison = compare_findings((finding,), ())
     assert comparison["resolved"][0]["id"] == "f1"
+    assert compare_documents(({"path": "a.txt", "sha256": "old"},),
+                             ({"path": "a.txt", "sha256": "new"}, {"path": "b.txt", "sha256": "new"})) == {
+        "added": ["b.txt"], "removed": [], "changed": ["a.txt"], "unchanged": [],
+    }

@@ -111,3 +111,16 @@ def compare_findings(previous: tuple[Finding, ...] | None, current: tuple[Findin
         if finding_id not in after:
             result["resolved"].append(finding.to_dict())
     return result
+
+
+def compare_documents(previous: tuple[dict[str, object], ...] | None,
+                      current: tuple[dict[str, object], ...]) -> dict[str, list[str]]:
+    """Classify source paths by content hash between consecutive packs."""
+    before = {str(item["path"]): str(item["sha256"]) for item in (previous or ())}
+    after = {str(item["path"]): str(item["sha256"]) for item in current}
+    return {
+        "added": sorted(path for path in after if path not in before),
+        "removed": sorted(path for path in before if path not in after),
+        "changed": sorted(path for path in after if path in before and after[path] != before[path]),
+        "unchanged": sorted(path for path in after if path in before and after[path] == before[path]),
+    }

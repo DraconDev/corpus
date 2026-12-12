@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from .packer import pack_directory
 from .analysis import analyze_with_savant
-from .storage import ScanStore, compare_findings
+from .storage import ScanStore, compare_documents, compare_findings
 
 app = FastAPI(title="Corpus", version="0.1.0")
 store = ScanStore()
@@ -53,7 +53,11 @@ def analyze(request: PreviewRequest) -> dict[str, object]:
         previous = store.latest_for_root(pack.root)
         findings = analyze_with_savant(pack)
         saved = store.save(pack, findings)
-        comparison = compare_findings(previous.findings if previous else None, findings)
+        comparison = {
+            "files": compare_documents(previous.documents if previous else None,
+                                        tuple(document.to_dict() for document in pack.documents)),
+            "findings": compare_findings(previous.findings if previous else None, findings),
+        }
         return {"scan_id": saved.id, "fingerprint": saved.fingerprint,
                 "findings": [finding.to_dict() for finding in findings], "comparison": comparison}
     except (ValueError, RuntimeError) as exc:
