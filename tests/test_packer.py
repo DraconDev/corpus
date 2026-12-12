@@ -120,3 +120,9 @@ def test_fixture_findings_are_cited_to_the_packed_document(tmp_path):
     finding = fixture_findings(pack_directory(tmp_path))[0]
     assert finding.paths == ("README.md",)
     assert finding.evidence == ("README.md: First line",)
+
+
+def test_fixture_finds_demo_port_contradiction():
+    findings = fixture_findings(pack_directory("demo", mode="docs"))
+    assert findings[0].id == "fixture-port-drift"
+    assert set(findings[0].paths) == {"README.md", "config.yaml", "src/service.py"}

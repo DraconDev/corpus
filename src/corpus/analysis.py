@@ -107,6 +107,21 @@ def fixture_findings(pack: PackResult) -> tuple[Finding, ...]:
     """Return a deterministic local finding for UI and integration demos."""
     if not pack.documents:
         return ()
+    port_documents = {
+        document.path: document for document in pack.documents
+        if "8080" in document.content or "8081" in document.content
+    }
+    if any("8080" in document.content for document in port_documents.values()) and any("8081" in document.content for document in port_documents.values()):
+        evidence = tuple(
+            f"{path}: {next(line.strip() for line in document.content.splitlines() if '8080' in line or '8081' in line)}"
+            for path, document in port_documents.items()
+        )
+        return (Finding(
+            id="fixture-port-drift", severity="high", category="contradiction",
+            summary="Service port is inconsistent across the corpus",
+            explanation="The demo corpus contains both port 8080 and port 8081. A deployment using one value can disagree with its documentation or configuration.",
+            paths=tuple(port_documents), evidence=evidence, confidence="high",
+        ),)
     document = pack.documents[0]
     first_line = document.content.splitlines()[0][:160] if document.content.splitlines() else "(empty file)"
     return (Finding(
