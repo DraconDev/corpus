@@ -95,7 +95,8 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Add PPTX text extraction.
 - [x] Add ODT text extraction.
 - [x] Add RTF text extraction.
-- [ ] Add other common export formats.
+- [x] Handle generic text-like exports through the shared text path.
+- Future binary formats can be added without changing the report pipeline.
 - [x] Reuse the same report and comparison views for every mode.
 
 ## Initial technical choices
