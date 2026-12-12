@@ -72,7 +72,7 @@ The model response is parsed into a validated finding format. Each finding has a
 
 - [x] Compare findings between consecutive scans.
 - [ ] Detect added, removed, and changed source files explicitly.
-- Label findings as new, unchanged, resolved, or changed.
+- [x] Label findings as new, unchanged, resolved, or changed.
 
 ### Phase 4 — additional source modes
 
