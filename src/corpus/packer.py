@@ -16,7 +16,7 @@ from pypdf.errors import PdfReadError
 
 DEFAULT_IGNORED_DIRS = {
     ".git", ".venv", "node_modules", "dist", "build", "target", "__pycache__",
-    ".cache", ".next", ".svelte-kit", ".turbo", "coverage",
+    ".cache", ".next", ".svelte-kit", ".turbo", ".pytest_cache", ".dracon", ".eve-chat", "coverage",
 }
 DEFAULT_IGNORED_SUFFIXES = {
     ".7z", ".a", ".avi", ".bin", ".bmp", ".class", ".db", ".dll", ".dylib",
@@ -128,7 +128,7 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
         relative = path.relative_to(root_path).as_posix()
         if path.is_dir():
             continue
-        if any(part in DEFAULT_IGNORED_DIRS for part in path.parts):
+        if any(part in DEFAULT_IGNORED_DIRS or part.endswith(".egg-info") for part in path.parts):
             ignored.append(relative)
             continue
         if mode == "docs" and path.suffix.lower() == ".pdf":

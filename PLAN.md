@@ -59,6 +59,7 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Add a server-side adapter for one Savant request.
 - [x] Validate findings with file-path citations in the response contract.
 - [x] Include automated tests for packing and response parsing.
+- [x] Provide an offline fixture analyzer for end-to-end UI demos.
 - [ ] Run a live Savant smoke test with a configured API key.
 
 ### Phase 2 — usable web workspace
@@ -116,9 +117,9 @@ The model response is parsed into a validated finding format. Each finding has a
 
 ## Decisions still to record
 
-- Local service language and web framework
-- Savant API endpoint and authentication details
-- Tokenizer used for estimates and its known limitations
-- Exact default file exclusion rules
-- Storage format for scan results and fingerprints
-- Supported browser file-selection strategy
+- [x] Local service language and web framework
+- [x] Savant API endpoint and authentication details
+- [x] Token estimate method and its known limitations
+- [x] Exact default file exclusion rules
+- [x] Storage format for scan results and fingerprints
+- [x] Supported browser file-selection strategy
