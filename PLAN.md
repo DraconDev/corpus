@@ -92,7 +92,10 @@ The model response is parsed into a validated finding format. Each finding has a
 - The first implementation will use Python with FastAPI for the local HTTP service.
 - The first client will use served HTML, CSS, and browser JavaScript without a frontend build step. This keeps the demo easy to run while the interaction model is still being tested.
 - SQLite will store scan metadata, fingerprints, and findings in the local application data directory.
+- The Savant adapter uses `https://api.subq.ai/v1/chat/completions` with `SUBQ_API_KEY` and defaults to `subq-savant-1.4`.
 - The Savant integration must be isolated behind an adapter so request and response details can change without rewriting the scanner.
+- Token estimates use a transparent four-characters-per-token approximation. They are planning estimates, not billing counts.
+- The browser submits a local path to the local service. The first release does not upload corpus contents to a hosted frontend.
 - Scan artifacts should be stored in a local application data directory and kept separate from the scanned corpus.
 
 ## Acceptance criteria for the first demo
