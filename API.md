@@ -1,0 +1,41 @@
+# Local HTTP API
+
+The service binds to localhost by default and serves the browser client from `/`.
+
+## `POST /api/preview`
+
+Request body
+
+```json
+{"path":"/path/to/corpus","mode":"repo"}
+```
+
+`mode` accepts `repo`, `mail`, or `docs`.
+
+The response lists included documents, ignored paths, the estimated token count, and the corpus fingerprint. Previewing never calls Savant and never writes to the selected source.
+
+## `POST /api/analyze/start`
+
+Starts a background analysis job and returns its `job_id`.
+
+The job packs the selected corpus, sends one request through the Savant adapter, validates cited findings, persists the scan, and computes comparison data against the prior scan for the same path and mode.
+
+## `GET /api/analyze/{job_id}`
+
+Returns `queued`, `running`, `completed`, `failed`, or `cancelled`. Completed jobs include findings and file and finding comparisons.
+
+## `POST /api/analyze/{job_id}/cancel`
+
+Requests cancellation. Queued jobs stop before analysis. Running jobs are marked cancelled when the worker returns and their results are not persisted.
+
+## `POST /api/history`
+
+Returns persisted scan summaries for a path and mode.
+
+## Errors
+
+- `400` means the request path or scan mode is invalid.
+- `404` means the job ID does not exist.
+- `502` means the Savant request or response failed.
+
+The service stores scan data under the configured `CORPUS_DB` path or under the user’s local application data directory. It does not write into the selected corpus.

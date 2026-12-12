@@ -22,6 +22,8 @@ The implementation plan, architecture, delivery phases, and first-demo acceptanc
 
 The repeatable browser and terminal demonstration steps are in [DEMO.md](DEMO.md).
 
+The local endpoint contract is in [API.md](API.md).
+
 ## Development status
 
 The first vertical slice now includes deterministic repository packing, repository, mail, and document-folder modes, PDF, DOCX, PPTX, ODT, and RTF text extraction, source-only default exclusions, token estimates, content fingerprints, a browser preview endpoint, cancellable analysis jobs, a Savant adapter, validated findings parsing, local SQLite persistence, rescan comparison, and a browser report view with file severity markers. A live smoke test and remaining format support are next.
