@@ -18,6 +18,8 @@ Corpus is planned as a local web application. A small local service handles file
 
 The scanner is read-only. It reports findings with source paths and evidence, while the person using it decides what to change.
 
+The implementation plan, architecture, delivery phases, and first-demo acceptance criteria are in [PLAN.md](PLAN.md).
+
 ## Modes (same packer, different corpus)
 
 - **Repo** (first demo, browser file-tree markup for risk, staleness, and unguarded paths) — read-only, never edits
