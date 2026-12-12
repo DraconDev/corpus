@@ -1,9 +1,13 @@
 from corpus.packer import pack_directory
 from corpus.analysis import fixture_findings, parse_findings
+from corpus.analysis import analyze_with_savant
 from corpus.storage import ScanStore, compare_documents, compare_findings
 from corpus.jobs import JobManager
 import time
 import zipfile
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
 def test_pack_directory_is_deterministic_and_ignores_build_outputs(tmp_path):
@@ -27,6 +31,19 @@ def test_pack_directory_is_deterministic_and_ignores_build_outputs(tmp_path):
     assert ".pytest_cache/junk.txt" in first.ignored
     assert "pkg.egg-info/junk.txt" in first.ignored
     assert ".env" in first.ignored
+
+
+def test_pack_directory_does_not_follow_symlinked_files(tmp_path):
+    outside = tmp_path.parent / "outside-secret.txt"
+    outside.write_text("private", encoding="utf-8")
+    link = tmp_path / "linked.txt"
+    try:
+        link.symlink_to(outside)
+    except OSError:
+        return
+    result = pack_directory(tmp_path)
+    assert result.documents == ()
+    assert result.ignored == ("linked.txt",)
 
 
 def test_parse_findings_requires_citations_and_preserves_evidence():
@@ -126,3 +143,43 @@ def test_fixture_finds_demo_port_contradiction():
     findings = fixture_findings(pack_directory("demo", mode="docs"))
     assert findings[0].id == "fixture-port-drift"
     assert set(findings[0].paths) == {"README.md", "config.yaml", "src/service.py"}
+
+
+def test_savant_adapter_sends_chat_request_and_validates_response(tmp_path, monkeypatch):
+    received: dict[str, object] = {}
+    response_content = json.dumps({"findings": [{
+        "id": "remote-1", "severity": "medium", "category": "drift",
+        "summary": "Mismatch", "explanation": "Values differ", "paths": ["README.md"],
+        "evidence": ["README.md:1"], "confidence": "high",
+    }]})
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802
+            received["authorization"] = self.headers.get("Authorization")
+            length = int(self.headers["Content-Length"])
+            received["body"] = json.loads(self.rfile.read(length))
+            payload = {"choices": [{"message": {"content": response_content}}]}
+            encoded = json.dumps(payload).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(encoded)))
+            self.end_headers()
+            self.wfile.write(encoded)
+
+        def log_message(self, *_args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    monkeypatch.setenv("SUBQ_API_KEY", "test-key")
+    monkeypatch.setenv("SUBQ_API_URL", f"http://127.0.0.1:{server.server_port}/v1/chat/completions")
+    try:
+        (tmp_path / "README.md").write_text("one\n", encoding="utf-8")
+        findings = analyze_with_savant(pack_directory(tmp_path))
+    finally:
+        server.shutdown()
+        thread.join(timeout=2)
+    assert findings[0].id == "remote-1"
+    assert received["authorization"] == "Bearer test-key"
+    assert received["body"]["model"] == "subq-savant-1.4"

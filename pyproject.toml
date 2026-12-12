@@ -15,6 +15,7 @@ dependencies = [
 
 [project.scripts]
 corpus = "corpus.app:main"
+corpus-smoke = "corpus.smoke:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
