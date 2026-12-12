@@ -49,11 +49,12 @@ def test_scan_store_round_trips_findings_and_classifies_rescans(tmp_path):
 
 
 def test_mail_mode_normalizes_eml_and_deduplicates_message_ids(tmp_path):
-    message = "Message-ID: <one@example.test>\nSubject: Status\nFrom: a@example.test\n\nThe body.\n"
+    message = "Message-ID: <one@example.test>\nSubject: Status\nFrom: a@example.test\n\n> old reply\nThe body.\n"
     (tmp_path / "one.eml").write_text(message, encoding="utf-8")
     (tmp_path / "copy.eml").write_text(message, encoding="utf-8")
     result = pack_directory(tmp_path, mode="mail")
     assert len(result.documents) == 1
     assert result.documents[0].source_type == "mail"
     assert "Subject: Status" in result.documents[0].content
+    assert "old reply" not in result.documents[0].content
     assert result.ignored in (("one.eml",), ("copy.eml",))
