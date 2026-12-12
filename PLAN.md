@@ -82,8 +82,9 @@ The model response is parsed into a validated finding format. Each finding has a
 
 ## Initial technical choices
 
-- A small local HTTP service serves the web client and owns the scan workflow.
-- The first client should use ordinary browser technologies so it can run on common platforms without a native GUI build.
+- The first implementation will use Python with FastAPI for the local HTTP service.
+- The first client will use served HTML, CSS, and browser JavaScript without a frontend build step. This keeps the demo easy to run while the interaction model is still being tested.
+- SQLite will store scan metadata, fingerprints, and findings in the local application data directory.
 - The Savant integration must be isolated behind an adapter so request and response details can change without rewriting the scanner.
 - Scan artifacts should be stored in a local application data directory and kept separate from the scanned corpus.
 
