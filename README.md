@@ -22,7 +22,7 @@ The implementation plan, architecture, delivery phases, and first-demo acceptanc
 
 ## Development status
 
-The first vertical slice now includes deterministic repository packing, default source exclusions, token estimates, content fingerprints, a browser preview endpoint, a Savant adapter, and validated findings parsing. Persistence and the full report UI are next.
+The first vertical slice now includes deterministic repository packing, default source exclusions, token estimates, content fingerprints, a browser preview endpoint, a Savant adapter, validated findings parsing, and local SQLite persistence with rescan comparison. The full report UI is next.
 
 To work on the packer locally, run `PYTHONPATH=src python3 -m pytest -q`. The web app uses the dependencies declared in `pyproject.toml` and starts with `corpus` after installation.
 
