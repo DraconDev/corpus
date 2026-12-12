@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -12,9 +11,31 @@ from pydantic import BaseModel
 from .packer import pack_directory
 from .analysis import analyze_with_savant
 from .storage import ScanStore, compare_documents, compare_findings
+from .jobs import Job, JobManager
 
 app = FastAPI(title="Corpus", version="0.1.0")
 store = ScanStore()
+job_requests: dict[str, tuple[str, str]] = {}
+
+
+def _run_analysis(job: Job) -> dict[str, object]:
+    path, mode = job_requests[job.id]
+    pack = pack_directory(path, mode)
+    previous = store.latest_for_root(pack.root, mode)
+    findings = analyze_with_savant(pack)
+    if job.cancel_requested:
+        return {}
+    saved = store.save(pack, findings, mode)
+    comparison = {
+        "files": compare_documents(previous.documents if previous else None,
+                                    tuple(document.to_dict() for document in pack.documents)),
+        "findings": compare_findings(previous.findings if previous else None, findings),
+    }
+    return {"scan_id": saved.id, "fingerprint": saved.fingerprint,
+            "findings": [finding.to_dict() for finding in findings], "comparison": comparison}
+
+
+jobs = JobManager(_run_analysis)
 
 
 class PreviewRequest(BaseModel):
@@ -36,7 +57,9 @@ def index() -> str:
     function filterFindings(){const selected=document.querySelector('#finding-filter').value;document.querySelectorAll('.finding').forEach(item=>{item.style.display=selected==='all'||item.classList.contains(selected)?'block':'none'})}
     async function refreshHistory(path,mode){const r=await fetch('/api/history',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({path,mode})});const d=await r.json();if(!r.ok)return;document.querySelector('#history').innerHTML=d.history.length?d.history.map(x=>`<div>#${x.id} · ${new Date(x.created_at).toLocaleString()} · ~${x.token_estimate.toLocaleString()} tokens</div>`).join(''):'No scans yet.'}
     async function preview(){const out=document.querySelector('#out');out.textContent='Scanning…';document.querySelector('#findings').textContent='No analysis yet.';const path=document.querySelector('#path').value;const mode=document.querySelector('#mode').value;const r=await fetch('/api/preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({path,mode})});const d=await r.json();if(!r.ok){showError(d.detail);return}selectedPath=path;document.querySelector('#analyze').disabled=false;document.querySelector('#summary').textContent=`${d.documents.length} files included · ${d.ignored.length} ignored · ~${d.token_estimate.toLocaleString()} tokens`;document.querySelector('#files').innerHTML=d.documents.map(x=>`<li data-path='${x.path}'>${x.path}</li>`).join('');out.textContent=`Fingerprint: ${d.fingerprint}`;refreshHistory(path,mode)}
-    async function analyze(){const button=document.querySelector('#analyze');const box=document.querySelector('#findings');button.disabled=true;box.textContent='Sending one request to Savant…';const mode=document.querySelector('#mode').value;const r=await fetch('/api/analyze',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({path:selectedPath,mode})});const d=await r.json();button.disabled=false;if(!r.ok){box.textContent=d.detail;return}document.querySelector('#finding-filter').disabled=false;const fileChanges=d.comparison.files;const findingChanges=d.comparison.findings;const severity={};d.findings.forEach(f=>f.paths.forEach(path=>{severity[path]=severity[path]==='critical'||severity[path]==='high'?severity[path]:f.severity}));document.querySelectorAll('#files li').forEach(item=>{const level=severity[item.dataset.path];if(level)item.textContent=`${level.toUpperCase()} · ${item.dataset.path}`});const change=`<p class='muted'>Files: +${fileChanges.added.length} added · ~${fileChanges.changed.length} changed · −${fileChanges.removed.length} removed. Findings: ${findingChanges.new.length} new · ${findingChanges.changed.length} changed · ${findingChanges.resolved.length} resolved.</p>`;box.innerHTML=change+(d.findings.length?d.findings.map(f=>`<article class='finding ${f.severity}'><strong>${f.severity} · ${f.category}</strong><p>${f.summary}</p><p>${f.explanation}</p><small>${f.paths.join(', ')}</small><pre>${f.evidence.join('\\n')}</pre></article>`).join(''):'No findings returned.');refreshHistory(selectedPath,mode)}
+    async function analyze(){const button=document.querySelector('#analyze');const box=document.querySelector('#findings');button.disabled=true;box.textContent='Queueing one request to Savant…';const mode=document.querySelector('#mode').value;const r=await fetch('/api/analyze/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({path:selectedPath,mode})});const started=await r.json();if(!r.ok){button.disabled=false;box.textContent=started.detail;return}box.innerHTML=`<p>Analysis job ${started.job_id} is running.</p><button onclick="cancelJob('${started.job_id}')">Cancel</button>`;pollJob(started.job_id,mode)}
+    async function cancelJob(id){await fetch('/api/analyze/'+id+'/cancel',{method:'POST'});document.querySelector('#findings').textContent='Cancellation requested.'}
+    async function pollJob(id,mode){const r=await fetch('/api/analyze/'+id);const d=await r.json();if(d.status==='queued'||d.status==='running'){setTimeout(()=>pollJob(id,mode),750);return}const button=document.querySelector('#analyze');button.disabled=false;const box=document.querySelector('#findings');if(d.status!=='completed'){box.textContent=d.error||`Analysis ${d.status}.`;return}const result=d.result;document.querySelector('#finding-filter').disabled=false;const fileChanges=result.comparison.files;const findingChanges=result.comparison.findings;const severity={};result.findings.forEach(f=>f.paths.forEach(path=>{severity[path]=severity[path]==='critical'||severity[path]==='high'?severity[path]:f.severity}));document.querySelectorAll('#files li').forEach(item=>{const level=severity[item.dataset.path];if(level)item.textContent=`${level.toUpperCase()} · ${item.dataset.path}`});const change=`<p class='muted'>Files: +${fileChanges.added.length} added · ~${fileChanges.changed.length} changed · −${fileChanges.removed.length} removed. Findings: ${findingChanges.new.length} new · ${findingChanges.changed.length} changed · ${findingChanges.resolved.length} resolved.</p>`;box.innerHTML=change+(result.findings.length?result.findings.map(f=>`<article class='finding ${f.severity}'><strong>${f.severity} · ${f.category}</strong><p>${f.summary}</p><p>${f.explanation}</p><small>${f.paths.join(', ')}</small><pre>${f.evidence.join('\\n')}</pre></article>`).join(''):'No findings returned.');refreshHistory(selectedPath,mode)}
     </script>
     </body></html>"""
 
@@ -67,6 +90,37 @@ def analyze(request: PreviewRequest) -> dict[str, object]:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.post("/api/analyze/start")
+def start_analysis(request: PreviewRequest) -> dict[str, str]:
+    try:
+        pack_directory(request.path, request.mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    job = jobs.start(lambda item: job_requests.__setitem__(item.id, (request.path, request.mode)))
+    return {"job_id": job.id, "status": job.status}
+
+
+@app.get("/api/analyze/{job_id}")
+def analysis_status(job_id: str) -> dict[str, object]:
+    job = jobs.get(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Unknown analysis job")
+    result: dict[str, object] = {"job_id": job.id, "status": job.status}
+    if job.result is not None:
+        result["result"] = job.result
+    if job.error:
+        result["error"] = job.error
+    return result
+
+
+@app.post("/api/analyze/{job_id}/cancel")
+def cancel_analysis(job_id: str) -> dict[str, object]:
+    job = jobs.cancel(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Unknown analysis job")
+    return {"job_id": job.id, "status": job.status, "cancel_requested": job.cancel_requested}
 
 
 @app.post("/api/history")
