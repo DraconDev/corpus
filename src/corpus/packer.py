@@ -81,6 +81,32 @@ def _extract_docx(path: Path) -> str:
     return "\n".join(paragraphs)
 
 
+def _extract_pptx(path: Path) -> str:
+    texts: list[str] = []
+    with zipfile.ZipFile(path) as archive:
+        slide_names = sorted(name for name in archive.namelist() if name.startswith("ppt/slides/slide") and name.endswith(".xml"))
+        for name in slide_names:
+            root = ElementTree.fromstring(archive.read(name))
+            texts.extend(
+                node.text or "" for node in root.iter("{http://schemas.openxmlformats.org/drawingml/2006/main}t")
+            )
+    return "\n".join(text for text in texts if text)
+
+
+def _extract_odt(path: Path) -> str:
+    with zipfile.ZipFile(path) as archive:
+        xml = archive.read("content.xml")
+    root = ElementTree.fromstring(xml)
+    namespace = "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}"
+    paragraphs: list[str] = []
+    for tag in ("p", "h"):
+        paragraphs.extend(
+            "".join(node.text or "" for node in element.iter())
+            for element in root.iter(namespace + tag)
+        )
+    return "\n".join(text for text in paragraphs if text)
+
+
 def _mail_documents(root_path: Path) -> tuple[list[Document], list[str]]:
     documents: list[Document] = []
     ignored: list[str] = []
@@ -166,6 +192,30 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
         if mode == "docs" and path.suffix.lower() == ".docx":
             try:
                 content = _extract_docx(path)
+            except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+                ignored.append(relative)
+                continue
+            if not content.strip():
+                ignored.append(relative)
+                continue
+            digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+            documents.append(Document(relative, content, digest, len(content.encode("utf-8")), "document"))
+            continue
+        if mode == "docs" and path.suffix.lower() == ".pptx":
+            try:
+                content = _extract_pptx(path)
+            except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+                ignored.append(relative)
+                continue
+            if not content.strip():
+                ignored.append(relative)
+                continue
+            digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+            documents.append(Document(relative, content, digest, len(content.encode("utf-8")), "document"))
+            continue
+        if mode == "docs" and path.suffix.lower() == ".odt":
+            try:
+                content = _extract_odt(path)
             except (OSError, KeyError, ValueError, zipfile.BadZipFile):
                 ignored.append(relative)
                 continue

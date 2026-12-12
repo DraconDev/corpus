@@ -59,11 +59,13 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Produce a deterministic packed corpus and token count.
 - [x] Add a server-side adapter for one Savant request.
 - [x] Validate findings with file-path citations in the response contract.
+- [x] Reject findings without paths or evidence.
 - [x] Include automated tests for packing and response parsing.
 - [x] Test the Savant adapter against a local OpenAI-compatible mock endpoint.
 - [x] Add a reproducible credentialed smoke-test command.
 - [x] Provide an offline fixture analyzer for end-to-end UI demos.
 - [x] Include a deliberately inconsistent demo corpus for cross-file findings.
+- [x] Document repeatable offline and credentialed demo workflows.
 - [ ] Run a live Savant smoke test with a configured API key.
 
 ### Phase 2 — usable web workspace
@@ -89,6 +91,8 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Add document-folder handling for markdown and text folders.
 - [x] Add PDF text extraction.
 - [x] Add DOCX text extraction.
+- [x] Add PPTX text extraction.
+- [x] Add ODT text extraction.
 - [ ] Add other common export formats.
 - [x] Reuse the same report and comparison views for every mode.
 

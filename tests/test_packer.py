@@ -61,6 +61,14 @@ def test_parse_findings_requires_citations_and_preserves_evidence():
         assert "outside" in str(exc)
     else:
         raise AssertionError("uncited path was accepted")
+    try:
+        parse_findings('{"findings":[{"id":"f1","severity":"high","category":"drift",'
+                       '"summary":"Docs disagree","explanation":"The values differ",'
+                       '"paths":[],"evidence":[],"confidence":"high"}]}')
+    except ValueError as exc:
+        assert "path" in str(exc)
+    else:
+        raise AssertionError("empty finding citations were accepted")
 
 
 def test_scan_store_round_trips_findings_and_classifies_rescans(tmp_path):
@@ -110,6 +118,23 @@ def test_docs_mode_extracts_docx_text(tmp_path):
     result = pack_directory(tmp_path, mode="docs")
     assert result.documents[0].content == "Exported text"
     assert result.documents[0].source_type == "document"
+
+
+def test_docs_mode_extracts_pptx_slide_text(tmp_path):
+    xml = """<p:sld xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main'><p:cSld><a:t>Slide title</a:t></p:cSld></p:sld>"""
+    with zipfile.ZipFile(tmp_path / "slides.pptx", "w") as archive:
+        archive.writestr("ppt/slides/slide1.xml", xml)
+    result = pack_directory(tmp_path, mode="docs")
+    assert result.documents[0].content == "Slide title"
+    assert result.documents[0].source_type == "document"
+
+
+def test_docs_mode_extracts_odt_text(tmp_path):
+    xml = """<office:document-content xmlns:office='urn:oasis:names:tc:opendocument:xmlns:office:1.0' xmlns:text='urn:oasis:names:tc:opendocument:xmlns:text:1.0'><office:body><office:text><text:p>Open document text</text:p></office:text></office:body></office:document-content>"""
+    with zipfile.ZipFile(tmp_path / "notes.odt", "w") as archive:
+        archive.writestr("content.xml", xml)
+    result = pack_directory(tmp_path, mode="docs")
+    assert result.documents[0].content == "Open document text"
 
 
 def test_job_manager_completes_and_can_cancel_queued_work():

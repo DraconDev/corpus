@@ -56,10 +56,14 @@ def parse_findings(content: str, allowed_paths: set[str] | None = None) -> tuple
         evidence = item["evidence"]
         if not isinstance(paths, list) or not all(isinstance(path, str) for path in paths):
             raise ValueError(f"Finding {index} has invalid paths")
+        if not paths:
+            raise ValueError(f"Finding {index} must cite at least one path")
         if allowed_paths is not None and any(path not in allowed_paths for path in paths):
             raise ValueError(f"Finding {index} cites a path outside the scanned corpus")
         if not isinstance(evidence, list) or not all(isinstance(line, str) for line in evidence):
             raise ValueError(f"Finding {index} has invalid evidence")
+        if not evidence:
+            raise ValueError(f"Finding {index} must include evidence")
         findings.append(Finding(
             id=str(item.get("id", f"finding-{index}")),
             severity=str(item["severity"]), category=str(item["category"]),
