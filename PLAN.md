@@ -60,6 +60,7 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Validate findings with file-path citations in the response contract.
 - [x] Include automated tests for packing and response parsing.
 - [x] Provide an offline fixture analyzer for end-to-end UI demos.
+- [x] Include a deliberately inconsistent demo corpus for cross-file findings.
 - [ ] Run a live Savant smoke test with a configured API key.
 
 ### Phase 2 — usable web workspace

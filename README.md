@@ -26,6 +26,8 @@ The first vertical slice now includes deterministic repository packing, reposito
 
 To work on the packer locally, run `PYTHONPATH=src python3 -m pytest -q`. Install the web dependencies with `uv sync`, then start the local service with `SUBQ_API_KEY=... uv run corpus`. Open `http://127.0.0.1:8000` in a browser. For an offline end-to-end UI demo, use `CORPUS_ANALYZER=fixture uv run corpus`.
 
+The `demo/` directory contains a deliberately inconsistent miniature corpus. Point the app at it to demonstrate cross-file findings without scanning the project’s own implementation.
+
 ## Modes (same packer, different corpus)
 
 - **Repo** (first demo, browser file-tree markup for risk, staleness, and unguarded paths) — read-only, never edits
