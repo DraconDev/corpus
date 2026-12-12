@@ -76,12 +76,17 @@ def _mail_documents(root_path: Path) -> tuple[list[Document], list[str]]:
         try:
             if path.suffix.lower() == ".eml":
                 message = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
-                messages.append((message.get("Message-ID", "") or relative, message.get_body(preferencelist=("plain",)).get_content() if message.get_body(preferencelist=("plain",)) else str(message.get_payload())))
+                body = message.get_body(preferencelist=("plain",))
+                content = body.get_content() if body else str(message.get_payload())
+                headers = f"Subject: {message.get('Subject', '')}\nFrom: {message.get('From', '')}\nDate: {message.get('Date', '')}\n\n"
+                messages.append((message.get("Message-ID", "") or relative, headers + content))
             elif path.suffix.lower() in {".mbox", ".mailbox"}:
                 for message in mailbox.mbox(path):
                     parsed = BytesParser(policy=policy.default).parsebytes(bytes(message))
                     body = parsed.get_body(preferencelist=("plain",))
-                    messages.append((parsed.get("Message-ID", "") or hashlib.sha256(bytes(message)).hexdigest(), body.get_content() if body else str(parsed.get_payload())))
+                    content = body.get_content() if body else str(parsed.get_payload())
+                    headers = f"Subject: {parsed.get('Subject', '')}\nFrom: {parsed.get('From', '')}\nDate: {parsed.get('Date', '')}\n\n"
+                    messages.append((parsed.get("Message-ID", "") or hashlib.sha256(bytes(message)).hexdigest(), headers + content))
             else:
                 ignored.append(relative)
                 continue
