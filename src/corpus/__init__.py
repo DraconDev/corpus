@@ -1,0 +1,1 @@
+"""Corpus whole-corpus scanner."""
