@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import mailbox
 import mimetypes
+from email import policy
+from email.parser import BytesParser
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -27,6 +30,7 @@ class Document:
     content: str
     sha256: str
     bytes: int
+    source_type: str = "file"
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -60,10 +64,52 @@ def _is_text_file(path: Path) -> bool:
     }
 
 
-def pack_directory(root: str | Path) -> PackResult:
+def _mail_documents(root_path: Path) -> tuple[list[Document], list[str]]:
+    documents: list[Document] = []
+    ignored: list[str] = []
+    seen_messages: set[str] = set()
+    for path in sorted(root_path.rglob("*")):
+        if path.is_dir() or path.name.startswith("."):
+            continue
+        relative = path.relative_to(root_path).as_posix()
+        messages: list[tuple[str, str]] = []
+        try:
+            if path.suffix.lower() == ".eml":
+                message = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
+                messages.append((message.get("Message-ID", "") or relative, message.get_body(preferencelist=("plain",)).get_content() if message.get_body(preferencelist=("plain",)) else str(message.get_payload())))
+            elif path.suffix.lower() in {".mbox", ".mailbox"}:
+                for message in mailbox.mbox(path):
+                    parsed = BytesParser(policy=policy.default).parsebytes(bytes(message))
+                    body = parsed.get_body(preferencelist=("plain",))
+                    messages.append((parsed.get("Message-ID", "") or hashlib.sha256(bytes(message)).hexdigest(), body.get_content() if body else str(parsed.get_payload())))
+            else:
+                ignored.append(relative)
+                continue
+        except (OSError, ValueError, UnicodeError):
+            ignored.append(relative)
+            continue
+        for message_id, content in messages:
+            key = message_id.strip() or hashlib.sha256(content.encode("utf-8", errors="replace")).hexdigest()
+            if key in seen_messages:
+                ignored.append(relative)
+                continue
+            seen_messages.add(key)
+            normalized = f"Subject: {message.get('Subject', '')}\nFrom: {message.get('From', '')}\nDate: {message.get('Date', '')}\n\n{content}" if path.suffix.lower() == ".eml" else content
+            digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+            documents.append(Document(f"{relative}#{key}", normalized, digest, len(normalized.encode("utf-8")), "mail"))
+    return documents, ignored
+
+
+def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
     root_path = Path(root).expanduser().resolve()
     if not root_path.is_dir():
         raise ValueError(f"Not a directory: {root}")
+    if mode not in {"repo", "mail", "docs"}:
+        raise ValueError(f"Unknown scan mode: {mode}")
+
+    if mode == "mail":
+        documents, ignored = _mail_documents(root_path)
+        return _build_result(root_path, documents, ignored, mode)
 
     documents: list[Document] = []
     ignored: list[str] = []
@@ -86,11 +132,15 @@ def pack_directory(root: str | Path) -> PackResult:
             ignored.append(relative)
             continue
         digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
-        documents.append(Document(relative, content, digest, len(content.encode("utf-8"))))
+        documents.append(Document(relative, content, digest, len(content.encode("utf-8")), "document" if mode == "docs" else "file"))
 
+    return _build_result(root_path, documents, ignored, mode)
+
+
+def _build_result(root_path: Path, documents: list[Document], ignored: list[str], mode: str) -> PackResult:
     body = "\n\n".join(f"===== FILE: {doc.path} =====\n{doc.content}" for doc in documents)
     prompt = (
-        "Analyze the complete corpus below. Report contradictions, stale information, "
+        f"Analyze the complete {mode} corpus below. Report contradictions, stale information, "
         "incomplete changes, risks, and useful cross-file connections. Return findings "
         "with exact file paths and evidence.\n\n" + body
     )
