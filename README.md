@@ -22,7 +22,7 @@ The implementation plan, architecture, delivery phases, and first-demo acceptanc
 
 ## Development status
 
-The first vertical slice now includes deterministic repository packing, default source exclusions, token estimates, content fingerprints, a browser preview endpoint, a Savant adapter, validated findings parsing, local SQLite persistence, rescan comparison, and a browser report view with file severity markers. A live smoke test and the remaining workflow polish are next.
+The first vertical slice now includes deterministic repository packing, repository, mail, and document-folder modes, default source exclusions, token estimates, content fingerprints, a browser preview endpoint, a Savant adapter, validated findings parsing, local SQLite persistence, rescan comparison, and a browser report view with file severity markers. A live smoke test and the remaining workflow polish are next.
 
 To work on the packer locally, run `PYTHONPATH=src python3 -m pytest -q`. Install the web dependencies with `uv sync`, then start the local service with `SUBQ_API_KEY=... uv run corpus`. Open `http://127.0.0.1:8000` in a browser.
 

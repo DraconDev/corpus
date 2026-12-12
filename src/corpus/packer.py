@@ -94,7 +94,10 @@ def _mail_documents(root_path: Path) -> tuple[list[Document], list[str]]:
                 ignored.append(relative)
                 continue
             seen_messages.add(key)
-            normalized = f"Subject: {message.get('Subject', '')}\nFrom: {message.get('From', '')}\nDate: {message.get('Date', '')}\n\n{content}" if path.suffix.lower() == ".eml" else content
+            normalized = "\n".join(line for line in content.splitlines() if not line.lstrip().startswith(">"))
+            if not normalized.strip():
+                ignored.append(relative)
+                continue
             digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
             documents.append(Document(f"{relative}#{key}", normalized, digest, len(normalized.encode("utf-8")), "mail"))
     return documents, ignored
