@@ -164,7 +164,10 @@ def _mail_documents(root_path: Path) -> tuple[list[Document], list[str]]:
 
 
 def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
-    root_path = Path(root).expanduser().resolve()
+    requested_root = Path(root).expanduser()
+    if requested_root.is_symlink():
+        raise ValueError(f"Scan root must not be a symlink: {root}")
+    root_path = requested_root.resolve()
     if not root_path.is_dir():
         raise ValueError(f"Not a directory: {root}")
     if mode not in {"repo", "mail", "docs"}:

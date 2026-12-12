@@ -46,6 +46,22 @@ def test_pack_directory_does_not_follow_symlinked_files(tmp_path):
     assert result.ignored == ("linked.txt",)
 
 
+def test_pack_directory_rejects_symlinked_root(tmp_path):
+    real_root = tmp_path / "real"
+    real_root.mkdir()
+    alias = tmp_path / "alias"
+    try:
+        alias.symlink_to(real_root, target_is_directory=True)
+    except OSError:
+        return
+    try:
+        pack_directory(alias)
+    except ValueError as exc:
+        assert "symlink" in str(exc)
+    else:
+        raise AssertionError("symlinked scan root was accepted")
+
+
 def test_parse_findings_requires_citations_and_preserves_evidence():
     findings = parse_findings('{"findings":[{"id":"f1","severity":"high","category":"drift",'
                               '"summary":"Docs disagree","explanation":"The values differ",'

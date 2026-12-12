@@ -57,6 +57,7 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Scan one local repository directory.
 - [x] Exclude dependencies, build outputs, caches, binaries, and secrets by default.
 - [x] Exclude symlinks that could point outside the selected corpus.
+- [x] Reject a symlink as the selected scan root.
 - [x] Produce a deterministic packed corpus and token count.
 - [x] Add a server-side adapter for one Savant request.
 - [x] Validate findings with file-path citations in the response contract.
