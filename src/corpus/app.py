@@ -22,10 +22,17 @@ class PreviewRequest(BaseModel):
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
     return """<!doctype html><html><head><meta charset='utf-8'><title>Corpus</title>
-    <style>body{font:16px system-ui;max-width:900px;margin:3rem auto;padding:0 1rem}input{width:70%;padding:.6rem}button{padding:.6rem 1rem}pre{white-space:pre-wrap;background:#f4f4f4;padding:1rem}</style>
+    <style>body{font:16px system-ui;max-width:1100px;margin:3rem auto;padding:0 1rem;color:#202124}input{width:65%;padding:.6rem}button{padding:.6rem 1rem;margin-left:.4rem;cursor:pointer}.grid{display:grid;grid-template-columns:1fr 2fr;gap:1rem;margin-top:1.5rem}.panel{border:1px solid #ddd;border-radius:8px;padding:1rem;min-height:12rem}pre{white-space:pre-wrap;background:#f4f4f4;padding:1rem;overflow:auto}.muted{color:#666}.finding{border-left:4px solid #d97706;padding:.5rem .8rem;margin:.7rem 0;background:#fff7ed}.finding.critical,.finding.high{border-color:#dc2626;background:#fef2f2}ul{padding-left:1.3rem}</style>
     </head><body><h1>Corpus</h1><p>Preview a local source directory before analysis.</p>
-    <input id='path' placeholder='/path/to/repository'><button onclick='preview()'>Preview</button><pre id='out'></pre>
-    <script>async function preview(){const out=document.querySelector('#out');out.textContent='Scanning…';const r=await fetch('/api/preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({path:document.querySelector('#path').value})});const d=await r.json();out.textContent=r.ok?JSON.stringify({root:d.root,files:d.documents.map(x=>x.path),ignored:d.ignored.length,token_estimate:d.token_estimate,fingerprint:d.fingerprint},null,2):d.detail}</script>
+    <input id='path' placeholder='/path/to/repository'><button onclick='preview()'>Preview</button><button id='analyze' onclick='analyze()' disabled>Analyze with Savant</button>
+    <div class='grid'><section class='panel'><h2>Corpus</h2><p id='summary' class='muted'>Choose a directory to begin.</p><ul id='files'></ul></section><section class='panel'><h2>Findings</h2><div id='findings' class='muted'>No analysis yet.</div></section></div>
+    <pre id='out'></pre>
+    <script>
+    let selectedPath='';
+    function showError(message){document.querySelector('#out').textContent=message}
+    async function preview(){const out=document.querySelector('#out');out.textContent='Scanning…';document.querySelector('#findings').textContent='No analysis yet.';const path=document.querySelector('#path').value;const r=await fetch('/api/preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({path})});const d=await r.json();if(!r.ok){showError(d.detail);return}selectedPath=path;document.querySelector('#analyze').disabled=false;document.querySelector('#summary').textContent=`${d.documents.length} files included · ${d.ignored.length} ignored · ~${d.token_estimate.toLocaleString()} tokens`;document.querySelector('#files').innerHTML=d.documents.map(x=>`<li>${x.path}</li>`).join('');out.textContent=`Fingerprint: ${d.fingerprint}`}
+    async function analyze(){const box=document.querySelector('#findings');box.textContent='Sending one request to Savant…';const r=await fetch('/api/analyze',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({path:selectedPath})});const d=await r.json();if(!r.ok){box.textContent=d.detail;return}box.innerHTML=d.findings.length?d.findings.map(f=>`<article class='finding ${f.severity}'><strong>${f.severity} · ${f.category}</strong><p>${f.summary}</p><p>${f.explanation}</p><small>${f.paths.join(', ')}</small><pre>${f.evidence.join('\\n')}</pre></article>`).join(''):'No findings returned.'}
+    </script>
     </body></html>"""
 
 

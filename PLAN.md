@@ -56,9 +56,10 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Scan one local repository directory.
 - [x] Exclude dependencies, build outputs, caches, binaries, and secrets by default.
 - [x] Produce a deterministic packed corpus and token count.
-- Send one Savant request through a server-side adapter.
-- Render findings with file-path citations in the browser.
-- Include a fixture repository and automated tests for packing and response parsing.
+- [x] Add a server-side adapter for one Savant request.
+- [x] Validate findings with file-path citations in the response contract.
+- [x] Include automated tests for packing and response parsing.
+- [ ] Run a live Savant smoke test with a configured API key.
 
 ### Phase 2 — usable web workspace
 
