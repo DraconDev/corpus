@@ -1,0 +1,99 @@
+"""Savant adapter and validated finding parsing."""
+
+from __future__ import annotations
+
+import json
+import os
+import urllib.error
+import urllib.request
+from dataclasses import asdict, dataclass
+
+from .packer import PackResult
+
+
+@dataclass(frozen=True)
+class Finding:
+    id: str
+    severity: str
+    category: str
+    summary: str
+    explanation: str
+    paths: tuple[str, ...]
+    evidence: tuple[str, ...]
+    confidence: str
+
+    def to_dict(self) -> dict[str, object]:
+        return asdict(self) | {"paths": list(self.paths), "evidence": list(self.evidence)}
+
+
+def _json_content(response: dict[str, object]) -> str:
+    choices = response.get("choices")
+    if not isinstance(choices, list) or not choices:
+        raise ValueError("Savant response did not contain choices")
+    message = choices[0].get("message") if isinstance(choices[0], dict) else None
+    content = message.get("content") if isinstance(message, dict) else None
+    if not isinstance(content, str):
+        raise ValueError("Savant response did not contain text content")
+    return content
+
+
+def parse_findings(content: str) -> tuple[Finding, ...]:
+    cleaned = content.strip()
+    if cleaned.startswith("```"):
+        cleaned = cleaned.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+    payload = json.loads(cleaned)
+    raw_findings = payload.get("findings") if isinstance(payload, dict) else None
+    if not isinstance(raw_findings, list):
+        raise ValueError("Analysis response must contain a findings array")
+    findings: list[Finding] = []
+    for index, item in enumerate(raw_findings, start=1):
+        if not isinstance(item, dict):
+            raise ValueError(f"Finding {index} is not an object")
+        required = ("severity", "category", "summary", "explanation", "paths", "evidence", "confidence")
+        if any(key not in item for key in required):
+            raise ValueError(f"Finding {index} is missing required fields")
+        paths = item["paths"]
+        evidence = item["evidence"]
+        if not isinstance(paths, list) or not all(isinstance(path, str) for path in paths):
+            raise ValueError(f"Finding {index} has invalid paths")
+        if not isinstance(evidence, list) or not all(isinstance(line, str) for line in evidence):
+            raise ValueError(f"Finding {index} has invalid evidence")
+        findings.append(Finding(
+            id=str(item.get("id", f"finding-{index}")),
+            severity=str(item["severity"]), category=str(item["category"]),
+            summary=str(item["summary"]), explanation=str(item["explanation"]),
+            paths=tuple(paths), evidence=tuple(evidence), confidence=str(item["confidence"]),
+        ))
+    return tuple(findings)
+
+
+def analyze_with_savant(pack: PackResult) -> tuple[Finding, ...]:
+    api_key = os.environ.get("SUBQ_API_KEY")
+    if not api_key:
+        raise RuntimeError("SUBQ_API_KEY is not configured")
+    endpoint = os.environ.get("SUBQ_API_URL", "https://api.subq.ai/v1/chat/completions")
+    model = os.environ.get("SUBQ_MODEL", "subq-savant-1.4")
+    instruction = (
+        "Return JSON only in this shape: {\"findings\":[{\"id\":\"...\","
+        "\"severity\":\"low|medium|high|critical\",\"category\":\"...\","
+        "\"summary\":\"...\",\"explanation\":\"...\",\"paths\":[\"...\"],"
+        "\"evidence\":[\"short exact excerpts or line references\"],"
+        "\"confidence\":\"low|medium|high\"}]}"
+    )
+    body = json.dumps({
+        "model": model,
+        "messages": [{"role": "system", "content": instruction}, {"role": "user", "content": pack.prompt}],
+        "max_tokens": 16000,
+    }).encode()
+    request = urllib.request.Request(endpoint, data=body, headers={
+        "Authorization": f"Bearer {api_key}", "Content-Type": "application/json",
+    })
+    try:
+        with urllib.request.urlopen(request, timeout=900) as response:
+            payload = json.load(response)
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Savant request failed with HTTP {exc.code}: {detail}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"Savant request failed: {exc.reason}") from exc
+    return parse_findings(_json_content(payload))

@@ -20,6 +20,12 @@ The scanner is read-only. It reports findings with source paths and evidence, wh
 
 The implementation plan, architecture, delivery phases, and first-demo acceptance criteria are in [PLAN.md](PLAN.md).
 
+## Development status
+
+The first vertical slice now includes deterministic repository packing, default source exclusions, token estimates, content fingerprints, and a browser preview endpoint. The Savant adapter, findings schema, persistence, and full report UI are next.
+
+To work on the packer locally, run `PYTHONPATH=src python3 -m pytest -q`. The web app uses the dependencies declared in `pyproject.toml` and starts with `corpus` after installation.
+
 ## Modes (same packer, different corpus)
 
 - **Repo** (first demo, browser file-tree markup for risk, staleness, and unguarded paths) — read-only, never edits

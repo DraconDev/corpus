@@ -53,9 +53,9 @@ The model response is parsed into a validated finding format. Each finding has a
 
 ### Phase 1 — repository scanning vertical slice
 
-- Scan one local repository directory.
-- Exclude dependencies, build outputs, caches, binaries, and secrets by default.
-- Produce a deterministic packed corpus and token count.
+- [x] Scan one local repository directory.
+- [x] Exclude dependencies, build outputs, caches, binaries, and secrets by default.
+- [x] Produce a deterministic packed corpus and token count.
 - Send one Savant request through a server-side adapter.
 - Render findings with file-path citations in the browser.
 - Include a fixture repository and automated tests for packing and response parsing.

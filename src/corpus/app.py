@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from .packer import pack_directory
+from .analysis import analyze_with_savant
 
 app = FastAPI(title="Corpus", version="0.1.0")
 
@@ -34,6 +35,15 @@ def preview(request: PreviewRequest) -> dict[str, object]:
         return pack_directory(request.path).to_dict()
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/analyze")
+def analyze(request: PreviewRequest) -> dict[str, object]:
+    try:
+        findings = analyze_with_savant(pack_directory(request.path))
+        return {"findings": [finding.to_dict() for finding in findings]}
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 def main() -> None:
