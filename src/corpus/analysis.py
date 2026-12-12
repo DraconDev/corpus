@@ -37,7 +37,7 @@ def _json_content(response: dict[str, object]) -> str:
     return content
 
 
-def parse_findings(content: str) -> tuple[Finding, ...]:
+def parse_findings(content: str, allowed_paths: set[str] | None = None) -> tuple[Finding, ...]:
     cleaned = content.strip()
     if cleaned.startswith("```"):
         cleaned = cleaned.split("\n", 1)[1].rsplit("```", 1)[0].strip()
@@ -56,6 +56,8 @@ def parse_findings(content: str) -> tuple[Finding, ...]:
         evidence = item["evidence"]
         if not isinstance(paths, list) or not all(isinstance(path, str) for path in paths):
             raise ValueError(f"Finding {index} has invalid paths")
+        if allowed_paths is not None and any(path not in allowed_paths for path in paths):
+            raise ValueError(f"Finding {index} cites a path outside the scanned corpus")
         if not isinstance(evidence, list) or not all(isinstance(line, str) for line in evidence):
             raise ValueError(f"Finding {index} has invalid evidence")
         findings.append(Finding(
@@ -68,6 +70,8 @@ def parse_findings(content: str) -> tuple[Finding, ...]:
 
 
 def analyze_with_savant(pack: PackResult) -> tuple[Finding, ...]:
+    if os.environ.get("CORPUS_ANALYZER") == "fixture":
+        return fixture_findings(pack)
     api_key = os.environ.get("SUBQ_API_KEY")
     if not api_key:
         raise RuntimeError("SUBQ_API_KEY is not configured")
@@ -96,4 +100,17 @@ def analyze_with_savant(pack: PackResult) -> tuple[Finding, ...]:
         raise RuntimeError(f"Savant request failed with HTTP {exc.code}: {detail}") from exc
     except urllib.error.URLError as exc:
         raise RuntimeError(f"Savant request failed: {exc.reason}") from exc
-    return parse_findings(_json_content(payload))
+    return parse_findings(_json_content(payload), {document.path for document in pack.documents})
+
+
+def fixture_findings(pack: PackResult) -> tuple[Finding, ...]:
+    """Return a deterministic local finding for UI and integration demos."""
+    if not pack.documents:
+        return ()
+    document = pack.documents[0]
+    first_line = document.content.splitlines()[0][:160] if document.content.splitlines() else "(empty file)"
+    return (Finding(
+        id="fixture-smoke-1", severity="low", category="demo",
+        summary="Fixture analysis completed", explanation="This finding proves the full local scan and report path without making a network request.",
+        paths=(document.path,), evidence=(f"{document.path}: {first_line}",), confidence="high",
+    ),)

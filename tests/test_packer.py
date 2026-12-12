@@ -1,5 +1,5 @@
 from corpus.packer import pack_directory
-from corpus.analysis import parse_findings
+from corpus.analysis import fixture_findings, parse_findings
 from corpus.storage import ScanStore, compare_documents, compare_findings
 from corpus.jobs import JobManager
 import time
@@ -29,6 +29,14 @@ def test_parse_findings_requires_citations_and_preserves_evidence():
                               '"confidence":"high"}]}')
     assert findings[0].paths == ("README.md", "config.yaml")
     assert findings[0].evidence == ("README.md:3",)
+    try:
+        parse_findings('{"findings":[{"id":"f1","severity":"high","category":"drift",'
+                       '"summary":"Docs disagree","explanation":"The values differ",'
+                       '"paths":["outside.txt"],"evidence":["outside.txt:3"],"confidence":"high"}]}', {"README.md"})
+    except ValueError as exc:
+        assert "outside" in str(exc)
+    else:
+        raise AssertionError("uncited path was accepted")
 
 
 def test_scan_store_round_trips_findings_and_classifies_rescans(tmp_path):
@@ -89,3 +97,10 @@ def test_job_manager_completes_and_can_cancel_queued_work():
             break
         time.sleep(0.01)
     assert blocked.get(queued.id).status == "cancelled"
+
+
+def test_fixture_findings_are_cited_to_the_packed_document(tmp_path):
+    (tmp_path / "README.md").write_text("First line\n", encoding="utf-8")
+    finding = fixture_findings(pack_directory(tmp_path))[0]
+    assert finding.paths == ("README.md",)
+    assert finding.evidence == ("README.md: First line",)
