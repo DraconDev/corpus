@@ -82,7 +82,8 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Add email export normalization for mbox and eml files.
 - [x] Strip quoted reply chains and deduplicate repeated messages.
 - [x] Add document-folder handling for markdown and text folders.
-- [ ] Add PDF extraction and other common export formats.
+- [x] Add PDF text extraction.
+- [ ] Add other common export formats.
 - [x] Reuse the same report and comparison views for every mode.
 
 ## Initial technical choices

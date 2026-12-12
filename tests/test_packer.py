@@ -60,3 +60,10 @@ def test_mail_mode_normalizes_eml_and_deduplicates_message_ids(tmp_path):
     assert "Subject: Status" in result.documents[0].content
     assert "old reply" not in result.documents[0].content
     assert result.ignored in (("one.eml",), ("copy.eml",))
+
+
+def test_docs_mode_ignores_unextractable_pdf_without_touching_source(tmp_path):
+    (tmp_path / "empty.pdf").write_bytes(b"not a pdf")
+    result = pack_directory(tmp_path, mode="docs")
+    assert result.documents == ()
+    assert result.ignored == ("empty.pdf",)

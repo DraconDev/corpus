@@ -10,6 +10,9 @@ from email.parser import BytesParser
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from pypdf import PdfReader
+from pypdf.errors import PdfReadError
+
 
 DEFAULT_IGNORED_DIRS = {
     ".git", ".venv", "node_modules", "dist", "build", "target", "__pycache__",
@@ -127,6 +130,18 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
             continue
         if any(part in DEFAULT_IGNORED_DIRS for part in path.parts):
             ignored.append(relative)
+            continue
+        if mode == "docs" and path.suffix.lower() == ".pdf":
+            try:
+                content = "\n\n".join(page.extract_text() or "" for page in PdfReader(path).pages)
+            except (OSError, ValueError, PdfReadError):
+                ignored.append(relative)
+                continue
+            if not content.strip():
+                ignored.append(relative)
+                continue
+            digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+            documents.append(Document(relative, content, digest, len(content.encode("utf-8")), "document"))
             continue
         if path.name in DEFAULT_IGNORED_NAMES or path.suffix.lower() in DEFAULT_IGNORED_SUFFIXES:
             ignored.append(relative)
