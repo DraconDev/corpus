@@ -63,7 +63,7 @@ The model response is parsed into a validated finding format. Each finding has a
 
 ### Phase 2 — usable web workspace
 
-- [x] Add a file tree with the selected source files.
+- [x] Add a file tree with finding severity markers.
 - Add scan progress, cancellation, and clear error states.
 - Add finding filters and an evidence panel.
 - [x] Persist scan metadata, fingerprints, and findings locally.
