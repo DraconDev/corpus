@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import mailbox
 import mimetypes
+import re
 import zipfile
 from xml.etree import ElementTree
 from email import policy
@@ -105,6 +106,14 @@ def _extract_odt(path: Path) -> str:
             for element in root.iter(namespace + tag)
         )
     return "\n".join(text for text in paragraphs if text)
+
+
+def _extract_rtf(path: Path) -> str:
+    raw = path.read_text(encoding="latin-1")
+    raw = raw.replace("\\par ", "\n").replace("\\line ", "\n")
+    raw = re.sub(r"\\'[0-9a-fA-F]{2}", "", raw)
+    raw = re.sub(r"\\[a-zA-Z]+-?\d* ?", "", raw)
+    return re.sub(r"[{}]", "", raw).strip()
 
 
 def _mail_documents(root_path: Path) -> tuple[list[Document], list[str]]:
@@ -217,6 +226,18 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
             try:
                 content = _extract_odt(path)
             except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+                ignored.append(relative)
+                continue
+            if not content.strip():
+                ignored.append(relative)
+                continue
+            digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+            documents.append(Document(relative, content, digest, len(content.encode("utf-8")), "document"))
+            continue
+        if mode == "docs" and path.suffix.lower() == ".rtf":
+            try:
+                content = _extract_rtf(path)
+            except (OSError, UnicodeError):
                 ignored.append(relative)
                 continue
             if not content.strip():

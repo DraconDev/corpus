@@ -94,6 +94,7 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Add DOCX text extraction.
 - [x] Add PPTX text extraction.
 - [x] Add ODT text extraction.
+- [x] Add RTF text extraction.
 - [ ] Add other common export formats.
 - [x] Reuse the same report and comparison views for every mode.
 

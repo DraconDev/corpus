@@ -137,6 +137,12 @@ def test_docs_mode_extracts_odt_text(tmp_path):
     assert result.documents[0].content == "Open document text"
 
 
+def test_docs_mode_extracts_rtf_text(tmp_path):
+    (tmp_path / "notes.rtf").write_text(r"{\rtf1\ansi Corpus report\par Second line}", encoding="latin-1")
+    result = pack_directory(tmp_path, mode="docs")
+    assert result.documents[0].content == "Corpus report\nSecond line"
+
+
 def test_job_manager_completes_and_can_cancel_queued_work():
     manager = JobManager(lambda job: {"ok": True})
     job = manager.start()
