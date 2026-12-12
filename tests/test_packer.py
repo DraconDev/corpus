@@ -1,5 +1,6 @@
 from corpus.packer import pack_directory
 from corpus.analysis import parse_findings
+from corpus.storage import ScanStore, compare_findings
 
 
 def test_pack_directory_is_deterministic_and_ignores_build_outputs(tmp_path):
@@ -26,3 +27,18 @@ def test_parse_findings_requires_citations_and_preserves_evidence():
                               '"confidence":"high"}]}')
     assert findings[0].paths == ("README.md", "config.yaml")
     assert findings[0].evidence == ("README.md:3",)
+
+
+def test_scan_store_round_trips_findings_and_classifies_rescans(tmp_path):
+    pack = pack_directory(tmp_path)
+    finding = parse_findings('{"findings":[{"id":"f1","severity":"high","category":"drift",'
+                             '"summary":"Docs disagree","explanation":"The values differ",'
+                             '"paths":["README.md"],"evidence":["README.md:3"],"confidence":"high"}]}')[0]
+    store = ScanStore(tmp_path / "scans.sqlite3")
+    saved = store.save(pack, (finding,))
+    loaded = store.latest_for_root(pack.root)
+    assert loaded is not None
+    assert loaded.id == saved.id
+    assert loaded.findings == (finding,)
+    comparison = compare_findings((finding,), ())
+    assert comparison["resolved"][0]["id"] == "f1"

@@ -1,0 +1,113 @@
+"""Local SQLite persistence for scan metadata and findings."""
+
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .analysis import Finding
+from .packer import PackResult
+
+
+@dataclass(frozen=True)
+class ScanRecord:
+    id: int
+    root: str
+    fingerprint: str
+    token_estimate: int
+    created_at: str
+    documents: tuple[dict[str, object], ...]
+    findings: tuple[Finding, ...]
+
+
+def default_database_path() -> Path:
+    configured = os.environ.get("CORPUS_DB")
+    if configured:
+        return Path(configured).expanduser()
+    return Path.home() / ".local" / "share" / "corpus" / "scans.sqlite3"
+
+
+class ScanStore:
+    def __init__(self, database_path: str | Path | None = None) -> None:
+        self.database_path = Path(database_path) if database_path else default_database_path()
+        self.database_path.parent.mkdir(parents=True, exist_ok=True)
+        with self._connect() as connection:
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS scans (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    root TEXT NOT NULL,
+                    fingerprint TEXT NOT NULL,
+                    token_estimate INTEGER NOT NULL,
+                    created_at TEXT NOT NULL,
+                    documents_json TEXT NOT NULL,
+                    findings_json TEXT NOT NULL
+                )
+            """)
+
+    def _connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.database_path)
+        connection.row_factory = sqlite3.Row
+        return connection
+
+    def latest_for_root(self, root: str) -> ScanRecord | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT * FROM scans WHERE root = ? ORDER BY id DESC LIMIT 1", (root,)
+            ).fetchone()
+        return self._record(row) if row else None
+
+    def save(self, pack: PackResult, findings: tuple[Finding, ...]) -> ScanRecord:
+        created_at = datetime.now(timezone.utc).isoformat()
+        documents = [document.to_dict() for document in pack.documents]
+        finding_data = [finding.to_dict() for finding in findings]
+        with self._connect() as connection:
+            cursor = connection.execute(
+                """INSERT INTO scans
+                   (root, fingerprint, token_estimate, created_at, documents_json, findings_json)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (pack.root, pack.fingerprint, pack.token_estimate, created_at,
+                 json.dumps(documents), json.dumps(finding_data)),
+            )
+            scan_id = int(cursor.lastrowid)
+        return ScanRecord(scan_id, pack.root, pack.fingerprint, pack.token_estimate, created_at,
+                          tuple(documents), findings)
+
+    @staticmethod
+    def _record(row: sqlite3.Row) -> ScanRecord:
+        raw_findings = json.loads(row["findings_json"])
+        findings = tuple(
+            Finding(
+                id=item["id"], severity=item["severity"], category=item["category"],
+                summary=item["summary"], explanation=item["explanation"],
+                paths=tuple(item["paths"]), evidence=tuple(item["evidence"]),
+                confidence=item["confidence"],
+            ) for item in raw_findings
+        )
+        return ScanRecord(
+            id=row["id"], root=row["root"], fingerprint=row["fingerprint"],
+            token_estimate=row["token_estimate"], created_at=row["created_at"],
+            documents=tuple(json.loads(row["documents_json"])), findings=findings,
+        )
+
+
+def compare_findings(previous: tuple[Finding, ...] | None, current: tuple[Finding, ...]) -> dict[str, list[dict[str, object]]]:
+    """Classify findings by stable id and content between consecutive scans."""
+    before = {finding.id: finding for finding in (previous or ())}
+    after = {finding.id: finding for finding in current}
+    result: dict[str, list[dict[str, object]]] = {"new": [], "unchanged": [], "changed": [], "resolved": []}
+    for finding_id, finding in after.items():
+        if finding_id not in before:
+            status = "new"
+        elif finding == before[finding_id]:
+            status = "unchanged"
+        else:
+            status = "changed"
+        result[status].append(finding.to_dict())
+    for finding_id, finding in before.items():
+        if finding_id not in after:
+            result["resolved"].append(finding.to_dict())
+    return result
