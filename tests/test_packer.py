@@ -40,6 +40,7 @@ def test_scan_store_round_trips_findings_and_classifies_rescans(tmp_path):
     assert loaded is not None
     assert loaded.id == saved.id
     assert loaded.findings == (finding,)
+    assert store.history_for_root(pack.root)[0]["id"] == saved.id
     comparison = compare_findings((finding,), ())
     assert comparison["resolved"][0]["id"] == "f1"
     assert compare_documents(({"path": "a.txt", "sha256": "old"},),

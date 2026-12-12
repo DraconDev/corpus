@@ -60,6 +60,14 @@ class ScanStore:
             ).fetchone()
         return self._record(row) if row else None
 
+    def history_for_root(self, root: str) -> list[dict[str, object]]:
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT id, fingerprint, token_estimate, created_at FROM scans WHERE root = ? ORDER BY id DESC",
+                (root,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
     def save(self, pack: PackResult, findings: tuple[Finding, ...]) -> ScanRecord:
         created_at = datetime.now(timezone.utc).isoformat()
         documents = [document.to_dict() for document in pack.documents]

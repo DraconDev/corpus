@@ -65,6 +65,15 @@ def analyze(request: PreviewRequest) -> dict[str, object]:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
+@app.post("/api/history")
+def history(request: PreviewRequest) -> dict[str, object]:
+    try:
+        root = pack_directory(request.path, request.mode).root
+        return {"history": store.history_for_root(root)}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 def main() -> None:
     import uvicorn
 
