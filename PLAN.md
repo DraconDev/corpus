@@ -64,14 +64,16 @@ The model response is parsed into a validated finding format. Each finding has a
 ### Phase 2 — usable web workspace
 
 - [x] Add a file tree with finding severity markers.
-- Add scan progress, cancellation, and clear error states.
-- Add finding filters and an evidence panel.
+- [x] Add scan progress and clear error states.
+- [x] Add an evidence panel in the findings view.
+- [x] Show local scan history in the browser.
+- [ ] Add scan cancellation and finding filters.
 - [x] Persist scan metadata, fingerprints, and findings locally.
 
 ### Phase 3 — rescan comparison
 
 - [x] Compare findings between consecutive scans.
-- [ ] Detect added, removed, and changed source files explicitly.
+- [x] Detect added, removed, and changed source files explicitly.
 - [x] Label findings as new, unchanged, resolved, or changed.
 
 ### Phase 4 — additional source modes
