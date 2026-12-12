@@ -1,6 +1,8 @@
 from corpus.packer import pack_directory
 from corpus.analysis import parse_findings
 from corpus.storage import ScanStore, compare_documents, compare_findings
+from corpus.jobs import JobManager
+import time
 
 
 def test_pack_directory_is_deterministic_and_ignores_build_outputs(tmp_path):
@@ -67,3 +69,23 @@ def test_docs_mode_ignores_unextractable_pdf_without_touching_source(tmp_path):
     result = pack_directory(tmp_path, mode="docs")
     assert result.documents == ()
     assert result.ignored == ("empty.pdf",)
+
+
+def test_job_manager_completes_and_can_cancel_queued_work():
+    manager = JobManager(lambda job: {"ok": True})
+    job = manager.start()
+    for _ in range(20):
+        if manager.get(job.id).status == "completed":
+            break
+        time.sleep(0.01)
+    assert manager.get(job.id).status == "completed"
+
+    blocked = JobManager(lambda job: (time.sleep(0.2), {"ok": True})[1], max_workers=1)
+    running = blocked.start()
+    queued = blocked.start()
+    blocked.cancel(queued.id)
+    for _ in range(20):
+        if blocked.get(queued.id).status == "cancelled":
+            break
+        time.sleep(0.01)
+    assert blocked.get(queued.id).status == "cancelled"
