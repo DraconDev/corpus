@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import mailbox
 import mimetypes
+import zipfile
+from xml.etree import ElementTree
 from email import policy
 from email.parser import BytesParser
 from dataclasses import asdict, dataclass
@@ -65,6 +67,18 @@ def _is_text_file(path: Path) -> bool:
         ".md", ".rst", ".toml", ".yaml", ".yml", ".json", ".xml", ".ts", ".tsx",
         ".js", ".jsx", ".py", ".go", ".rs", ".java", ".rb", ".sh", ".sql",
     }
+
+
+def _extract_docx(path: Path) -> str:
+    with zipfile.ZipFile(path) as archive:
+        xml = archive.read("word/document.xml")
+    root = ElementTree.fromstring(xml)
+    paragraphs: list[str] = []
+    for paragraph in root.iter("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}p"):
+        text = "".join(node.text or "" for node in paragraph.iter("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t"))
+        if text:
+            paragraphs.append(text)
+    return "\n".join(paragraphs)
 
 
 def _mail_documents(root_path: Path) -> tuple[list[Document], list[str]]:
@@ -135,6 +149,18 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
             try:
                 content = "\n\n".join(page.extract_text() or "" for page in PdfReader(path).pages)
             except (OSError, ValueError, PdfReadError):
+                ignored.append(relative)
+                continue
+            if not content.strip():
+                ignored.append(relative)
+                continue
+            digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+            documents.append(Document(relative, content, digest, len(content.encode("utf-8")), "document"))
+            continue
+        if mode == "docs" and path.suffix.lower() == ".docx":
+            try:
+                content = _extract_docx(path)
+            except (OSError, KeyError, ValueError, zipfile.BadZipFile):
                 ignored.append(relative)
                 continue
             if not content.strip():

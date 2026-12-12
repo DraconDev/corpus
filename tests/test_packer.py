@@ -3,6 +3,7 @@ from corpus.analysis import fixture_findings, parse_findings
 from corpus.storage import ScanStore, compare_documents, compare_findings
 from corpus.jobs import JobManager
 import time
+import zipfile
 
 
 def test_pack_directory_is_deterministic_and_ignores_build_outputs(tmp_path):
@@ -83,6 +84,15 @@ def test_docs_mode_ignores_unextractable_pdf_without_touching_source(tmp_path):
     result = pack_directory(tmp_path, mode="docs")
     assert result.documents == ()
     assert result.ignored == ("empty.pdf",)
+
+
+def test_docs_mode_extracts_docx_text(tmp_path):
+    xml = """<w:document xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'><w:body><w:p><w:r><w:t>Exported text</w:t></w:r></w:p></w:body></w:document>"""
+    with zipfile.ZipFile(tmp_path / "notes.docx", "w") as archive:
+        archive.writestr("word/document.xml", xml)
+    result = pack_directory(tmp_path, mode="docs")
+    assert result.documents[0].content == "Exported text"
+    assert result.documents[0].source_type == "document"
 
 
 def test_job_manager_completes_and_can_cancel_queued_work():
