@@ -35,7 +35,7 @@ Periodic re-scans diff against the last fingerprint: new contradictions and drif
 - [ ] Periodic diff (fingerprints)
 - [ ] Public repo (this one), README explains Savant's core role — **this file**
 - [ ] Demo video/screenshots; X post tagging @subquadratic `#BuiltWithSavant #contest`
-- [ ] Entry form at subq.ai/contextmax — by 2026-12-15 11:59pm PT
+- [ ] Entry form at subq.ai/contextmax — fields: full name, email, X handle, country of residence, X post link, repo link, team members, 18+ confirmation + rules agreement. Entry counts only when post AND form both in. Deadline 2026-12-15 11:59pm PT
 
 ## Rules facts (verified 2026-12-12, subq.ai/contextmax/rules)
 
