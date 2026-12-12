@@ -35,12 +35,13 @@ def test_scan_store_round_trips_findings_and_classifies_rescans(tmp_path):
                              '"summary":"Docs disagree","explanation":"The values differ",'
                              '"paths":["README.md"],"evidence":["README.md:3"],"confidence":"high"}]}')[0]
     store = ScanStore(tmp_path / "scans.sqlite3")
-    saved = store.save(pack, (finding,))
-    loaded = store.latest_for_root(pack.root)
+    saved = store.save(pack, (finding,), "docs")
+    loaded = store.latest_for_root(pack.root, "docs")
     assert loaded is not None
     assert loaded.id == saved.id
+    assert loaded.mode == "docs"
     assert loaded.findings == (finding,)
-    assert store.history_for_root(pack.root)[0]["id"] == saved.id
+    assert store.history_for_root(pack.root, "docs")[0]["id"] == saved.id
     comparison = compare_findings((finding,), ())
     assert comparison["resolved"][0]["id"] == "f1"
     assert compare_documents(({"path": "a.txt", "sha256": "old"},),

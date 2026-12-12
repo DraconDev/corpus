@@ -17,6 +17,7 @@ from .packer import PackResult
 class ScanRecord:
     id: int
     root: str
+    mode: str
     fingerprint: str
     token_estimate: int
     created_at: str
@@ -40,6 +41,7 @@ class ScanStore:
                 CREATE TABLE IF NOT EXISTS scans (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     root TEXT NOT NULL,
+                    mode TEXT NOT NULL DEFAULT 'repo',
                     fingerprint TEXT NOT NULL,
                     token_estimate INTEGER NOT NULL,
                     created_at TEXT NOT NULL,
@@ -47,41 +49,44 @@ class ScanStore:
                     findings_json TEXT NOT NULL
                 )
             """)
+            columns = {row["name"] for row in connection.execute("PRAGMA table_info(scans)")}
+            if "mode" not in columns:
+                connection.execute("ALTER TABLE scans ADD COLUMN mode TEXT NOT NULL DEFAULT 'repo'")
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database_path)
         connection.row_factory = sqlite3.Row
         return connection
 
-    def latest_for_root(self, root: str) -> ScanRecord | None:
+    def latest_for_root(self, root: str, mode: str = "repo") -> ScanRecord | None:
         with self._connect() as connection:
             row = connection.execute(
-                "SELECT * FROM scans WHERE root = ? ORDER BY id DESC LIMIT 1", (root,)
+                "SELECT * FROM scans WHERE root = ? AND mode = ? ORDER BY id DESC LIMIT 1", (root, mode)
             ).fetchone()
         return self._record(row) if row else None
 
-    def history_for_root(self, root: str) -> list[dict[str, object]]:
+    def history_for_root(self, root: str, mode: str = "repo") -> list[dict[str, object]]:
         with self._connect() as connection:
             rows = connection.execute(
-                "SELECT id, fingerprint, token_estimate, created_at FROM scans WHERE root = ? ORDER BY id DESC",
-                (root,),
+                "SELECT id, mode, fingerprint, token_estimate, created_at FROM scans WHERE root = ? AND mode = ? ORDER BY id DESC",
+                (root, mode),
             ).fetchall()
         return [dict(row) for row in rows]
 
-    def save(self, pack: PackResult, findings: tuple[Finding, ...]) -> ScanRecord:
+    def save(self, pack: PackResult, findings: tuple[Finding, ...], mode: str = "repo") -> ScanRecord:
         created_at = datetime.now(timezone.utc).isoformat()
         documents = [document.to_dict() for document in pack.documents]
         finding_data = [finding.to_dict() for finding in findings]
         with self._connect() as connection:
             cursor = connection.execute(
                 """INSERT INTO scans
-                   (root, fingerprint, token_estimate, created_at, documents_json, findings_json)
-                   VALUES (?, ?, ?, ?, ?, ?)""",
-                (pack.root, pack.fingerprint, pack.token_estimate, created_at,
+                   (root, mode, fingerprint, token_estimate, created_at, documents_json, findings_json)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (pack.root, mode, pack.fingerprint, pack.token_estimate, created_at,
                  json.dumps(documents), json.dumps(finding_data)),
             )
             scan_id = int(cursor.lastrowid)
-        return ScanRecord(scan_id, pack.root, pack.fingerprint, pack.token_estimate, created_at,
+        return ScanRecord(scan_id, pack.root, mode, pack.fingerprint, pack.token_estimate, created_at,
                           tuple(documents), findings)
 
     @staticmethod
@@ -96,7 +101,7 @@ class ScanStore:
             ) for item in raw_findings
         )
         return ScanRecord(
-            id=row["id"], root=row["root"], fingerprint=row["fingerprint"],
+            id=row["id"], root=row["root"], mode=row["mode"], fingerprint=row["fingerprint"],
             token_estimate=row["token_estimate"], created_at=row["created_at"],
             documents=tuple(json.loads(row["documents_json"])), findings=findings,
         )
