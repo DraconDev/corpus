@@ -1,20 +1,26 @@
 # Corpus
 
-**Whole-corpus scanner — reads everything in one pass, periodically, and reports where it disagrees with itself.**
+**Whole-corpus scanner — reads a source collection in one pass, periodically, and reports where it disagrees with itself.**
 
 Contest entry (SubQ Contextmaxxing, deadline 2026-12-15 11:59pm PT) — targeting **Best Coding Application** ($5,000: half cash / half credits).
 
 ## The idea in one line
 
-Point Corpus at a corpus — a repo, a mail export, a Drive folder — and it reads *all of it in a single Savant request* (no chunking, no agent traversal), then reports inconsistencies, drift, and ideas the corpus contains but nobody has connected.
+Open Corpus in a browser, point it at a repository, mail export, Drive folder, or local document folder, and it reads the selected source material in *one Savant request*. It reports inconsistencies, drift, risks, and ideas the corpus contains but nobody has connected.
 
 ## Why one-shot, not an agent
 
 Coding agents clone down and climb files one by one; their synthesis is lossy notes. Corpus ingests atomically: cross-file patterns (auth implemented three ways, a changed API updated in four of five places) only exist when everything is visible at once. Savant's 4M context vs 1M for rivals is the whole point — demo corpora are chosen to clear 1M tokens honestly (source + docs only, no build artefacts).
 
+## Web application
+
+Corpus is planned as a local web application. A small local service handles filesystem access, token counting, corpus assembly, Savant credentials, scan persistence, and fingerprint comparison. The browser provides the scan setup, progress view, token counter, file tree, findings, evidence, and rescan history.
+
+The scanner is read-only. It reports findings with source paths and evidence, while the person using it decides what to change.
+
 ## Modes (same packer, different corpus)
 
-- **Repo** (contest demo, TUI file-tree markup: risk / staleness / unguarded paths) — read-only, never edits
+- **Repo** (first demo, browser file-tree markup for risk, staleness, and unguarded paths) — read-only, never edits
 - **Mail** — mbox/eml export folder; quoted-chain stripping and dedupe in the packer
 - **Drive / docs** — any synced or exported folder (Drive for Desktop mirrors locally; Notion exports are markdown folders)
 
@@ -22,16 +28,18 @@ Periodic re-scans diff against the last fingerprint: new contradictions and drif
 
 ## Demo script
 
-1. Token counter on screen: `2.xM tokens — source + docs only`
-2. One request → cited findings (file paths attached)
-3. TUI marks the tree; click a file, see its finding
-4. Second corpus (mail/docs) same command, same shape
+1. Choose a repository in the browser and review the included files
+2. See the token counter, for example `2.xM tokens — source + docs only`
+3. Start one request and review cited findings with affected paths
+4. Click a file in the tree to see its findings and evidence
+5. Re-scan after a change and review new, resolved, or changed findings
 
 ## Entry checklist
 
 - [ ] Smoke test: Savant quality + true token counts (free API ends 2026-12-13)
 - [ ] Packer: directory → single prompt (exclude deps/build artefacts)
-- [ ] Repo mode + TUI markup
+- [ ] Local web app and repository mode
+- [ ] Browser file-tree markup
 - [ ] Periodic diff (fingerprints)
 - [ ] Public repo (this one), README explains Savant's core role — **this file**
 - [ ] Demo video/screenshots; X post tagging @subquadratic `#BuiltWithSavant #contest`

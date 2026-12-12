@@ -1,0 +1,117 @@
+# Corpus implementation plan
+
+## Product goal
+
+Corpus is a browser-based scanner for repositories, email exports, document folders, and other local collections. It assembles the relevant source material into one Savant request and turns the response into a report with evidence that points back to source files.
+
+The product helps a person find contradictions, stale information, incomplete changes, risks, and useful connections that are spread across a collection. Corpus reports what it finds. A person decides what to change.
+
+## Product boundaries
+
+- Corpus is read-only during scanning and never edits the scanned source.
+- The first release runs locally and exposes its interface in a browser.
+- File access and Savant credentials stay on the local service.
+- Findings must include source paths and quoted or line-ranged evidence where available.
+- Every scan records enough metadata to compare a later scan with the previous one.
+- The same packing pipeline serves repository, mail, and document inputs.
+
+## User flow
+
+1. Open the local Corpus web app.
+2. Choose a source directory and a scan mode.
+3. Review the files selected for inclusion and the estimated token count.
+4. Start a scan and watch its progress.
+5. Review findings grouped by severity and category.
+6. Select a finding to see its evidence and affected files.
+7. Re-scan after the source changes and review new, resolved, or changed findings.
+
+## Architecture
+
+### Local service
+
+The local service owns filesystem access, file filtering, normalization, token counting, prompt construction, Savant requests, scan persistence, and fingerprint comparison.
+
+### Web client
+
+The browser client provides scan setup, progress, a token counter, a file tree, finding lists, evidence views, and scan-to-scan comparison. It communicates with the local service over an HTTP API.
+
+### Ingestion pipeline
+
+Each source mode produces a common internal document format containing a stable path, source type, text, metadata, and a content hash. The packer applies shared exclusions before mode-specific normalization.
+
+### Analysis result
+
+The model response is parsed into a validated finding format. Each finding has a stable identifier, severity, category, summary, explanation, affected paths, evidence, and confidence. Invalid or uncited model output is surfaced as an analysis error instead of being presented as a confirmed finding.
+
+## Delivery phases
+
+### Phase 0 — documentation and decisions
+
+- Keep this plan and the README aligned with the implementation.
+- Record the selected stack and API contract before building the UI.
+- Define the finding schema and the file inclusion rules.
+
+### Phase 1 — repository scanning vertical slice
+
+- Scan one local repository directory.
+- Exclude dependencies, build outputs, caches, binaries, and secrets by default.
+- Produce a deterministic packed corpus and token count.
+- Send one Savant request through a server-side adapter.
+- Render findings with file-path citations in the browser.
+- Include a fixture repository and automated tests for packing and response parsing.
+
+### Phase 2 — usable web workspace
+
+- Add a file tree with finding severity markers.
+- Add scan progress, cancellation, and clear error states.
+- Add finding filters and an evidence panel.
+- Persist scan metadata and fingerprints locally.
+
+### Phase 3 — rescan comparison
+
+- Detect added, removed, and changed source files.
+- Compare findings between scans.
+- Label findings as new, unchanged, resolved, or changed.
+
+### Phase 4 — additional source modes
+
+- Add email export normalization for mbox and eml files.
+- Strip quoted reply chains and deduplicate repeated messages.
+- Add document-folder handling for markdown, text, PDF extraction, and common export formats.
+- Reuse the same report and comparison views for every mode.
+
+## Initial technical choices
+
+- A small local HTTP service serves the web client and owns the scan workflow.
+- The first client should use ordinary browser technologies so it can run on common platforms without a native GUI build.
+- The Savant integration must be isolated behind an adapter so request and response details can change without rewriting the scanner.
+- Scan artifacts should be stored in a local application data directory and kept separate from the scanned corpus.
+
+## Acceptance criteria for the first demo
+
+- A user can start the app and open it in a browser.
+- A user can select a repository directory and see which files will be included.
+- The app shows a token estimate before sending a request.
+- One Savant request analyzes the complete selected corpus.
+- Findings appear with source paths and evidence.
+- The file tree highlights affected files.
+- A second scan shows what changed since the first scan.
+- The scanner never writes to the selected source directory.
+
+## Explicit non-goals for the first demo
+
+- Native desktop packaging
+- Automatic code or document edits
+- Multi-user accounts
+- Hosted corpus storage
+- Background crawling of remote services
+- Agent-style file traversal or summary chaining
+
+## Decisions still to record
+
+- Local service language and web framework
+- Savant API endpoint and authentication details
+- Tokenizer used for estimates and its known limitations
+- Exact default file exclusion rules
+- Storage format for scan results and fingerprints
+- Supported browser file-selection strategy
