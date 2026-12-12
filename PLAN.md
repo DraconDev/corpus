@@ -67,6 +67,7 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Provide an offline fixture analyzer for end-to-end UI demos.
 - [x] Include a deliberately inconsistent demo corpus for cross-file findings.
 - [x] Document repeatable offline and credentialed demo workflows.
+- [x] Add automated CI coverage for the test suite.
 - [ ] Run a live Savant smoke test with a configured API key.
 
 ### Phase 2 — usable web workspace
