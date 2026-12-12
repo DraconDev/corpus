@@ -12,6 +12,7 @@ The product helps a person find contradictions, stale information, incomplete ch
 - The first release runs locally and exposes its interface in a browser.
 - File access and Savant credentials stay on the local service.
 - Findings must include source paths and quoted or line-ranged evidence where available.
+- Browser-rendered paths, evidence, and model text must be escaped before display.
 - Every scan records enough metadata to compare a later scan with the previous one.
 - The same packing pipeline serves repository, mail, and document inputs.
 
