@@ -24,6 +24,12 @@ The repeatable browser and terminal demonstration steps are in [DEMO.md](DEMO.md
 
 The local endpoint contract is in [API.md](API.md).
 
+## Product direction
+
+The long-term workflow is recurring audits. Connect a source, choose what to include, run a baseline, and let later audits compare the corpus against that baseline. Corpus places new contradictions, drift, risks, and unresolved commitments into a report queue for people to work through.
+
+The MVP is local and user-triggered. Future versions can add OAuth connections for Drive, Gmail, GitHub, Slack, and issue trackers, followed by scheduled runs and notifications.
+
 ## Development status
 
 The first vertical slice now includes deterministic repository packing, repository, mail, and document-folder modes, PDF, DOCX, PPTX, ODT, and RTF text extraction, source-only default exclusions, token estimates, content fingerprints, a browser preview endpoint, cancellable analysis jobs, a Savant adapter, validated findings parsing, local SQLite persistence, rescan comparison, and a browser report view with file severity markers. A live Savant smoke test has been verified against the demo corpus.

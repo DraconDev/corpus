@@ -6,6 +6,16 @@ Corpus is a browser-based scanner for repositories, email exports, document fold
 
 The product helps a person find contradictions, stale information, incomplete changes, risks, and useful connections that are spread across a collection. Corpus reports what it finds. A person decides what to change.
 
+## Recurring audit model
+
+The long-term product connects to source systems, runs the same audit on a schedule, compares each run with its baseline, and places actionable reports in a work queue.
+
+Each connection has a source type, scope, credentials, schedule, inclusion rules, and retention policy. A run captures a read-only snapshot, creates a fingerprint, sends the selected corpus for analysis, and records findings with their source locations.
+
+Reports should separate new findings from unchanged findings and resolved findings. A person can acknowledge, assign, defer, or resolve a report without changing the source system through Corpus. The report queue should retain the evidence and the run that produced it.
+
+The first release keeps connections local and user-triggered. Later releases can add OAuth connections for Drive, Gmail, GitHub, Slack, issue trackers, and other providers, plus a hosted scheduler and notifications.
+
 ## Product boundaries
 
 - Corpus is read-only during scanning and never edits the scanned source.
@@ -25,6 +35,8 @@ The product helps a person find contradictions, stale information, incomplete ch
 5. Review findings grouped by severity and category.
 6. Select a finding to see its evidence and affected files.
 7. Re-scan after the source changes and review new, resolved, or changed findings.
+
+The recurring flow adds a connection, chooses a scope and schedule, reviews the first baseline report, and works through new reports as later runs arrive.
 
 ## Architecture
 
@@ -102,6 +114,14 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Handle generic text-like exports through the shared text path.
 - Future binary formats can be added without changing the report pipeline.
 - [x] Reuse the same report and comparison views for every mode.
+
+### Phase 5 — recurring audits
+
+- Define a connection model with source type, scope, credentials, schedule, and retention.
+- Add scheduled local runs and a durable run history.
+- Add report states for new, acknowledged, assigned, deferred, resolved, and reopened findings.
+- Add OAuth connectors for the highest-value sources, starting with Drive and GitHub.
+- Add notifications and a hosted scheduler only after local recurring audits are reliable.
 
 ## Initial technical choices
 
