@@ -23,6 +23,8 @@ The same result is available from the terminal with `CORPUS_ANALYZER=fixture uv 
 
 The terminal equivalent is `SUBQ_API_KEY=... uv run corpus-smoke demo`.
 
+The credentialed smoke test was verified against the configured Pi/SubQ key source. The key is read at runtime and is not stored in this repository.
+
 ## Other modes
 
 - Choose `Repository` for source trees.

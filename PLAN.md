@@ -71,7 +71,7 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Document repeatable offline and credentialed demo workflows.
 - [x] Add automated CI coverage for the test suite.
 - [x] Document the local HTTP API contract.
-- [ ] Run a live Savant smoke test with a configured API key.
+- [x] Run a live Savant smoke test with the configured Pi/SubQ key source.
 
 ### Phase 2 — usable web workspace
 

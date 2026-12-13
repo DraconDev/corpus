@@ -97,7 +97,12 @@ def analyze_with_savant(pack: PackResult) -> tuple[Finding, ...]:
     request = urllib.request.Request(endpoint, data=body, headers={
         "Authorization": f"Bearer {api_key}", "Content-Type": "application/json",
     })
-    cert_file = os.environ.get("SSL_CERT_FILE") or ssl.get_default_verify_paths().openssl_cafile
+    verify_paths = ssl.get_default_verify_paths()
+    cert_candidates = (
+        os.environ.get("SSL_CERT_FILE"), verify_paths.openssl_cafile,
+        "/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/certs/ca-bundle.crt",
+    )
+    cert_file = next((candidate for candidate in cert_candidates if candidate and os.path.isfile(candidate)), None)
     ssl_context = ssl.create_default_context(cafile=cert_file) if cert_file else ssl.create_default_context()
     try:
         with urllib.request.urlopen(request, timeout=900, context=ssl_context) as response:

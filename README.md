@@ -26,7 +26,7 @@ The local endpoint contract is in [API.md](API.md).
 
 ## Development status
 
-The first vertical slice now includes deterministic repository packing, repository, mail, and document-folder modes, PDF, DOCX, PPTX, ODT, and RTF text extraction, source-only default exclusions, token estimates, content fingerprints, a browser preview endpoint, cancellable analysis jobs, a Savant adapter, validated findings parsing, local SQLite persistence, rescan comparison, and a browser report view with file severity markers. A live smoke test and remaining format support are next.
+The first vertical slice now includes deterministic repository packing, repository, mail, and document-folder modes, PDF, DOCX, PPTX, ODT, and RTF text extraction, source-only default exclusions, token estimates, content fingerprints, a browser preview endpoint, cancellable analysis jobs, a Savant adapter, validated findings parsing, local SQLite persistence, rescan comparison, and a browser report view with file severity markers. A live Savant smoke test has been verified against the demo corpus.
 
 To work on the packer locally, run `PYTHONPATH=src python3 -m pytest -q`. Install the web dependencies with `uv sync`, then start the local service with `SUBQ_API_KEY=... uv run corpus`. Open `http://127.0.0.1:8000` in a browser. For an offline end-to-end UI demo, use `CORPUS_ANALYZER=fixture uv run corpus`.
 
