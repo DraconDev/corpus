@@ -22,3 +22,6 @@ where = ["src"]
 
 [dependency-groups]
 dev = ["pytest>=8,<10"]
+
+[tool.setuptools.package-data]
+corpus = ["workspace.html"]
