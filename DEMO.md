@@ -6,7 +6,7 @@ This path needs no API key and exercises the browser, packer, background job, re
 
 1. Install dependencies with `uv sync`.
 2. Start the app with `./demo.sh`.
-3. Open `http://127.0.0.1:8000`.
+3. Open `http://127.0.0.1:8787`.
 4. Select the `demo/` directory and choose `Documents`.
 5. Preview the corpus, then start analysis.
 6. Show the high-severity port contradiction across `README.md`, `config.yaml`, and `src/service.py`.
