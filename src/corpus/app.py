@@ -53,9 +53,11 @@ def index() -> str:
     savant_status = "Demo mode · no login" if offline else (
         "Connected · Pi key loaded" if os.getenv("SUBQ_API_KEY") else "Needs key · set SUBQ_API_KEY"
     )
+    savant_pill = "Demo" if offline else ("Connected" if os.getenv("SUBQ_API_KEY") else "Needs setup")
     return (Path(__file__).with_name("workspace.html").read_text(encoding="utf-8")
             .replace("__ENGINE__", analyzer)
-            .replace("__SAVANT_STATUS__", savant_status))
+            .replace("__SAVANT_STATUS__", savant_status)
+            .replace("__SAVANT_PILL__", savant_pill))
 
 
 @app.post("/api/preview")
