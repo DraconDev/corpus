@@ -5,7 +5,7 @@
 This path needs no API key and exercises the browser, packer, background job, report, citations, and rescan storage.
 
 1. Install dependencies with `uv sync`.
-2. Start the app with `CORPUS_ANALYZER=fixture uv run corpus`.
+2. Start the app with `./demo.sh`.
 3. Open `http://127.0.0.1:8000`.
 4. Select the `demo/` directory and choose `Documents`.
 5. Preview the corpus, then start analysis.
@@ -15,8 +15,8 @@ The same result is available from the terminal with `CORPUS_ANALYZER=fixture uv 
 
 ## Savant demo
 
-1. Set `SUBQ_API_KEY` in the shell without committing it.
-2. Start the app with `SUBQ_API_KEY=... uv run corpus`.
+1. Set `SUBQ_API_KEY` in the shell without committing it, or use the Pi key file.
+2. Start the app with `./run.sh`.
 3. Open the browser and select `demo/`.
 4. Run one analysis and show the cited findings.
 5. Change a source file, run the scan again, and show the file and finding comparison.

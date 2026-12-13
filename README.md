@@ -36,6 +36,8 @@ The first vertical slice now includes deterministic repository packing, reposito
 
 To work on the packer locally, run `PYTHONPATH=src python3 -m pytest -q`. Install the web dependencies with `uv sync`, then start the local service with `SUBQ_API_KEY=... uv run corpus`. Open `http://127.0.0.1:8000` in a browser. For an offline end-to-end UI demo, use `CORPUS_ANALYZER=fixture uv run corpus`.
 
+The shortest launch commands are `./run.sh` for the real Savant-backed app and `./demo.sh` for the offline demo. Both serve `http://127.0.0.1:8000`.
+
 After setting `SUBQ_API_KEY`, run `uv run corpus-smoke` for the credentialed one-request smoke test against `demo/`.
 
 The `demo/` directory contains a deliberately inconsistent miniature corpus. Point the app at it to demonstrate cross-file findings without scanning the project’s own implementation.
