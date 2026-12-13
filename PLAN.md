@@ -142,3 +142,7 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Exact default file exclusion rules
 - [x] Storage format for scan results and fingerprints
 - [x] Supported browser file-selection strategy
+
+## Workspace revision
+
+Use the full viewport for a charcoal workspace with cool teal actions, a source explorer and a findings pane. Keep local preview separate from sending content to Savant. Show the available local input modes and explain account access before analysis.

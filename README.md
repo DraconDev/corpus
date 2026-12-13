@@ -67,3 +67,7 @@ Periodic re-scans diff against the last fingerprint: new contradictions and drif
 - Meaningful Savant use for the core long-context work required; other models allowed alongside
 - Code public (any license) until winners announced (week of 2026-12-21)
 - Prizes half cash / half SubQ API credits
+
+## Account access
+
+Corpus reads local paths. Use a checked-out repository, exported mail or a synced document folder. Preview runs locally. Analyze sends the included content to Savant using the server's SubQ key. The app has no hosted account or direct cloud connectors. Review the selected source for sensitive data before analysis.
