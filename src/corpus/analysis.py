@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import ssl
 import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass
@@ -96,8 +97,10 @@ def analyze_with_savant(pack: PackResult) -> tuple[Finding, ...]:
     request = urllib.request.Request(endpoint, data=body, headers={
         "Authorization": f"Bearer {api_key}", "Content-Type": "application/json",
     })
+    cert_file = os.environ.get("SSL_CERT_FILE") or ssl.get_default_verify_paths().openssl_cafile
+    ssl_context = ssl.create_default_context(cafile=cert_file) if cert_file else ssl.create_default_context()
     try:
-        with urllib.request.urlopen(request, timeout=900) as response:
+        with urllib.request.urlopen(request, timeout=900, context=ssl_context) as response:
             payload = json.load(response)
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")

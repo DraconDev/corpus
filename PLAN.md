@@ -64,6 +64,7 @@ The model response is parsed into a validated finding format. Each finding has a
 - [x] Reject findings without paths or evidence.
 - [x] Include automated tests for packing and response parsing.
 - [x] Test the Savant adapter against a local OpenAI-compatible mock endpoint.
+- [x] Use the system CA bundle for verified HTTPS requests.
 - [x] Add a reproducible credentialed smoke-test command.
 - [x] Provide an offline fixture analyzer for end-to-end UI demos.
 - [x] Include a deliberately inconsistent demo corpus for cross-file findings.
