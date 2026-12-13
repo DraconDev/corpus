@@ -106,3 +106,152 @@ footer{border-top:1px solid var(--line);padding-block:12px;flex-wrap:wrap}
 <h3>Ready to scan</h3><p>Preview a local directory, then analyze the files together to find contradictions and stale information.</p>
 <button id="demo">Preview demo files <span>→</span></button>
 </div></template>
+<script>
+const $ = id => document.getElementById(id)
+const box = $('findings'), filter = $('finding-filter'), form = document.querySelector('form')
+const offline = '__ENGINE__' === 'Offline fixture'
+$('notice').textContent = offline ? 'Offline demo · No data sent' : 'Preview stays local. Analyze sends included content to Savant.'
+let source, result, selected, busy = false
+function add(parent,tag,text,cls=''){
+  const el=document.createElement(tag)
+  el.className=cls
+  el.textContent=text
+  parent.append(el)
+  return el
+}
+function lock(value){
+  busy=value
+  for(const el of form.elements) el.disabled=value
+  $('analyze').disabled=value || !source
+}
+function reset(){
+  source=result=selected=null
+  $('total').textContent=$('count').textContent='0'
+  $('summary').textContent='Preview a directory to see included files.'
+  $('history').textContent='No scans yet.'
+  $('files').replaceChildren()
+  $('out').textContent='Ready for preview'
+  filter.value='all'
+  filter.disabled=true
+  box.replaceChildren($('empty').content.cloneNode(true))
+  $('demo').onclick=()=>{
+    $('path').value='demo'
+    $('mode').value='docs'
+    form.requestSubmit()
+  }
+  lock(false)
+}
+async function api(path,data){
+  const r=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+  const payload=await r.json()
+  if(!r.ok) throw Error(payload.detail || 'Request failed')
+  return payload
+}
+async function historyFor(query){
+  const area=$('history')
+  try {
+    const data=await api('history',query)
+    if(query!==source)return
+    area.textContent=data.history.length?'':'No scans yet.'
+    for(const scan of data.history) add(area,'div','#'+scan.id+' · '+new Date(scan.created_at).toLocaleString()+' · ~'+scan.token_estimate.toLocaleString()+' tokens')
+  }catch{if(query===source)area.textContent='History unavailable.'}
+}
+function error(e){
+  box.replaceChildren()
+  add(box,'p',e.message).id='error'
+}
+function render(){
+  const levels=['critical','high','medium','low']
+  const findings=result.findings
+  const markers=new Map()
+  for(const f of findings)for(const path of f.paths){
+    if(!markers.has(path)||levels.indexOf(f.severity)<levels.indexOf(markers.get(path)))markers.set(path,f.severity)
+  }
+  for(const file of $('files').querySelectorAll('button')){
+    const level=markers.get(file.dataset.path)
+    file.className=file.dataset.path===selected?'active':''
+    file.querySelector('small')?.remove()
+    if(level)add(file,'small',level,level)
+  }
+  const files=result.comparison.files, changes=result.comparison.findings
+  box.replaceChildren()
+  add(box,'div',files.added.length+' added · '+files.changed.length+' changed · '+files.removed.length+' removed files   /   '+changes.new.length+' new · '+changes.changed.length+' changed · '+changes.resolved.length+' resolved findings')
+  if(selected)add(box,'button',selected+'   ×').onclick=()=>{selected=null;render()}
+  const visible=findings.filter(f=>(filter.value==='all'||filter.value===f.severity)&&(!selected||f.paths.includes(selected)))
+  $('count').textContent=visible.length
+  if(!visible.length)add(box,'p',findings.length?'No findings match your filters.':'No findings returned.')
+  for(const f of visible){
+    const article=add(box,'article','','finding '+f.severity)
+    add(article,'strong',f.severity+' · '+f.category.replaceAll('_',' '))
+    add(article,'h3',f.summary)
+    add(article,'p',f.explanation)
+    const details=add(article,'details','')
+    details.open=true
+    add(details,'summary',f.paths.join(' · '))
+    add(details,'pre',f.evidence.join('\n'))
+  }
+}
+filter.onchange=render
+form.oninput=reset
+form.onsubmit=async event=>{
+  event.preventDefault()
+  if(busy)return
+  reset()
+  lock(true)
+  box.textContent='Reading local files…'
+  try{
+    const query={path:$('path').value.trim(),mode:$('mode').value}
+    if(!query.path)throw Error('Enter a directory path.')
+    const d=await api('preview',query)
+    $('total').textContent=d.documents.length
+    $('summary').textContent=d.documents.length+' included · '+d.ignored.length+' ignored · ~'+d.token_estimate.toLocaleString()+' tokens'
+    for(const doc of d.documents){
+      const button=add(add($('files'),'li',''),'button',doc.path)
+      button.dataset.path=doc.path
+      button.disabled=true
+      button.onclick=()=>{selected=selected===doc.path?null:doc.path;render()}
+    }
+    $('out').textContent='Fingerprint  '+d.fingerprint.slice(0,16)
+    $('out').title=d.fingerprint
+    box.textContent=d.documents.length?'Preview ready. Select Analyze to generate a report.':'No readable files in this mode.'
+    if(d.documents.length){source=query;historyFor(source)}
+  }catch(e){error(e)}finally{lock(false)}
+}
+$('analyze').onclick=async()=>{
+  if(!source||busy)return
+  lock(true)
+  filter.disabled=true
+  selected=null
+  filter.value='all'
+  $('count').textContent='0'
+  for(const file of $('files').querySelectorAll('button'))file.disabled=true
+  box.textContent='Starting scan…'
+  try{
+    const {job_id}=await api('analyze/start',source)
+    const url='analyze/'+encodeURIComponent(job_id)
+    box.textContent='Analyzing with __ENGINE__…'
+    const cancel=add(box,'button','Cancel scan')
+    cancel.onclick=async()=>{
+      cancel.disabled=true
+      try{await api(url+'/cancel',{});cancel.textContent='Cancellation requested'}
+      catch{cancel.disabled=false;cancel.textContent='Retry cancellation'}
+    }
+    while(true){
+      const job=await api(url)
+      if(job.status==='completed'){
+        result=job.result
+        filter.disabled=false
+        for(const file of $('files').querySelectorAll('button'))file.disabled=false
+        render()
+        historyFor(source)
+        break
+      }
+      if(job.status==='cancelled'){box.textContent='Scan cancelled.';break}
+      if(job.status==='failed')throw Error(job.error)
+      await new Promise(resolve=>setTimeout(resolve,750))
+    }
+  }catch(e){error(e)}finally{lock(false)}
+}
+reset()
+</script>
+</body></html>
