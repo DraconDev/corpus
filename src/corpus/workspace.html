@@ -201,6 +201,10 @@ function render(){
   }
 }
 filter.onchange=render
+const connectionsDialog=$('connections-dialog')
+$('connections-open').onclick=()=>connectionsDialog.showModal()
+$('connections-close').onclick=()=>connectionsDialog.close()
+for(const button of connectionsDialog.querySelectorAll('[data-provider]'))button.onclick=()=>{$('connection-message').textContent=button.dataset.provider+' OAuth is planned for the hosted connector phase. This local MVP uses exported or synced folders.'}
 form.oninput=reset
 form.onsubmit=async event=>{
   event.preventDefault()
