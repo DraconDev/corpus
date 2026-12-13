@@ -48,8 +48,14 @@ class PreviewRequest(BaseModel):
 def index() -> str:
     from pathlib import Path
 
-    analyzer = "Offline fixture" if os.getenv("CORPUS_ANALYZER") == "fixture" else "SubQ Savant"
-    return Path(__file__).with_name("workspace.html").read_text(encoding="utf-8").replace("__ENGINE__", analyzer)
+    offline = os.getenv("CORPUS_ANALYZER") == "fixture"
+    analyzer = "Offline fixture" if offline else "SubQ Savant"
+    savant_status = "Demo mode · no login" if offline else (
+        "Connected · Pi key loaded" if os.getenv("SUBQ_API_KEY") else "Needs key · set SUBQ_API_KEY"
+    )
+    return (Path(__file__).with_name("workspace.html").read_text(encoding="utf-8")
+            .replace("__ENGINE__", analyzer)
+            .replace("__SAVANT_STATUS__", savant_status))
 
 
 @app.post("/api/preview")
