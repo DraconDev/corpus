@@ -42,6 +42,10 @@ After setting `SUBQ_API_KEY`, run `uv run corpus-smoke` for the credentialed one
 
 The `demo/` directory contains a deliberately inconsistent miniature corpus. Point the app at it to demonstrate cross-file findings without scanning the project’s own implementation.
 
+## Savant-generated corpus
+
+To create a larger cross-referenced fixture with realistic documentation drift, run `python scripts/generate_savant_corpus.py`. It reads the Pi-managed key from `~/.config/subq/key` when `SUBQ_API_KEY` is not set, resumes past existing files, and writes twenty Markdown documents to `generated/atlas-knowledge/`. The fixture intentionally varies a few operational facts so a scan has meaningful contradictions to find. Use `--count 8` for a smaller run or `--overwrite` to regenerate existing files.
+
 ## Modes (same packer, different corpus)
 
 - **Repo** (first demo, browser file-tree markup for risk, staleness, and unguarded paths) — read-only, never edits
