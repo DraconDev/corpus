@@ -6,6 +6,9 @@ import argparse
 import json
 from pathlib import Path
 import os
+import secrets
+import time
+import urllib.parse
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -15,10 +18,13 @@ from .packer import pack_directory
 from .analysis import FOCUS, analyze_with_savant
 from .storage import ScanStore, compare_documents, compare_findings
 from .jobs import Job, JobManager
+from .oauth import ConnectionStore, PROVIDER_MAP, authorize_url, exchange_code
 
 app = FastAPI(title="Corpus", version="0.1.0")
 store = ScanStore()
 job_requests: dict[str, tuple[str, str]] = {}
+connections = ConnectionStore()
+oauth_states: dict[str, tuple[str, float]] = {}
 
 
 def audit(pack):
@@ -86,6 +92,51 @@ def index() -> str:
             .replace("__MEGA__", "yes" if Path("generated/atlas-megacorpus").is_dir() else "no")
             .replace("__SAVANT_STATUS__", savant_status)
             .replace("__SAVANT_PILL__", savant_pill))
+
+
+@app.get("/api/connections")
+def connection_status() -> dict[str, object]:
+    return {"connections": connections.statuses()}
+
+
+@app.get("/api/connections/{provider}/start")
+def connection_start(provider: str) -> dict[str, str]:
+    config = PROVIDER_MAP.get(provider)
+    if config is None:
+        raise HTTPException(status_code=404, detail="Unknown connection")
+    state = secrets.token_urlsafe(32)
+    oauth_states[state] = (provider, time.time() + 600)
+    try:
+        url = authorize_url(config, state)
+    except ValueError as exc:
+        oauth_states.pop(state, None)
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"authorize_url": url}
+
+
+@app.get("/oauth/{provider}/callback", response_class=HTMLResponse)
+def connection_callback(provider: str, code: str | None = None, state: str | None = None, error: str | None = None) -> str:
+    if error:
+        message = f"Connection cancelled: {error}"
+    elif not code or not state:
+        raise HTTPException(status_code=400, detail="OAuth callback is missing code or state")
+    else:
+        pending = oauth_states.pop(state, None)
+        if pending is None or pending[0] != provider or pending[1] < time.time():
+            raise HTTPException(status_code=400, detail="OAuth state is invalid or expired")
+        config = PROVIDER_MAP.get(provider)
+        if config is None:
+            raise HTTPException(status_code=404, detail="Unknown connection")
+        try:
+            token = exchange_code(config, code)
+            connections.save(provider, token)
+            message = f"{config.name} is connected to Corpus."
+        except (RuntimeError, ValueError) as exc:
+            message = str(exc)
+    return f"""<!doctype html><meta charset='utf-8'><title>Corpus connection</title>
+    <style>body{{margin:0;display:grid;place-items:center;min-height:100vh;background:#0c1116;color:#eef5f7;font:16px system-ui}}main{{max-width:500px;padding:34px;border:1px solid #2a3840;border-radius:14px;background:#12191f}}a{{color:#49dfce}}</style>
+    <main><h1>{message}</h1><p>You can return to the Corpus workspace.</p><a href='/'>Return to Corpus</a></main>
+    <script>setTimeout(()=>location.href='/',1800)</script>"""
 
 
 @app.post("/api/preview")
