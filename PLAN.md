@@ -174,3 +174,7 @@ Generate 20 Atlas handbooks and 80 team records with Savant. Check for truncatio
 ## Long-context benchmark
 
 Keep the original 815-file trial intact. Build a separate Atlas operations dataset from the complete Savant handbooks and team records plus deterministic linked workload measurements. Place commitments, customer mappings and observations in different files. Compare one full Savant request against a compact overview per file using the same audit question. Record provider usage when supplied, check evidence against the source and report the scope and limits of this comparison. Show the saved full report, severity counts, context provenance and direct source links in the workspace.
+
+## Navigation polish
+
+Keep Corpus as the product identity. Group sources and their saved reports separately, use flat navigation rows, remove evidence edge stripes and inset both select chevrons. Keep the analysis destination visible before sending data.
