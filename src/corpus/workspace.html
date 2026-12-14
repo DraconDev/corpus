@@ -9,7 +9,7 @@
 body,h1,h2,h3,p{margin:0}
 body{height:100dvh;display:grid;grid-template-rows:60px 1fr}
 [hidden]{display:none!important}
-header,.flex,button,.bar,.tabs{display:flex;align-items:center;gap:10px}
+header,.brand,.flex,button,.bar,.tabs{display:flex;align-items:center;gap:10px}
 header,.bar{justify-content:space-between}
 header{padding:0 20px;border-bottom:1px solid var(--line);background:#10161b}
 .brand{font-size:20px;letter-spacing:-.7px;font-weight:700}
@@ -102,6 +102,23 @@ section{padding:12px;gap:10px}.hero{padding:15px}.art{width:270px;right:-75px;to
 #content,#findings{padding:12px}#reader .bar,#report .bar{padding:12px}
 .tabs{gap:3px}.tabs button,.primary{font-size:12px;padding:0 7px;gap:4px}.bar{flex-wrap:wrap}
 }
+.metrics{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.metrics button{background:#10161c;font-size:12px;height:32px}
+.metrics button[aria-pressed=true]{border-color:var(--teal)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.compare>div{background:#0c1319;border:1px solid var(--line);padding:14px;border-radius:9px}
+.compare b{display:block;font-size:20px;letter-spacing:-.5px}
+.compare span{display:block;background:#24303a;margin:10px 0;height:5px;border-radius:10px}
+.compare em{display:block;background:#92a8bf;height:100%;border-radius:10px}
+.compare>div:first-child em{background:var(--teal)}
+.compare>div:first-child b{color:var(--teal)}
+#report>.bar{position:sticky;top:0;background:var(--panel);z-index:1}
+#report .flex{flex-wrap:wrap}
+#report article{padding:16px 0}
+#report details pre{border-left:2px solid var(--level);font-size:12px}
+#report .links button{color:#ace5e1}
+mark{background:#144743;color:#adfff5}
+@media(max-width:650px){.compare{gap:6px}.compare>div{padding:9px}.compare b{font-size:16px}.compare small{font-size:11px}#report>.bar{position:static}.hero h1,#location{max-width:80%}}
 </style>
 <body>
 <header>
@@ -112,6 +129,7 @@ section{padding:12px;gap:10px}.hero{padding:15px}.art{width:270px;right:-75px;to
 <aside>
 <button id="new"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>New scan</button>
 <div class="eyebrow">Sources</div>
+<button id="ops" hidden><svg viewBox="0 0 24 24"><path d="M4 20V8m8 12V3m8 17v-8"/></svg>Settlement audit</button>
 <button id="mega" hidden><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Atlas work graph</button>
 <button id="atlas" hidden><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Atlas knowledge</button>
 <button id="demo"><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Demo files</button>
@@ -121,7 +139,7 @@ section{padding:12px;gap:10px}.hero{padding:15px}.art{width:270px;right:-75px;to
 </aside>
 <section>
 <div class="hero">
-<svg class="art" viewBox="0 0 510 240" aria-hidden="true">
+<svg class="art" style="stroke:none" viewBox="0 0 510 240" aria-hidden="true">
 <defs>
 <pattern id="grid" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 0L36 18M36 0L0 18" stroke="#4ddac5" stroke-opacity=".11" stroke-width=".75"/></pattern>
 <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".6" stop-color="white"/></linearGradient>
@@ -169,8 +187,10 @@ section{padding:12px;gap:10px}.hero{padding:15px}.art{width:270px;right:-75px;to
 const $=id=>document.getElementById(id)
 const offline='__ENGINE__'==='Offline fixture'
 const atlas='__ATLAS__'==='yes'
+const ops='__OPS__'==='yes'
+$('ops').hidden=!ops
 const mega='__MEGA__'==='yes'
-const samples={mega:{path:'generated/atlas-megacorpus',mode:'docs'},atlas:{path:'generated/atlas-knowledge',mode:'docs'},demo:{path:'demo',mode:'docs'}}
+const samples={ops:{path:'generated/atlas-operations',mode:'docs'},mega:{path:'generated/atlas-megacorpus',mode:'docs'},atlas:{path:'generated/atlas-knowledge',mode:'docs'},demo:{path:'demo',mode:'docs'}}
 const box=$('findings'), filter=$('finding-filter')
 let source, pack, result, selected, focused, busy=false
 $('notice').textContent=offline?'Offline demo. No data sent.':'Preview stays local. Analyze sends all included files to Savant.'
@@ -235,10 +255,31 @@ function render(){
   const changes=result.comparison.findings, files=result.comparison.files
   box.replaceChildren()
   const visible=findings.filter(f=>(filter.value==='all'||filter.value.toLowerCase()===f.severity)&&(!selected||f.paths.includes(selected)))
-  const tokens=result.token_estimate||pack.token_estimate
-  const tokenLabel=tokens>=1000000?(tokens/1000000).toFixed(2)+'M':tokens.toLocaleString()
-  $('heading').textContent='Scan #'+result.scan_id+' · '+visible.length+' findings · '+tokenLabel+' tokens'
-  add(box,'p',changes.new.length+' new · '+changes.changed.length+' changed · '+changes.resolved.length+' resolved   /   Files  +'+files.added.length+'  −'+files.removed.length+'  · '+files.changed.length+' changed   /   Context '+(result.document_count||pack.documents.length).toLocaleString()+' files · '+tokens.toLocaleString()+' tokens','muted').style.margin='14px 0'
+  const usage=result.usage
+  const tokens=usage?.prompt_tokens||result.token_estimate
+  $('heading').textContent='Scan #'+result.scan_id+' · '+visible.length+' findings'
+  if(result.overview){
+    const comparison=add(box,'div','','compare')
+    for(const [label,n,count] of [['Full ledgers',tokens,findings.length],['Daily summaries',result.overview.usage.prompt_tokens,result.overview.count]]){
+      const card=add(comparison,'div','')
+      add(card,'small',label)
+      add(card,'b',n.toLocaleString()+' tokens')
+      add(add(card,'span',''),'em','').style.width=Math.min(100,n/tokens*100)+'%'
+      add(card,'small',count+' reported breaches')
+    }
+    add(box,'p','Same four disputes and contracts. Daily summaries retain batch counts, means and maxima but omit individual receipts.','muted').style.marginTop='10px'
+  }
+  const row=add(box,'div','','metrics')
+  for(const level of ['critical','high','medium','low']){
+    const n=findings.filter(f=>f.severity===level).length
+    if(!n)continue
+    const button=add(row,'button','',level)
+    add(button,'i','')
+    button.append(n+' '+level)
+    button.setAttribute('aria-pressed',filter.value.toLowerCase()===level)
+    button.onclick=()=>{filter.value=button.getAttribute('aria-pressed')==='true'?'all':level[0].toUpperCase()+level.slice(1);render()}
+  }
+  add(row,'small',changes.new.length+' new · '+changes.changed.length+' changed · '+changes.resolved.length+' resolved · '+files.changed.length+' files changed').style.alignSelf='center'
   if(selected)add(box,'button',selected+' ×').onclick=()=>{selected=null;render()}
   if(!visible.length)add(box,'p',findings.length?'No findings match your filters.':'No findings returned.')
   for(const [index,f] of visible.entries()){
@@ -259,8 +300,17 @@ function render(){
       $('search').value=''
       list()
       tab(false)
+      const text=$('content').textContent
+      const line=text.split('\n').find(line=>line.length>10&&f.evidence.some(e=>e.includes(line)))
+      if(line){
+        const start=text.indexOf(line)
+        $('content').textContent=text.slice(0,start)
+        const hit=add($('content'),'mark',line)
+        $('content').append(text.slice(start+line.length))
+        hit.scrollIntoView({block:'center'})
+      }
       $('files').querySelector('.active')?.scrollIntoView({block:'nearest'})
-      $('reader').scrollIntoView({block:'nearest'})
+      if(!line)$('reader').scrollIntoView({block:'nearest'})
     }
   }
 }
@@ -275,7 +325,11 @@ function showReport(data){
   selected=null
   $('count').textContent=result.findings.length
   $('action').textContent='Reanalyze'
-  status('Saved report #'+data.scan_id+' · Select a citation to inspect its source.')
+  const measured=data.usage?.prompt_tokens
+  $('stats').children[1].innerHTML='<b></b>'
+  $('stats').children[1].firstChild.textContent=(measured||data.token_estimate).toLocaleString()
+  $('stats').children[1].append(measured?'input tokens':'est. tokens')
+  status((data.usage?.model||'Saved report')+' · '+(data.usage?.scope||'Source review')+' · Select a citation to inspect its source.')
   for(const button of $('history').children)button.classList.toggle('current',+button.dataset.id===data.scan_id)
   list()
   render()
@@ -322,7 +376,7 @@ async function preview(id){
     $('custom').hidden=id!=='custom'
     for(const key of Object.keys(samples))$(key).classList.toggle('active',key===id)
     $('kind').textContent={docs:'Document folder',repo:'Repository',mail:'Mail export'}[query.mode]
-    $('title').textContent=id==='mega'?'Atlas connected work graph':id==='atlas'?'Atlas knowledge base':id==='demo'?'Demo files':data.root.split(/[\\/]/).pop()||data.root
+    $('title').textContent=id==='ops'?'Atlas settlement audit':id==='mega'?'Atlas connected work graph':id==='atlas'?'Atlas knowledge base':id==='demo'?'Demo files':data.root.split(/[\\/]/).pop()||data.root
     $('location').textContent=data.root
     $('stats').replaceChildren()
     for(const [value,label] of [[data.documents.length,'files'],[data.token_estimate,'est. tokens'],[data.ignored.length,'ignored']]){
@@ -345,7 +399,7 @@ async function preview(id){
     await historyFor(true)
   }catch(e){status(e.message,true)}finally{lock(false)}
 }
-for(const id of ['mega','demo','atlas','custom'])$(id).onclick=()=>preview(id)
+for(const id of ['ops','mega','demo','atlas','custom'])$(id).onclick=()=>preview(id)
 $('new').onclick=()=>$('setup').showModal()
 $('connections-open').onclick=()=>$('connections').showModal()
 $('local').onclick=()=>{$('connections').close();$('setup').showModal()}
@@ -399,6 +453,6 @@ $('analyze').onclick=async()=>{
   }
 }
 $('search').disabled=true
-preview(mega&&!offline?'mega':atlas&&!offline?'atlas':'demo')
+preview(ops&&!offline?'ops':mega&&!offline?'mega':atlas&&!offline?'atlas':'demo')
 </script>
 </body></html>

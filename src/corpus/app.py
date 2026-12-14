@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+from pathlib import Path
 import os
 
 from fastapi import FastAPI, HTTPException
@@ -23,10 +25,11 @@ def _run_analysis(job: Job) -> dict[str, object]:
     path, mode = job_requests[job.id]
     pack = pack_directory(path, mode)
     previous = store.latest_for_root(pack.root, mode)
-    findings = analyze_with_savant(pack)
+    usage = {}
+    findings = analyze_with_savant(pack, usage=usage)
     if job.cancel_requested:
         return {}
-    saved = store.save(pack, findings, mode)
+    saved = store.save(pack, findings, mode, usage=usage)
     return report_data(saved, previous)
 
 
@@ -35,7 +38,14 @@ def report_data(saved, previous):
         "files": compare_documents(previous.documents if previous else None, saved.documents),
         "findings": compare_findings(previous.findings if previous else None, saved.findings),
     }
-    return {"scan_id": saved.id, "fingerprint": saved.fingerprint,
+    baseline = None
+    if (saved.usage or {}).get("scope") == "Settlement review":
+        path = Path("generated/trial/overview.json")
+        if path.is_file():
+            trial = json.loads(path.read_text())
+            if trial["source_fingerprint"] == saved.fingerprint:
+                baseline = {"usage": trial["usage"], "count": len(trial["findings"])}
+    return {"usage": saved.usage, "overview": baseline, "scan_id": saved.id, "fingerprint": saved.fingerprint,
             "document_count": len(saved.documents), "token_estimate": saved.token_estimate,
             "findings": [finding.to_dict() for finding in saved.findings], "comparison": comparison}
 
@@ -50,7 +60,6 @@ class PreviewRequest(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
-    from pathlib import Path
 
     offline = os.getenv("CORPUS_ANALYZER") == "fixture"
     analyzer = "Offline fixture" if offline else "SubQ Savant"
@@ -61,6 +70,7 @@ def index() -> str:
     return (Path(__file__).with_name("workspace.html").read_text(encoding="utf-8")
             .replace("__ENGINE__", analyzer)
             .replace("__ATLAS__", "yes" if Path("generated/atlas-knowledge/01-product-overview.md").is_file() else "no")
+            .replace("__OPS__", "yes" if Path("generated/atlas-operations/00-review.md").is_file() else "no")
             .replace("__MEGA__", "yes" if Path("generated/atlas-megacorpus").is_dir() else "no")
             .replace("__SAVANT_STATUS__", savant_status)
             .replace("__SAVANT_PILL__", savant_pill))
@@ -79,8 +89,9 @@ def analyze(request: PreviewRequest) -> dict[str, object]:
     try:
         pack = pack_directory(request.path, request.mode)
         previous = store.latest_for_root(pack.root, request.mode)
-        findings = analyze_with_savant(pack)
-        saved = store.save(pack, findings, request.mode)
+        usage = {}
+        findings = analyze_with_savant(pack, usage=usage)
+        saved = store.save(pack, findings, request.mode, usage=usage)
         return report_data(saved, previous)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
