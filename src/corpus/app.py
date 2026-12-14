@@ -3,29 +3,59 @@
 from __future__ import annotations
 
 import argparse
-import html
+import threading
 import json
 from pathlib import Path
 import os
 import secrets
 import time
-import urllib.parse
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
 from .packer import pack_directory
 from .analysis import FOCUS, analyze_with_savant
 from .storage import ScanStore, compare_documents, compare_findings
 from .jobs import Job, JobManager
+from .cloud import PROVIDERS as SOURCES, snapshot
 from .oauth import ConnectionStore, PROVIDER_MAP, authorize_url, exchange_code
 
 app = FastAPI(title="Corpus", version="0.1.0")
 store = ScanStore()
 job_requests: dict[str, tuple[str, str]] = {}
 connections = ConnectionStore()
-oauth_states: dict[str, tuple[str, float]] = {}
+oauth_states = {}
+snapshots = {}
+guard = threading.Lock()
+
+
+@app.middleware("http")
+async def local_access(request: Request, call_next):
+    if request.url.path.startswith(("/api/", "/oauth/")):
+        host = request.headers.get("host", "")
+        if request.url.hostname not in {"127.0.0.1", "localhost", "::1", "testserver"}:
+            return Response(status_code=403)
+        if request.method != "GET" and request.headers.get("origin", f"http://{host}") not in {
+                f"http://{host}", f"https://{host}"}:
+            return Response(status_code=403)
+    response = await call_next(request)
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
+
+
+def load_pack(path, mode):
+    if mode not in SOURCES:
+        return pack_directory(path, mode)
+    with guard:
+        entry = snapshots.get(path)
+        if not entry or entry[0] != mode or entry[1] < time.monotonic():
+            snapshots.pop(path, None)
+            raise ValueError("Preview expired. Select the cloud source again.")
+        return entry[2]
 
 
 def audit(pack):
@@ -37,7 +67,7 @@ def audit(pack):
 
 def _run_analysis(job: Job) -> dict[str, object]:
     path, mode = job_requests[job.id]
-    pack = pack_directory(path, mode)
+    pack = load_pack(path, mode)
     previous = store.latest_for_root(pack.root, mode)
     usage, findings = audit(pack)
     if job.cancel_requested:
@@ -100,51 +130,82 @@ def connection_status() -> dict[str, object]:
     return {"connections": connections.statuses()}
 
 
-@app.get("/api/connections/{provider}/start")
-def connection_start(provider: str) -> dict[str, str]:
+@app.post("/api/connections/{provider}/start")
+def connection_start(provider: str, response: Response, request: Request):
     config = PROVIDER_MAP.get(provider)
     if config is None:
-        raise HTTPException(status_code=404, detail="Unknown connection")
+        raise HTTPException(404, "Unknown connection")
+    if request.headers.get("x-corpus") != "workspace":
+        raise HTTPException(403, "Start from the workspace")
     state = secrets.token_urlsafe(32)
-    oauth_states[state] = (provider, time.time() + 600)
+    browser = secrets.token_urlsafe(32)
     try:
         url = authorize_url(config, state)
     except ValueError as exc:
-        oauth_states.pop(state, None)
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        raise HTTPException(400, str(exc)) from exc
+    now = time.monotonic()
+    with guard:
+        for key in list(oauth_states):
+            if oauth_states[key][1] <= now:
+                del oauth_states[key]
+        oauth_states[state] = (provider, now + 600, browser)
+    response.set_cookie("corpus_state", browser, httponly=True, samesite="lax",
+                        max_age=600, path=f"/oauth/{provider}/callback")
     return {"authorize_url": url}
 
 
-@app.get("/oauth/{provider}/callback", response_class=HTMLResponse)
-def connection_callback(provider: str, code: str | None = None, state: str | None = None, error: str | None = None) -> str:
-    if error:
-        message = f"Connection cancelled: {error}"
-    elif not code or not state:
-        raise HTTPException(status_code=400, detail="OAuth callback is missing code or state")
-    else:
-        pending = oauth_states.pop(state, None)
-        if pending is None or pending[0] != provider or pending[1] < time.time():
-            raise HTTPException(status_code=400, detail="OAuth state is invalid or expired")
-        config = PROVIDER_MAP.get(provider)
-        if config is None:
-            raise HTTPException(status_code=404, detail="Unknown connection")
+@app.post("/api/connections/{provider}/disconnect")
+def disconnect(provider: str, request: Request):
+    if request.headers.get("x-corpus") != "workspace" or provider not in PROVIDER_MAP:
+        raise HTTPException(403, "Invalid request")
+    connections.remove(provider)
+    with guard:
+        for key in list(snapshots):
+            if SOURCES[snapshots[key][0]] == provider:
+                del snapshots[key]
+    return {"disconnected": True}
+
+
+@app.get("/oauth/{provider}/callback")
+def connection_callback(provider: str, request: Request, code: str = "", state: str = "", error: str = ""):
+    with guard:
+        pending = oauth_states.get(state)
+        if (not pending or pending[0] != provider or pending[1] <= time.monotonic()
+                or pending[2] != request.cookies.get("corpus_state")):
+            raise HTTPException(400, "Sign-in expired or invalid. Start again from Connections.")
+        del oauth_states[state]
+    outcome = "cancelled"
+    if code and not error:
         try:
-            token = exchange_code(config, code)
-            connections.save(provider, token)
-            message = f"{config.name} is connected to Corpus."
-        except (RuntimeError, ValueError) as exc:
-            message = str(exc)
-    safe_message = html.escape(message)
-    return f"""<!doctype html><meta charset='utf-8'><title>Corpus connection</title>
-    <style>body{{margin:0;display:grid;place-items:center;min-height:100vh;background:#0c1116;color:#eef5f7;font:16px system-ui}}main{{max-width:500px;padding:34px;border:1px solid #2a3840;border-radius:14px;background:#12191f}}a{{color:#49dfce}}</style>
-    <main><h1>{safe_message}</h1><p>You can return to the Corpus workspace.</p><a href='/'>Return to Corpus</a></main>
-    <script>setTimeout(()=>location.href='/',1800)</script>"""
+            connections.save(provider, exchange_code(PROVIDER_MAP[provider], code))
+            outcome = "connected"
+        except (ValueError, OSError):
+            outcome = "failed"
+    response = RedirectResponse("/?connection=" + outcome, status_code=303)
+    response.delete_cookie("corpus_state", path=f"/oauth/{provider}/callback")
+    return response
+
+
+@app.post("/api/cloud/preview")
+def cloud_preview(request: Request, source: PreviewRequest):
+    if request.headers.get("x-corpus") != "workspace" or source.mode not in SOURCES or not source.path.strip():
+        raise HTTPException(400, "Choose a cloud source")
+    try:
+        pack = snapshot(source.mode, source.path.strip(), connections.token(SOURCES[source.mode]))
+    except (ValueError, OSError, KeyError) as exc:
+        raise HTTPException(400, str(exc)) from exc
+    key = secrets.token_urlsafe(32)
+    with guard:
+        while len(snapshots) >= 4:
+            snapshots.pop(next(iter(snapshots)))
+        snapshots[key] = (source.mode, time.monotonic() + 1800, pack)
+    return pack.to_dict() | {"snapshot": key}
 
 
 @app.post("/api/preview")
 def preview(request: PreviewRequest) -> dict[str, object]:
     try:
-        return pack_directory(request.path, request.mode).to_dict()
+        return load_pack(request.path, request.mode).to_dict()
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -152,7 +213,7 @@ def preview(request: PreviewRequest) -> dict[str, object]:
 @app.post("/api/analyze")
 def analyze(request: PreviewRequest) -> dict[str, object]:
     try:
-        pack = pack_directory(request.path, request.mode)
+        pack = load_pack(request.path, request.mode)
         previous = store.latest_for_root(pack.root, request.mode)
         usage, findings = audit(pack)
         saved = store.save(pack, findings, request.mode, usage=usage)
@@ -166,7 +227,7 @@ def analyze(request: PreviewRequest) -> dict[str, object]:
 @app.post("/api/analyze/start")
 def start_analysis(request: PreviewRequest) -> dict[str, str]:
     try:
-        pack_directory(request.path, request.mode)
+        load_pack(request.path, request.mode)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     job = jobs.start(lambda item: job_requests.__setitem__(item.id, (request.path, request.mode)))
@@ -197,7 +258,7 @@ def cancel_analysis(job_id: str) -> dict[str, object]:
 @app.post("/api/history")
 def history(request: PreviewRequest) -> dict[str, object]:
     try:
-        root = pack_directory(request.path, request.mode).root
+        root = load_pack(request.path, request.mode).root
         return {"history": store.history_for_root(root, request.mode)}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -210,7 +271,7 @@ class ReportRequest(PreviewRequest):
 @app.post("/api/report")
 def report(request: ReportRequest):
     try:
-        root = pack_directory(request.path, request.mode).root
+        root = load_pack(request.path, request.mode).root
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     pair = store.report_pair(root, request.mode, request.scan_id)
@@ -226,4 +287,5 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", default=8787, type=int)
     args = parser.parse_args()
-    uvicorn.run(app, host=args.host, port=args.port)
+    os.environ["CORPUS_PORT"] = str(args.port)
+    uvicorn.run(app, host=args.host, port=args.port, access_log=False)
