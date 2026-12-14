@@ -91,6 +91,8 @@ trajectory-*.txt
 web/games/audit-evidence/
 web/games/wip/football-forever/audit-evidence/
 web/games/wip/football-forever/docs/audit/
+# Large files (auto-added by dracon-sync)
+generated/
 !affiliate/.env.credentials.md
 !config/creds.json
 !config/licenses.json
