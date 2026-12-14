@@ -36,7 +36,7 @@ async def local_access(request: Request, call_next):
     if request.url.path.startswith(("/api/", "/oauth/")):
         host = request.headers.get("host", "")
         origin = os.getenv("CORPUS_PUBLIC_URL", "").rstrip("/")
-        if (request.url.hostname not in {"127.0.0.1", "localhost", "::1", "testserver"}
+        if (request.url.hostname not in {"127.0.0.1", "localhost", "::1"}
                 and origin != f"https://{host}"):
             return Response(status_code=403)
         if request.method != "GET" and request.headers.get("origin", f"http://{host}") not in {

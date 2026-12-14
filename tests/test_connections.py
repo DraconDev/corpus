@@ -20,7 +20,7 @@ def client(tmp_path, monkeypatch):
     for provider in oauth.PROVIDERS:
         monkeypatch.setenv(provider.client_id_env, "test-id")
         monkeypatch.setenv(provider.client_secret_env, "test-secret")
-    return TestClient(app.app, headers=HEADERS)
+    return TestClient(app.app, base_url="http://127.0.0.1", headers=HEADERS)
 
 
 @pytest.mark.parametrize("provider", oauth.PROVIDER_MAP)
@@ -32,7 +32,7 @@ def test_login(client, monkeypatch, provider):
     assert query["redirect_uri"] == [oauth.redirect_uri(provider)]
     assert "repo" not in query.get("scope", [""])[0].split()
     url = f"/oauth/{provider}/callback?code=example&state=" + query["state"][0]
-    assert TestClient(app.app).get(url).status_code == 400
+    assert TestClient(app.app, base_url="http://127.0.0.1").get(url).status_code == 400
     monkeypatch.setattr(oauth, "fetch", lambda request: json.dumps({
         "access_token": "private-value", "scope": " ".join(config.scopes), "expires_in": 3600}))
     assert client.get(url, follow_redirects=False).headers["location"] == "/?connection=connected"
@@ -81,3 +81,11 @@ def test_preview_and_analyze_snapshot(client, monkeypatch, mode, path):
     assert client.post("/api/report", json=query | {"scan_id": result["scan_id"]}).json() == result
     client.post(f"/api/connections/{provider}/disconnect")
     assert client.post("/api/analyze", json=query).status_code == 400
+
+
+def test_local_preview_excludes_token_store(tmp_path, monkeypatch):
+    from corpus.packer import pack_directory
+
+    monkeypatch.setenv("CORPUS_CONNECTIONS", str(tmp_path / "credentials-store.json"))
+    oauth.ConnectionStore().save("github", {"access_token": "private-value"})
+    assert "private-value" not in pack_directory(tmp_path, "mixed").prompt
