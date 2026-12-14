@@ -192,6 +192,19 @@ def test_fixture_finds_demo_port_contradiction():
     assert set(findings[0].paths) == {"README.md", "config.yaml", "src/service.py"}
 
 
+def test_mixed_mode_combines_documents_and_mail_exports(tmp_path):
+    (tmp_path / "notes.md").write_text("Decision: keep the export window open.\n", encoding="utf-8")
+    (tmp_path / "message.eml").write_text(
+        "From: ops@example.test\nTo: team@example.test\nSubject: Export review\n"
+        "Message-ID: <mixed-1@example.test>\n\nPlease review the export decision.\n",
+        encoding="utf-8",
+    )
+    pack = pack_directory(tmp_path, mode="mixed")
+    assert [document.source_type for document in pack.documents] == ["mail", "document"]
+    assert pack.documents[0].path.startswith("message.eml#")
+    assert pack.documents[1].path == "notes.md"
+
+
 def test_savant_adapter_sends_chat_request_and_validates_response(tmp_path, monkeypatch):
     received: dict[str, object] = {}
     response_content = json.dumps({"findings": [{
