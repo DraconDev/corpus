@@ -36,6 +36,7 @@ def report_data(saved, previous):
         "findings": compare_findings(previous.findings if previous else None, saved.findings),
     }
     return {"scan_id": saved.id, "fingerprint": saved.fingerprint,
+            "document_count": len(saved.documents), "token_estimate": saved.token_estimate,
             "findings": [finding.to_dict() for finding in saved.findings], "comparison": comparison}
 
 

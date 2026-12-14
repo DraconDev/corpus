@@ -235,8 +235,10 @@ function render(){
   const changes=result.comparison.findings, files=result.comparison.files
   box.replaceChildren()
   const visible=findings.filter(f=>(filter.value==='all'||filter.value.toLowerCase()===f.severity)&&(!selected||f.paths.includes(selected)))
-  $('heading').textContent='Scan #'+result.scan_id+' · '+visible.length+' findings'
-  add(box,'p',changes.new.length+' new · '+changes.changed.length+' changed · '+changes.resolved.length+' resolved   /   Files  +'+files.added.length+'  −'+files.removed.length+'  · '+files.changed.length+' changed','muted').style.margin='14px 0'
+  const tokens=result.token_estimate||pack.token_estimate
+  const tokenLabel=tokens>=1000000?(tokens/1000000).toFixed(2)+'M':tokens.toLocaleString()
+  $('heading').textContent='Scan #'+result.scan_id+' · '+visible.length+' findings · '+tokenLabel+' tokens'
+  add(box,'p',changes.new.length+' new · '+changes.changed.length+' changed · '+changes.resolved.length+' resolved   /   Files  +'+files.added.length+'  −'+files.removed.length+'  · '+files.changed.length+' changed   /   Context '+(result.document_count||pack.documents.length).toLocaleString()+' files · '+tokens.toLocaleString()+' tokens','muted').style.margin='14px 0'
   if(selected)add(box,'button',selected+' ×').onclick=()=>{selected=null;render()}
   if(!visible.length)add(box,'p',findings.length?'No findings match your filters.':'No findings returned.')
   for(const [index,f] of visible.entries()){
