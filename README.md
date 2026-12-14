@@ -44,7 +44,7 @@ The `demo/` directory contains a deliberately inconsistent miniature corpus. Poi
 
 ## Savant-generated corpus
 
-To create a larger cross-referenced fixture with realistic documentation drift, run `python scripts/generate_savant_corpus.py`. It reads the Pi-managed key from `~/.config/subq/key` when `SUBQ_API_KEY` is not set, resumes past existing files, and writes twenty Markdown documents to `generated/atlas-knowledge/`. The fixture intentionally varies a few operational facts so a scan has meaningful contradictions to find. Use `--count 8` for a smaller run or `--overwrite` to regenerate existing files.
+To create a larger cross-referenced fixture with realistic documentation drift, run `python scripts/generate_savant_corpus.py`. It reads the Pi-managed key from `~/.config/subq/key` when `SUBQ_API_KEY` is not set, resumes past existing files, and writes 100 Markdown documents to `generated/atlas-knowledge/` by default. The fixture contains 20 handbooks and 80 short team records, with a few intentional operational contradictions for Corpus to surface. Use `--count 8` for a smaller run or `--overwrite` to regenerate existing files.
 
 ## Modes (same packer, different corpus)
 
