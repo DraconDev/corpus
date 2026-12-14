@@ -1,130 +1,178 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Corpus · Scan workspace</title>
+<title>Corpus · Audit workspace</title>
 <style>
-:root{color-scheme:dark;--bg:#0d1014;--panel:#12161b;--line:#282e35;--teal:#25c4c8;--dim:#98a4b1;--pad:clamp(16px,1.35vw,28px);font:14px/1.5 Inter,system-ui,sans-serif;color:#edf2f6;background:var(--bg)}
+:root{color-scheme:dark;--teal:#49dfce;--line:#283138;--muted:#9daeb9;--panel:#12191f;font:14px/1.5 Inter,system-ui,sans-serif;color:#eef5f7;background:#0c1116}
 *{box-sizing:border-box}
-body{margin:0;display:flex;flex-direction:column;min-height:100dvh}
-header,footer,.row,h2,.field,button,.brand,.meta{display:flex;align-items:center;gap:10px}
-header,footer,.row{justify-content:space-between}
-header,form,footer{padding-inline:var(--pad);background:var(--panel)}
-header{height:68px;border-bottom:1px solid var(--line)}
-.brand{font-size:21px;font-weight:700;letter-spacing:-.7px}
-.brand span{margin-left:12px;padding-left:21px;border-left:1px solid #394049;font-size:14px;font-weight:500;letter-spacing:0;color:#adb7c3}
-svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.logo{width:34px;height:34px;color:var(--teal)}
-.meta,footer,small{color:var(--dim);font-size:12px}
-.meta:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 9px #25c4c870}
-.meta b{color:#d1dce5;font-weight:500;border-left:1px solid #393f47;padding-left:18px;margin-left:8px}
-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,16%) auto auto;align-items:end;gap:14px;padding-block:22px 25px;border-bottom:1px solid var(--line)}
-label{display:grid;gap:8px;font-size:13px;font-weight:550;color:#bec7d2;min-width:0}
-input,select,button,.field{font:500 14px system-ui;color:inherit;min-width:0}
-button,select,.field{height:43px;padding:0 16px;border:1px solid #343c46;background:#1b2128;border-radius:8px}
-select,.field{background:#0d1116;color:#dde6ec;padding:0 12px}
-.field svg,h2 svg{color:var(--dim)}
-input{background:none;border:0;outline:none;width:100%;font:14px ui-monospace,monospace}
-input::placeholder{color:#82909e}
-button,select,summary{cursor:pointer}
+body,h1,h2,h3,p{margin:0}
+body{height:100dvh;display:grid;grid-template-rows:60px 1fr}
+[hidden]{display:none!important}
+header,.flex,button,.bar,.tabs{display:flex;align-items:center;gap:10px}
+header,.bar{justify-content:space-between}
+header{padding:0 20px;border-bottom:1px solid var(--line);background:#10161b}
+.brand{font-size:20px;letter-spacing:-.7px;font-weight:700}
+.brand span{font-size:13px;letter-spacing:0;font-weight:500;border-left:1px solid #39434a;padding-left:18px;margin-left:9px;color:var(--muted)}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:30px;height:30px;color:var(--teal)}
+small,.muted,.meta{font-size:12px;color:var(--muted)}
+.meta{margin-right:12px}
+.meta:before{content:"";display:inline-block;background:var(--teal);border-radius:50%;width:7px;height:7px;margin-right:9px;box-shadow:0 0 10px #49dfce70}
+button,select,input{font:500 13px system-ui;color:inherit;border:1px solid #34404a;border-radius:8px;background:#192129;padding:0 13px;height:37px;min-width:0}
+button,select{cursor:pointer}
 button{justify-content:center;font-weight:600}
-button:hover:enabled{background:#26313b;border-color:#52616d}
-button:disabled{cursor:default;opacity:.55}
-:focus-visible,.field:focus-within{outline:2px solid var(--teal);outline-offset:2px}
-input:focus-visible{outline:none}
-#analyze{background:var(--teal);color:#03191c;border-color:transparent;padding-inline:23px}
-#analyze:disabled{background:#1b363b;color:#6e9da0;border-color:#285055;opacity:1}
-#analyze:hover:enabled{background:#54d7db}
-main{flex:1;display:grid;grid-template-columns:clamp(305px,26%,520px) minmax(0,1fr)}
-aside{background:#11151a;border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
-.row{min-height:66px;border-bottom:1px solid var(--line);padding-inline:var(--pad)}
-h2{font-size:16px;letter-spacing:-.3px;margin:0;font-weight:600}
-.count{font:12px monospace;border-radius:5px;background:#222932;padding:3px 7px;color:#bfcbd5}
-#summary,#history,#files{margin:0;padding:20px var(--pad);font-size:13px;color:var(--dim);overflow-wrap:anywhere}
-#files{list-style:none;padding-block:0 20px;max-height:48vh;overflow:auto;flex:1}
-#files button{padding:8px 6px;width:100%;background:none;border:0;justify-content:flex-start;text-align:left;font:12px monospace;height:auto;overflow-wrap:anywhere;color:#ccd6de}
-#files button:hover,#files button.active{background:#163033;color:var(--teal)}
-#history{min-height:128px;max-height:25vh;overflow:auto}
-#history div{margin-bottom:10px}
-aside .row:nth-of-type(2){border-top:1px solid var(--line)}
-section{display:flex;flex-direction:column;min-width:0}
-#finding-filter{height:33px;font-size:12px;background:var(--panel)}
-#findings{flex:1;display:flex;flex-direction:column;padding:24px var(--pad);gap:16px;color:var(--dim);overflow-wrap:anywhere}
-.empty{text-align:center;align-self:center;margin:auto;padding:10px 0 40px}
-.empty-shell{max-width:760px;margin:auto;padding:28px 0 48px}.empty-shell .radar{margin-bottom:10px}.empty-kicker{color:var(--teal);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}.empty-shell h3{font-size:28px;margin:4px 0 8px}.empty-shell p{max-width:560px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0 20px;text-align:left}.step{background:#121a20;border:1px solid #28343c;border-radius:10px;padding:14px}.step b{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#173d40;color:var(--teal);font-size:12px;margin-bottom:10px}.step strong{display:block;color:#e5edf2;font-size:13px;margin-bottom:3px}.step small{line-height:1.45}.scope{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:0 0 22px}.scope span{border:1px solid #2a3840;border-radius:999px;padding:5px 9px;color:#aebdc7;font-size:11px;background:#10171c}.scope span:first-child{color:#8de5e6;border-color:#27666a;background:#11272b}
-.radar{width:240px;height:154px;display:block;margin:0 auto 16px;background:radial-gradient(ellipse,#10454960,transparent 68%)}
-h3{color:#ecf1f6;font-size:21px;letter-spacing:-.5px;margin:0 0 8px}
-p{margin:0 0 10px}
-.empty p{max-width:390px;margin:0 auto 22px}
-.empty button{margin:auto;color:#54d5da;background:#11272b;border-color:#23545a;font-size:13px;height:38px}
-.finding{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;--level:var(--teal)}
-.high{--level:#ffb573}.medium{--level:#f0cb85}.critical{--level:#ff8594}
-.finding strong,#files small{color:var(--level);font-size:11px;text-transform:uppercase;letter-spacing:1px}
-.finding h3{font-size:17px;margin-top:8px}
-.finding p{color:#bdc7d0;max-width:100ch}
-summary{color:var(--teal);font-size:13px}
-pre{white-space:pre-wrap;background:#0b0f13;padding:14px;color:#b6cdd3;border-radius:6px}
-footer{border-top:1px solid var(--line);padding-block:12px;flex-wrap:wrap}
-#out{overflow-wrap:anywhere}
-#error{color:#ffa4ac}
-.header-actions{display:flex;align-items:center;gap:14px}.connect-button{height:34px;padding:0 12px;border-radius:7px;font-size:12px;background:#15262b;border:1px solid #2c5c61;color:#8de5e6}.connect-button:hover{background:#1b363b;border-color:var(--teal)}dialog{width:min(680px,calc(100% - 28px));border:1px solid #34414a;border-radius:14px;background:#12181e;color:#edf2f6;padding:0;box-shadow:0 28px 100px #000b}dialog::backdrop{background:#020507aa;backdrop-filter:blur(4px)}.dialog-head{padding:22px 24px;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:20px}.dialog-head p{margin:5px 0 0;color:var(--dim);font-size:13px}.connections{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:20px 24px}.connection{display:flex;align-items:center;gap:12px;background:#0d1318;border:1px solid #27313a;border-radius:10px;padding:14px}.connection-icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:#1a2b31;color:#74d8db;font-weight:700}.connection-copy{flex:1;min-width:0}.connection-copy strong{display:block;font-size:13px}.connection-copy small{display:block;margin-top:2px}.connection button{height:31px;padding:0 10px;font-size:11px}.pill{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#8de5e6;border:1px solid #2c5c61;background:#11272b;border-radius:999px;padding:4px 7px;white-space:nowrap}.connection.ready{border-color:#27666a}.connection.ready .connection-icon{background:#123f42}.dialog-foot{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}.close-dialog{background:#202932;border:1px solid #34414a;color:#d9e3e9;height:34px;padding:0 13px;border-radius:7px}
-@media(max-width:900px){form{grid-template-columns:1fr auto auto}label:first-child{grid-column:1/-1}main{grid-template-columns:260px minmax(0,1fr)}}
-@media(max-width:700px){main{display:flex;flex-direction:column}.brand span,.meta b{display:none}form{grid-template-columns:1fr 1fr;gap:12px}label{grid-column:1/-1}button{padding:0 8px}aside{border:0;border-bottom:1px solid var(--line)}#history{min-height:0}#history,#summary{padding-block:12px}#files:empty{padding:0}.row{min-height:54px}.empty{padding:0 0 16px}.empty-shell{padding-top:8px}.empty-shell h3{font-size:23px}.steps{grid-template-columns:1fr;margin-top:20px}.radar{height:112px}}
+button:hover:enabled{background:#24333d;border-color:#48606b}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.primary{background:var(--teal);color:#062522;border:0;height:42px;padding:0 20px}
+.primary:hover:enabled{background:#85f0e2}
+main{display:grid;grid-template-columns:246px minmax(0,1fr);min-height:0}
+aside{display:flex;flex-direction:column;background:#11171d;border-right:1px solid var(--line);padding:20px 13px;gap:6px;overflow:auto}
+.eyebrow{font-size:11px;font-weight:650;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+aside .eyebrow{margin:12px 10px 6px}
+aside button,#history button{justify-content:flex-start;background:none;border:1px solid transparent;width:100%;padding:0 10px;height:41px;flex:none;color:#c1ccd4}
+aside #new{justify-content:center;background:#1b262e;border-color:#33414a;margin-bottom:12px;color:white}
+aside button.active,#files button.active{color:var(--teal);background:#123333;border-color:#23524f}
+hr{border:0;border-top:1px solid var(--line);width:100%;margin:14px 0 0}
+#history{padding:0 10px;color:var(--muted);font-size:12px}
+#history button{padding:0 4px;font-size:12px}
+#history button.current{color:var(--teal)}
+aside .note{margin-top:auto;padding:18px 10px 0;font-size:12px;color:var(--muted)}
+section{display:flex;flex-direction:column;min-height:0;padding:20px 22px 16px;gap:16px;overflow:auto}
+.hero{position:relative;isolation:isolate;overflow:hidden;flex:none;padding:24px;border-radius:14px;background:linear-gradient(110deg,#15252a,#102625 68%,#12282c);border:1px solid #284648}
+.hero .eyebrow{color:var(--teal)}
+.art{position:absolute;width:510px;height:240px;right:0;top:50%;transform:translateY(-50%);z-index:-1}
+h1{font-size:clamp(24px,2vw,34px);letter-spacing:-1px;line-height:1.25;margin:6px 0;overflow-wrap:anywhere}
+#location{font:12px ui-monospace,monospace;color:#aec1c6;overflow-wrap:anywhere}
+.hero h1,#location{max-width:65%}
+#stats{display:flex;gap:20px;margin-top:20px;color:#b1c5c8;font-size:13px;flex-wrap:wrap}
+#stats span+span{padding-left:20px;border-left:1px solid #375055}
+#stats b{color:white;font-size:16px;margin-right:6px}
+.tabs button{background:none;border:none;border-radius:0;border-bottom:2px solid transparent;color:var(--muted);height:44px;padding:0 6px}
+.tabs button.active{color:var(--teal);border-color:var(--teal)}
+.count{font-size:11px;padding:2px 6px;border-radius:5px;background:#202c33}
+.active .count{background:#153737}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;flex:1;min-height:260px}
+#library{display:grid;grid-template-columns:minmax(265px,30%) 1fr}
+.list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+input,select{background:#0d141a}
+#search{margin:14px;flex:none}
+#files{overflow:auto;padding:0 8px 10px}
+#files button{width:100%;justify-content:flex-start;background:transparent;border:1px solid transparent;color:#bfccd5;font:13px system-ui;padding:0 10px}
+#files button:hover{background:#1d2930}
+#files button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#files button.active{background:#123333;color:var(--teal)}
+#files i{margin-left:auto}
+#reader{overflow:auto;min-width:0}
+#reader .bar,#report .bar{padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap;overflow-wrap:anywhere}
+#reader .bar{position:sticky;top:0;background:var(--panel)}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.75 ui-monospace,monospace;color:#c7d6de}
+#content{padding:22px;max-width:110ch}
+h2{font-size:17px}
+h3{font-size:16px;letter-spacing:-.2px;margin:8px 0}
+#findings{padding:0 20px}
+article{padding:20px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+article p{max-width:100ch;color:#b5c3cc}
+.high{--level:#ffad74}.medium{--level:#f5ce77}.critical{--level:#ff8494}.low{--level:#8abfff}
+i{width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--level);flex:none}
+strong{color:var(--level,var(--teal));font-size:12px;text-transform:capitalize}
+details{margin-top:12px}
+summary{color:var(--teal);cursor:pointer;font-size:13px}
+details pre{padding:14px;background:#0b1116;border-radius:8px;margin:10px 0}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+.links button{font-size:12px;height:auto;padding:7px;overflow-wrap:anywhere}
+#out{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+#out.error{color:#ffa3a3;font-size:14px}
+dialog{background:var(--panel);border:1px solid #35464e;border-radius:16px;width:min(470px,94%);padding:24px;color:inherit}
+dialog::backdrop{background:#04070acc;backdrop-filter:blur(5px)}
+dialog .bar{margin-bottom:20px}
+label{display:grid;gap:8px;margin:16px 0}
+dialog p{margin:12px 0;color:#bdc9d2}
+dialog .primary{width:100%;margin-top:20px}
+@media(max-width:1050px){main{grid-template-columns:205px minmax(0,1fr)}section{padding:14px}.art{right:-105px}.hero{padding:18px}#stats{gap:10px}#stats span+span{padding-left:10px}}
+@media(max-width:800px){
+body{height:auto;display:block}header{height:56px;padding:0 12px}.brand span,.meta,aside .note,aside hr,aside .eyebrow{display:none}
+main{display:block}aside{display:flex;flex-direction:row;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--line)}
+aside button,aside #new{width:auto;font-size:12px;margin:0;padding:0 8px;height:34px;gap:5px}
+#history{width:100%;display:flex;overflow:auto;padding:0}#history button{width:auto;height:28px}
+section{padding:12px;gap:10px}.hero{padding:15px}.art{width:270px;right:-75px;top:28%;opacity:.65}
+#stats{font-size:11px;gap:7px}#stats b{font-size:13px;margin-right:2px}#stats span+span{padding-left:7px}
+#library{display:block}.list{max-height:230px;border:0;border-bottom:1px solid var(--line)}
+#content,#findings{padding:12px}#reader .bar,#report .bar{padding:12px}
+.tabs{gap:3px}.tabs button,.primary{font-size:12px;padding:0 7px;gap:4px}.bar{flex-wrap:wrap}
+}
 </style>
-</head>
 <body>
 <header>
 <div class="brand"><svg class="logo" viewBox="0 0 32 32" stroke-width="2.6"><path d="M2 9 16 2l14 7-14 7Z" fill="#25c4c830"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7"/></svg>Corpus<span>Scan workspace</span></div>
-<div class="header-actions"><button class="connect-button" id="connections-open">Connections</button><div class="meta">Local server<b>__ENGINE__</b></div></div>
+<div class="flex"><div class="meta">__ENGINE__</div><button id="connections-open"><svg viewBox="0 0 24 24"><path d="M7 7V3m10 4V3M5 7h14v4a7 7 0 0 1-14 0zm7 11v4"/></svg>Connections</button></div>
 </header>
-<form>
-<label>Source directory<div class="field"><svg viewBox="0 0 24 24"><path d="M2 19V5a1 1 0 0 1 1-1h6l3 3h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3Z"/></svg><input id="path" required placeholder="/path/to/repository" autocomplete="off"></div></label>
-<label>Source type<select id="mode"><option value="repo">Repository</option><option value="mail">Mail export</option><option value="docs">Documents</option></select></label>
-<button id="preview"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
-<button id="analyze" type="button" disabled><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M2 12h20"/></svg>Analyze</button>
-</form>
 <main>
 <aside>
-<div class="row"><h2><svg viewBox="0 0 24 24"><path d="M4 3v15h5M4 7h5M10 4h10v6H10zM10 15h10v6H10z"/></svg>Source files <span class="count" id="total">0</span></h2></div>
-<p id="summary">Preview a directory to see included files.</p>
-<ul id="files"></ul>
-<div class="row"><h2><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v5l4 2"/></svg>Scan history</h2></div>
-<div id="history">No scans yet.</div>
+<button id="new"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>New scan</button>
+<div class="eyebrow">Sources</div>
+<button id="atlas" hidden><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Atlas knowledge</button>
+<button id="demo"><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Demo files</button>
+<button id="custom" hidden>Local source</button>
+<hr><div class="eyebrow">Scan history</div><div id="history"></div>
+<div class="note" id="notice"></div>
 </aside>
 <section>
-<div class="row"><h2><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h4"/></svg>Findings <span class="count" id="count">0</span></h2>
-<select aria-label="Severity filter" id="finding-filter" disabled><option value="all">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
-<div id="findings" aria-live="polite"></div>
-</section>
-</main>
-<footer><span id="out" role="status">Ready for preview</span><span id="notice"></span></footer>
-<dialog id="connections-dialog"><div class="dialog-head"><h2>Connections</h2><p>Choose where Corpus can read from. Local folders work now. Cloud sources use OAuth when their connector is enabled.</p></div><div class="connections">
-<div class="connection ready"><div class="connection-icon">⌂</div><div class="connection-copy"><strong>Local folder</strong><small>Ready · path-based access</small></div><span class="pill">Ready</span></div>
-<div class="connection ready"><div class="connection-icon">S</div><div class="connection-copy"><strong>SubQ Savant</strong><small>__SAVANT_STATUS__</small></div><span class="pill">__SAVANT_PILL__</span></div>
-<div class="connection"><div class="connection-icon">G</div><div class="connection-copy"><strong>Google Drive</strong><small>OAuth connector</small></div><button data-provider="Google Drive">Connect</button></div>
-<div class="connection"><div class="connection-icon">✉</div><div class="connection-copy"><strong>Gmail export</strong><small>OAuth connector</small></div><button data-provider="Gmail">Connect</button></div>
-<div class="connection"><div class="connection-icon">GH</div><div class="connection-copy"><strong>GitHub</strong><small>OAuth connector</small></div><button data-provider="GitHub">Connect</button></div>
-<div class="connection"><div class="connection-icon">#</div><div class="connection-copy"><strong>Slack export</strong><small>OAuth connector</small></div><button data-provider="Slack">Connect</button></div>
-</div><div class="dialog-foot"><span id="connection-message">No cloud credentials are requested by this local MVP.</span><button class="close-dialog" id="connections-close">Close</button></div></dialog>
-<template id="empty">
-<div class="empty empty-shell">
-<svg class="radar" viewBox="0 0 240 154" stroke="#255056" stroke-width="1">
-<defs><linearGradient id="sweep" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#15b7c1" stop-opacity="0"/><stop offset="1" stop-color="#15b7c1" stop-opacity=".55"/></linearGradient></defs>
-<g stroke="#244349" stroke-width="1"><circle cx="120" cy="77" r="70" stroke-dasharray="1 5"/><circle cx="120" cy="77" r="59"/><circle cx="120" cy="77" r="40"/><circle cx="120" cy="77" r="21"/><path d="M24 77h192M120 3v148" stroke-dasharray="3 5"/></g>
-<path d="M120 77V18A59 59 0 0 1 174 53Z" fill="url(#sweep)" stroke="none"/><path d="m120 77 54-24" stroke="#25c4c8"/>
-<g fill="#37d3da" stroke="#25c4c839" stroke-width="7"><circle cx="120" cy="77" r="3"/><circle cx="150" cy="58" r="3"/><circle cx="88" cy="96" r="2.5"/><circle cx="97" cy="40" r="2"/></g></svg>
-<div class="empty-kicker">Whole-corpus analysis</div><h3>Find what the summaries miss</h3><p>Bring a repository, mail export, or document folder into one review. Corpus keeps the source paths visible while Savant checks the collection together.</p>
-<div class="steps"><div class="step"><b>1</b><strong>Choose a source</strong><small>Point to a local folder or synced export.</small></div><div class="step"><b>2</b><strong>Preview the corpus</strong><small>Review included files and token volume.</small></div><div class="step"><b>3</b><strong>Generate a report</strong><small>Get cited contradictions, drift, and risks.</small></div></div>
-<div class="scope"><span>Contradictions</span><span>Stale guidance</span><span>Missing links</span><span>Operational risk</span></div>
-<button id="demo">Preview demo files <span>→</span></button>
-</div></template>
+<div class="hero">
+<svg class="art" viewBox="0 0 510 240" aria-hidden="true">
+<defs>
+<pattern id="grid" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 0L36 18M36 0L0 18" stroke="#4ddac5" stroke-opacity=".11" stroke-width=".75"/></pattern>
+<linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".6" stop-color="white"/></linearGradient>
+<mask id="mask"><rect width="510" height="240" fill="url(#fade)"/></mask>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#58eed5" stop-opacity=".75"/><stop offset="1" stop-color="#0d635f" stop-opacity=".6"/></linearGradient>
+<path id="sheet" d="M0 -45 90 0 0 45 -90 0Z"/>
+</defs>
+<g mask="url(#mask)"><rect width="510" height="240" fill="url(#grid)"/>
+<path stroke="#38beb1" stroke-width="1" d="M41 193 152 138l36 18 126-63 72 36 144-72M84 27l180 90 108 54 72-36 90 45"/>
+<g fill="#6affe4"><circle cx="152" cy="138" r="3"/><circle cx="444" cy="135" r="3"/><circle cx="458" cy="93" r="3"/></g>
+<g transform="translate(315 120)" stroke="#62e9d7" stroke-width="1">
+<use href="#sheet" y="30" fill="#0b423f"/><use href="#sheet" y="10" fill="#11655e" fill-opacity=".8"/><use href="#sheet" y="-10" fill="#198378" fill-opacity=".8"/><use href="#sheet" y="-30" fill="url(#glass)"/>
+<path stroke="#c4fff5" stroke-width="3" d="m-35 -32 29-14m-16 21 41-20m-28 27 42-21m-28 28 24-12"/>
+</g></g></svg>
+<div class="eyebrow" id="kind">Documents</div><h1 id="title">Choose a source</h1>
+<div id="location"></div><div id="stats"></div>
+</div>
+<div class="bar">
+<div class="tabs"><button id="documents">Files <span class="count" id="total">0</span></button><button id="results">Report <span class="count" id="count">–</span></button></div>
+<button class="primary" id="analyze" disabled><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M2 12h20"/></svg><span id="action">Analyze</span></button>
+</div>
+<div id="out" role="status"></div>
+<div class="panel" id="library">
+<div class="list"><input id="search" type="search" placeholder="Search files and text…" aria-label="Search files and text"><div id="files"></div></div>
+<div id="reader"><div class="bar"><b id="filename"></b><small id="size"></small></div><pre id="content"></pre></div>
+</div>
+<div id="report" class="panel" hidden>
+<div class="bar"><h2 id="heading">Report</h2><div class="flex">
+<select id="finding-filter" aria-label="Severity filter"><option value="all">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+<button id="export">Export JSON</button></div></div>
+<div id="findings" aria-live="polite"></div></div>
+</section></main>
+<dialog id="setup" aria-labelledby="setup-title">
+<form><div class="bar"><h2 id="setup-title">New scan</h2><button type="button" data-close>Close</button></div>
+<label>Source type<select id="mode"><option value="docs">Documents</option><option value="repo">Repository</option><option value="mail">Mail export</option></select></label>
+<label>Source directory<input id="path" required placeholder="/path/to/folder" autocomplete="off"></label>
+<small>Preview reads files locally. Review the selection before analysis.</small>
+<button class="primary" id="preview">Preview files</button></form></dialog>
+<dialog id="connections" aria-labelledby="connect-title">
+<div class="bar"><h2 id="connect-title">Connections</h2><button data-close>Close</button></div>
+<strong>SubQ Savant · __SAVANT_PILL__</strong><p>__SAVANT_STATUS__</p>
+<hr><p>Use a local checkout for GitHub, a synced folder for Google Drive, or an MBOX or EML export for email. Direct cloud sign-in is unavailable.</p>
+<button class="primary" id="local">Choose a local source</button></dialog>
 <script>
-const $ = id => document.getElementById(id)
-const box = $('findings'), filter = $('finding-filter'), form = document.querySelector('form')
-const offline = '__ENGINE__' === 'Offline fixture'
-$('notice').textContent = offline ? 'Offline demo · No data sent' : 'Preview stays local. Analyze sends included content to Savant.'
-let source, result, selected, busy = false
+const $=id=>document.getElementById(id)
+const offline='__ENGINE__'==='Offline fixture'
+const atlas='__ATLAS__'==='yes'
+const samples={atlas:{path:'generated/atlas-knowledge',mode:'docs'},demo:{path:'demo',mode:'docs'}}
+const box=$('findings'), filter=$('finding-filter')
+let source, pack, result, selected, focused, busy=false
+$('notice').textContent=offline?'Offline demo. No data sent.':'Preview stays local. Analyze sends all included files to Savant.'
+$('atlas').hidden=!atlas
 function add(parent,tag,text,cls=''){
   const el=document.createElement(tag)
   el.className=cls
@@ -132,116 +180,187 @@ function add(parent,tag,text,cls=''){
   parent.append(el)
   return el
 }
-function lock(value){
-  busy=value
-  for(const el of form.elements) el.disabled=value
-  $('analyze').disabled=value || !source
-}
-function reset(){
-  source=result=selected=null
-  $('total').textContent=$('count').textContent='0'
-  $('summary').textContent='Preview a directory to see included files.'
-  $('history').textContent='No scans yet.'
-  $('files').replaceChildren()
-  $('out').textContent='Ready for preview'
-  filter.value='all'
-  filter.disabled=true
-  box.replaceChildren($('empty').content.cloneNode(true))
-  $('demo').onclick=()=>{
-    $('path').value='demo'
-    $('mode').value='docs'
-    form.requestSubmit()
-  }
-  lock(false)
-}
 async function api(path,data){
   const r=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
   const payload=await r.json()
   if(!r.ok) throw Error(payload.detail || 'Request failed')
   return payload
 }
-async function historyFor(query){
-  const area=$('history')
-  try {
-    const data=await api('history',query)
-    if(query!==source)return
-    area.textContent=data.history.length?'':'No scans yet.'
-    for(const scan of data.history) add(area,'div','#'+scan.id+' · '+new Date(scan.created_at).toLocaleString()+' · ~'+scan.token_estimate.toLocaleString()+' tokens')
-  }catch{if(query===source)area.textContent='History unavailable.'}
+function lock(value){
+  busy=value
+  for(const button of document.querySelectorAll('aside button,#local'))button.disabled=value
+  $('analyze').disabled=value||!pack?.documents.length||'__SAVANT_PILL__'==='Needs setup'
 }
-function error(e){
-  box.replaceChildren()
-  add(box,'p',e.message).id='error'
+function status(message,error=false){
+  $('out').textContent=message
+  $('out').classList.toggle('error',error)
 }
+function tab(report){
+  $('report').hidden=!report
+  $('library').hidden=report
+  $('documents').classList.toggle('active',!report)
+  $('results').classList.toggle('active',report)
+}
+$('documents').onclick=()=>tab(false)
+$('results').onclick=()=>tab(true)
+function read(doc){
+  focused=doc?.path
+  $('filename').textContent=focused||'No matching files'
+  $('size').textContent=doc?doc.bytes.toLocaleString()+' bytes':''
+  $('content').textContent=doc?.content||''
+  $('reader').scrollTop=0
+  for(const button of $('files').children)button.classList.toggle('active',button.dataset.path===focused)
+}
+function list(){
+  const q=$('search').value.toLowerCase().trim()
+  const docs=pack.documents.filter(d=>!q||d.path.toLowerCase().includes(q)||d.content.toLowerCase().includes(q))
+  $('files').replaceChildren()
+  for(const doc of docs){
+    const button=add($('files'),'button','')
+    button.dataset.path=button.title=doc.path
+    button.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></svg>'
+    add(button,'span',doc.path)
+    const matches=result?.findings.filter(f=>f.paths.includes(doc.path))
+    if(matches?.length)add(button,'i','',matches[0].severity).title=matches.length+' findings'
+    button.onclick=()=>read(doc)
+  }
+  read(docs.find(d=>d.path===focused)||docs[0])
+}
+$('search').oninput=list
 function render(){
-  const levels=['critical','high','medium','low']
   const findings=result.findings
-  const markers=new Map()
-  for(const f of findings)for(const path of f.paths){
-    if(!markers.has(path)||levels.indexOf(f.severity)<levels.indexOf(markers.get(path)))markers.set(path,f.severity)
-  }
-  for(const file of $('files').querySelectorAll('button')){
-    const level=markers.get(file.dataset.path)
-    file.className=file.dataset.path===selected?'active':''
-    file.querySelector('small')?.remove()
-    if(level)add(file,'small',level,level)
-  }
-  const files=result.comparison.files, changes=result.comparison.findings
+  const changes=result.comparison.findings, files=result.comparison.files
   box.replaceChildren()
-  add(box,'div',files.added.length+' added · '+files.changed.length+' changed · '+files.removed.length+' removed files   /   '+changes.new.length+' new · '+changes.changed.length+' changed · '+changes.resolved.length+' resolved findings')
-  if(selected)add(box,'button',selected+'   ×').onclick=()=>{selected=null;render()}
-  const visible=findings.filter(f=>(filter.value==='all'||filter.value===f.severity)&&(!selected||f.paths.includes(selected)))
-  $('count').textContent=visible.length
+  const visible=findings.filter(f=>(filter.value==='all'||filter.value.toLowerCase()===f.severity)&&(!selected||f.paths.includes(selected)))
+  $('heading').textContent='Scan #'+result.scan_id+' · '+visible.length+' findings'
+  add(box,'p',changes.new.length+' new · '+changes.changed.length+' changed · '+changes.resolved.length+' resolved   /   Files  +'+files.added.length+'  −'+files.removed.length+'  · '+files.changed.length+' changed','muted').style.margin='14px 0'
+  if(selected)add(box,'button',selected+' ×').onclick=()=>{selected=null;render()}
   if(!visible.length)add(box,'p',findings.length?'No findings match your filters.':'No findings returned.')
-  for(const f of visible){
+  for(const [index,f] of visible.entries()){
     const article=add(box,'article','','finding '+f.severity)
-    add(article,'strong',f.severity+' · '+f.category.replaceAll('_',' '))
+    const line=add(article,'div','','flex')
+    add(line,'i','')
+    add(line,'strong',f.severity)
+    add(line,'small',f.category.replaceAll('_',' ')+' · '+f.confidence+' confidence')
     add(article,'h3',f.summary)
     add(article,'p',f.explanation)
     const details=add(article,'details','')
-    details.open=true
-    add(details,'summary',f.paths.join(' · '))
+    details.open=index===0
+    add(details,'summary','Evidence · '+f.paths.length+' cited files')
     add(details,'pre',f.evidence.join('\n'))
+    const links=add(details,'div','','links')
+    for(const path of f.paths)add(links,'button',path).onclick=()=>{
+      focused=path
+      $('search').value=''
+      list()
+      tab(false)
+      $('files').querySelector('.active')?.scrollIntoView({block:'nearest'})
+      $('reader').scrollIntoView({block:'nearest'})
+    }
   }
 }
 filter.onchange=render
-const connectionsDialog=$('connections-dialog')
-$('connections-open').onclick=()=>connectionsDialog.showModal()
-$('connections-close').onclick=()=>connectionsDialog.close()
-for(const button of connectionsDialog.querySelectorAll('[data-provider]'))button.onclick=()=>{$('connection-message').textContent=button.dataset.provider+' OAuth is planned for the hosted connector phase. This local MVP uses exported or synced folders.'}
-form.oninput=reset
-form.onsubmit=async event=>{
-  event.preventDefault()
-  if(busy)return
-  reset()
+function showReport(data){
+  if(data.fingerprint!==pack.fingerprint)throw Error('Files changed. Preview the folder again to review this scan.')
+  result=data
+  const levels=['critical','high','medium','low']
+  result.findings.sort((a,b)=>levels.indexOf(a.severity)-levels.indexOf(b.severity))
+  filter.disabled=$('export').disabled=false
+  filter.value='all'
+  selected=null
+  $('count').textContent=result.findings.length
+  $('action').textContent='Reanalyze'
+  status('Saved report #'+data.scan_id+' · Select a citation to inspect its source.')
+  for(const button of $('history').children)button.classList.toggle('current',+button.dataset.id===data.scan_id)
+  list()
+  render()
+  tab(true)
+}
+$('export').onclick=()=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
+  link.download='corpus-report-'+result.scan_id+'.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+async function loadReport(scan){
   lock(true)
-  box.textContent='Reading local files…'
+  try{showReport(await api('report',{...source,scan_id:scan.id}))}
+  catch(e){status(e.message,true)}finally{lock(false)}
+}
+async function historyFor(auto){
+  const area=$('history')
+  const {history}=await api('history',source)
+  area.textContent=history.length?'':'No scans for this source'
+  let latest
+  for(const scan of history){
+    const match=scan.fingerprint===pack.fingerprint
+    if(match&&!latest)latest=scan
+    const label='#'+scan.id+' · '+new Date(scan.created_at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+    if(!match){add(area,'div',label+' · Older version');continue}
+    const button=add(area,'button',label,result?.scan_id===scan.id?'current':'')
+    button.dataset.id=scan.id
+    button.onclick=()=>loadReport(scan)
+  }
+  if(auto&&latest)await loadReport(latest)
+}
+async function preview(id){
+  if(busy)return
+  lock(true)
+  status('Reading local files…')
   try{
-    const query={path:$('path').value.trim(),mode:$('mode').value}
-    if(!query.path)throw Error('Enter a directory path.')
-    const d=await api('preview',query)
-    $('total').textContent=d.documents.length
-    $('summary').textContent=d.documents.length+' included · '+d.ignored.length+' ignored · ~'+d.token_estimate.toLocaleString()+' tokens'
-    for(const doc of d.documents){
-      const button=add(add($('files'),'li',''),'button',doc.path)
-      button.dataset.path=doc.path
-      button.disabled=true
-      button.onclick=()=>{selected=selected===doc.path?null:doc.path;render()}
+    const query=samples[id]
+    const data=await api('preview',query)
+    pack=data
+    source=query
+    result=focused=null
+    $('custom').hidden=id!=='custom'
+    for(const key of Object.keys(samples))$(key).classList.toggle('active',key===id)
+    $('kind').textContent={docs:'Document folder',repo:'Repository',mail:'Mail export'}[query.mode]
+    $('title').textContent=id==='atlas'?'Atlas knowledge base':id==='demo'?'Demo files':data.root.split(/[\\/]/).pop()||data.root
+    $('location').textContent=data.root
+    $('stats').replaceChildren()
+    for(const [value,label] of [[data.documents.length,'files'],[data.token_estimate,'est. tokens'],[data.ignored.length,'ignored']]){
+      const span=add($('stats'),'span','')
+      add(span,'b',value.toLocaleString())
+      span.append(label)
     }
-    $('out').textContent='Fingerprint  '+d.fingerprint.slice(0,16)
-    $('out').title=d.fingerprint
-    box.textContent=d.documents.length?'Preview ready. Select Analyze to generate a report.':'No readable files in this mode.'
-    if(d.documents.length){source=query;historyFor(source)}
-  }catch(e){error(e)}finally{lock(false)}
+    $('total').textContent=data.documents.length
+    $('count').textContent='–'
+    $('action').textContent='Analyze'
+    $('heading').textContent='Report'
+    $('search').value=''
+    $('search').disabled=false
+    filter.disabled=$('export').disabled=true
+    box.textContent='Select Analyze to generate a report for this source.'
+    $('history').replaceChildren()
+    list()
+    tab(false)
+    status(!data.documents.length?'No readable files in this mode.':'__SAVANT_PILL__'==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':$('notice').textContent)
+    await historyFor(true)
+  }catch(e){status(e.message,true)}finally{lock(false)}
+}
+for(const id of ['demo','atlas','custom'])$(id).onclick=()=>preview(id)
+$('new').onclick=()=>$('setup').showModal()
+$('connections-open').onclick=()=>$('connections').showModal()
+$('local').onclick=()=>{$('connections').close();$('setup').showModal()}
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close()
+document.querySelector('form').onsubmit=event=>{
+  event.preventDefault()
+  const path=$('path').value.trim()
+  if(!path)return
+  $('setup').close()
+  samples.custom={path,mode:$('mode').value}
+  preview('custom')
 }
 $('analyze').onclick=async()=>{
   if(!source||busy)return
   lock(true)
-  filter.disabled=true
-  selected=null
-  filter.value='all'
-  $('count').textContent='0'
-  for(const file of $('files').querySelectorAll('button'))file.disabled=true
+  tab(true)
+  filter.disabled=$('export').disabled=true
+  $('heading').textContent='Analyzing with __ENGINE__…'
+  $('count').textContent='…'
+  status('Scanning '+pack.documents.length+' files together…')
   box.textContent='Starting scan…'
   try{
     const {job_id}=await api('analyze/start',source)
@@ -256,19 +375,25 @@ $('analyze').onclick=async()=>{
     while(true){
       const job=await api(url)
       if(job.status==='completed'){
-        result=job.result
-        filter.disabled=false
-        for(const file of $('files').querySelectorAll('button'))file.disabled=false
-        render()
-        historyFor(source)
-        break
+        showReport(job.result)
+        await historyFor(false)
+        return
       }
-      if(job.status==='cancelled'){box.textContent='Scan cancelled.';break}
+      if(job.status==='cancelled'){status('Scan cancelled.');break}
       if(job.status==='failed')throw Error(job.error)
-      await new Promise(resolve=>setTimeout(resolve,750))
+      await new Promise(resolve=>setTimeout(resolve,1000))
     }
-  }catch(e){error(e)}finally{lock(false)}
+  }catch(e){status(e.message,true)}finally{
+    if(filter.disabled){
+      $('heading').textContent='Report'
+      $('count').textContent=result?.findings.length??'–'
+      if(result){filter.disabled=$('export').disabled=false;render()}
+      else box.textContent='No report available. Select Analyze to try again.'
+    }
+    lock(false)
+  }
 }
-reset()
+$('search').disabled=true
+preview(atlas&&!offline?'atlas':'demo')
 </script>
 </body></html>
