@@ -73,7 +73,7 @@ Shared platform facts:
 Document-specific instruction:
 {drift}
 
-Write 700 to 1100 words with useful headings, concrete examples, tables or checklists
+Write 500 to 800 words with useful headings, concrete examples, tables or checklists
 where appropriate, and cross-references to other Atlas documents by filename. Keep it
 professional and operationally useful. Do not mention that this is generated, do not
 wrap it in a code fence, and do not add YAML front matter.
@@ -84,7 +84,7 @@ wrap it in a code fence, and do not add YAML front matter.
             {"role": "system", "content": "You are a meticulous technical writer. Return only the requested Markdown document."},
             {"role": "user", "content": prompt},
         ],
-        "max_tokens": 5000,
+        "max_tokens": 3200,
     }).encode()
     request = urllib.request.Request(
         "https://api.subq.ai/v1/chat/completions",
@@ -95,7 +95,7 @@ wrap it in a code fence, and do not add YAML front matter.
     last_error: Exception | None = None
     for attempt in range(1, 4):
         try:
-            with urllib.request.urlopen(request, timeout=900, context=context) as response:
+            with urllib.request.urlopen(request, timeout=180, context=context) as response:
                 payload = json.load(response)
             choices = payload.get("choices")
             content = choices[0].get("message", {}).get("content") if choices else None
