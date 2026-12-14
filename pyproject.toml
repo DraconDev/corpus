@@ -21,7 +21,10 @@ corpus-smoke = "corpus.smoke:main"
 where = ["src"]
 
 [dependency-groups]
-dev = ["pytest>=8,<10"]
+dev = [
+    "httpx>=0.27,<1",
+    "pytest>=8,<10",
+]
 
 [tool.setuptools.package-data]
 corpus = ["workspace.html"]

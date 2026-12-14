@@ -143,6 +143,15 @@ section{padding:12px;gap:10px}.hero{padding:15px}.art{width:270px;right:-75px;to
 #report .links button{color:#ace5e1}
 mark{background:#144743;color:#adfff5}
 @media(max-width:650px){.compare{gap:6px}.compare>div{padding:9px}.compare b{font-size:16px}.compare small{font-size:11px}#report>.bar{position:static}.hero h1,#location{max-width:80%}}
+#connections{width:min(560px,95%)}
+.provider-copy strong{text-transform:none;color:inherit;font-size:14px}
+.provider-list{gap:0}
+.provider{flex-wrap:wrap;padding:13px 0}
+.provider-copy{min-width:130px}
+.provider pre{width:100%;overflow-wrap:anywhere;font-size:12px}
+.provider a{color:var(--teal)}
+.provider .instructions{width:100%;font-size:13px}
+#accounts{margin-top:12px}
 </style>
 <body>
 <header>
@@ -200,15 +209,15 @@ mark{background:#144743;color:#adfff5}
 </section></main>
 <dialog id="setup" aria-labelledby="setup-title">
 <form><div class="bar"><h2 id="setup-title">New scan</h2><button type="button" data-close>Close</button></div>
-<label>Source type<select id="mode"><option value="mixed">Mixed folder</option><option value="docs">Documents</option><option value="repo">Repository</option><option value="mail">Mail export</option></select></label>
-<label>Source directory<input id="path" required placeholder="/path/to/folder" autocomplete="off"></label>
-<small>Preview reads files locally. Documents mode extracts PDF, DOCX, PPTX, ODT and RTF. Mixed mode also includes EML and MBOX mail.</small>
-<button class="primary" id="preview">Preview files</button></form></dialog>
+<label>Source type<select id="mode"><optgroup label="Cloud accounts"><option value="github">GitHub repository</option><option value="gmail">Gmail search</option><option value="drive">Google Drive folder</option></optgroup><optgroup label="Local"><option selected value="mixed">Mixed folder</option><option value="docs">Documents</option><option value="repo">Repository</option><option value="mail">Mail export</option></optgroup></select></label>
+<label><span id="path-label">Source directory</span><input id="path" required placeholder="/path/to/folder" autocomplete="off"></label>
+<small id="source-hint">Preview reads files locally. Documents mode extracts PDF, DOCX, PPTX, ODT and RTF. Mixed mode also includes EML and MBOX mail.</small>
+<button type="button" id="accounts" hidden>Manage accounts</button><button class="primary" id="preview">Preview files</button></form></dialog>
 <dialog id="connections" aria-labelledby="connect-title">
 <div class="bar"><h2 id="connect-title">Connections</h2><button data-close>Close</button></div>
-<strong>Connection center</strong><p id="connection-status">Local folders work without an account. Cloud connections use your provider's OAuth page.</p>
+<p id="connection-status">Local folders work without an account. Cloud connections use your provider's OAuth page.</p>
 <div class="provider-list" id="provider-list"></div>
-<p class="connection-help">Tokens stay in Corpus's local application data with owner-only permissions. Corpus requests read access so it can build a source snapshot. You can revoke access from the provider later.</p>
+<p class="connection-help">Tokens are stored locally. Disconnect removes the local token. Revoke access with the provider to end authorization. Saved scans remain.</p>
 <button class="primary" id="local">Choose a local source</button></dialog>
 <script>
 const $=id=>document.getElementById(id)
@@ -220,7 +229,7 @@ const mega='__MEGA__'==='yes'
 const samples={ops:{path:'generated/atlas-operations',mode:'docs'},mega:{path:'generated/atlas-megacorpus',mode:'docs'},atlas:{path:'generated/atlas-knowledge',mode:'docs'},demo:{path:'demo',mode:'docs'}}
 const box=$('findings'), filter=$('finding-filter')
 let source, pack, result, selected, focused, busy=false
-$('notice').textContent=offline?'Offline demo. No data sent.':'Preview stays local. Analyze sends all included files to Savant.'
+$('notice').textContent=offline?'Fixture analysis runs locally.':'Cloud previews fetch provider data. Analyze sends included files to Savant.'
 $('atlas').hidden=!atlas
 $('mega').hidden=!mega
 function add(parent,tag,text,cls=''){
@@ -231,7 +240,7 @@ function add(parent,tag,text,cls=''){
   return el
 }
 async function api(path,data){
-  const r=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+  const r=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json','X-Corpus':'workspace'},body:JSON.stringify(data)}:{})
   const payload=await r.json()
   if(!r.ok) throw Error(payload.detail || 'Request failed')
   return payload
@@ -398,17 +407,20 @@ async function historyFor(auto){
 async function preview(id){
   if(busy)return
   lock(true)
-  status('Reading local files…')
+  status(cloudModes[samples[id].mode]?'Retrieving cloud input…':'Reading local files…')
   try{
     const query=samples[id]
-    const data=await api('preview',query)
+    const cloud=cloudModes[query.mode]
+    const data=await api(cloud?'cloud/preview':'preview',query)
     pack=data
-    source=query
+    source=data.snapshot?{mode:query.mode,path:data.snapshot}:query
     result=focused=null
     $('custom').hidden=id!=='custom'
     for(const key of Object.keys(samples))$(key).classList.toggle('active',key===id)
-    $('kind').textContent={mixed:'Mixed folder',docs:'Document folder',repo:'Repository',mail:'Mail export'}[query.mode]
+    $('kind').textContent=cloud?.[0]||{mixed:'Mixed folder',docs:'Document folder',repo:'Repository',mail:'Mail export'}[query.mode]
     $('title').textContent=id==='ops'?'Atlas settlement audit':id==='mega'?'Atlas connected work graph':id==='atlas'?'Atlas knowledge base':id==='demo'?'Demo files':data.root.split(/[\\/]/).pop()||data.root
+    if(cloud)$('title').textContent=query.path
+    if(id==='custom')$('custom').textContent=cloud?.[0]||'Local source'
     $('report-source').textContent=$('title').textContent
     $('location').textContent=data.root
     $('stats').replaceChildren()
@@ -431,12 +443,42 @@ async function preview(id){
     tab(false)
     status(!data.documents.length?'No readable files in this mode.':'__SAVANT_PILL__'==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':$('notice').textContent)
     await historyFor(true)
+    if(cloud)status(cloud[2]+' '+$('notice').textContent)
   }catch(e){status(e.message,true)}finally{lock(false)}
 }
 for(const id of ['ops','mega','demo','atlas','custom'])$(id).onclick=()=>preview(id)
-$('new').onclick=()=>$('setup').showModal()
+const cloudModes={
+  github:['GitHub repository','owner/repository','Up to 100 eligible files on the default branch.'],
+  gmail:['Gmail search','from:team@example.com newer_than:30d','Up to 50 matching messages.'],
+  drive:['Google Drive folder','Folder ID from the Drive URL','Google Docs and text files among the first 50 direct children.']
+}
+const guides={
+  github:['https://github.com/settings/apps/new','Create a GitHub App with read-only Contents access. Install it on the desired repositories.'],
+  google:['https://console.cloud.google.com/apis/credentials','Enable Drive and Gmail APIs. Create a Web application OAuth client and allow read access to both services.'],
+  slack:['https://api.slack.com/apps','Create a Slack app with team:read. Set CORPUS_PUBLIC_URL to your private HTTPS callback origin.'],
+  microsoft:['https://entra.microsoft.com/','Register a web app for work and personal accounts with delegated User.Read.'],
+  dropbox:['https://www.dropbox.com/developers/apps','Register a scoped app with account_info.read.']
+}
+const localHint=$('source-hint').textContent
+function updateMode(){
+  const config=cloudModes[$('mode').value]
+  $('path-label').textContent=config?.[0]||'Source directory'
+  $('path').placeholder=config?.[1]||'/path/to/folder'
+  $('path').value=''
+  $('source-hint').textContent=config?config[2]+' Preview retrieves data from the provider.':localHint
+  $('accounts').hidden=!config
+}
+$('mode').onchange=updateMode
+function setup(mode){
+  $('connections').close()
+  $('mode').value=mode
+  updateMode()
+  $('setup').showModal()
+}
+$('new').onclick=()=>setup('mixed')
 $('connections-open').onclick=()=>$('connections').showModal()
-$('local').onclick=()=>{$('connections').close();$('setup').showModal()}
+$('accounts').onclick=()=>{$('setup').close();$('connections-open').click()}
+$('local').onclick=()=>setup('mixed')
 async function refreshConnections(){
   const list=$('provider-list')
   try{
@@ -447,15 +489,37 @@ async function refreshConnections(){
       add(row,'div',item.name.slice(0,1),'provider-icon')
       const copy=add(row,'div','','provider-copy')
       add(copy,'strong',item.name)
-      add(copy,'small',item.connected?'Connected':item.configured?'Ready to connect':'OAuth app not configured')
-      if(item.connected)add(row,'span','Connected','connected')
-      else {
-        const button=add(row,'button',item.configured?'Connect':'Setup')
-        button.disabled=!item.configured
-        button.onclick=async()=>{
-          try{const start=await api('connections/'+item.id+'/start');location.href=start.authorize_url}
-          catch(e){$('connection-status').textContent=e.message}
-        }
+      const modes=item.id==='google'?['gmail','drive']:item.id==='github'?['github']:[]
+      const label=item.connected?'Connected':item.expired?'Session expired':item.configured?'Ready for sign-in':'Setup required'
+      add(copy,'small',label+(modes.length?'':' · Account only'))
+      const button=add(row,'button',item.connected?'Disconnect':item.configured?'Sign in':'Set up')
+      if(item.connected){
+        for(const mode of modes)add(row,'button',mode==='github'?'Repository':mode==='drive'?'Drive':'Gmail').onclick=()=>setup(mode)
+      }
+      button.onclick=async()=>{
+        try{
+          if(item.connected){
+            await api('connections/'+item.id+'/disconnect',{})
+            location.replace('/')
+          }else if(item.configured){
+            const start=await api('connections/'+item.id+'/start',{})
+            location.href=start.authorize_url
+          }else{
+            const current=row.querySelector('.instructions')
+            if(current){current.remove();return}
+            const help=add(row,'div','','instructions')
+            const [url,guide]=guides[item.id]
+            add(help,'p',guide)
+            const link=add(help,'a','Open developer settings ↗')
+            link.href=url
+            link.target='_blank'
+            link.rel='noopener noreferrer'
+            add(help,'p','Register this callback URL')
+            add(help,'pre',item.callback)
+            add(help,'p','Set these environment variables and restart Corpus.')
+            add(help,'pre',item.client_id_env+'\n'+item.client_secret_env)
+          }
+        }catch(e){$('connection-status').textContent=e.message}
       }
     }
   }catch(e){$('connection-status').textContent='Connection status unavailable: '+e.message}
@@ -511,6 +575,12 @@ $('analyze').onclick=async()=>{
   }
 }
 $('search').disabled=true
+const outcome=new URLSearchParams(location.search).get('connection')
+if(outcome){
+  $('connection-status').textContent=({connected:'Account connected. Choose a source below.',failed:'Sign-in failed. Check app details and grant the required permissions.',cancelled:'Sign-in cancelled.'})[outcome]
+  history.replaceState(null,'','/')
+  $('connections-open').click()
+}
 preview(ops&&!offline?'ops':mega&&!offline?'mega':atlas&&!offline?'atlas':'demo')
 </script>
 </body></html>

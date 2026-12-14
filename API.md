@@ -48,4 +48,6 @@ Saved reports include `document_count`, a character-based `token_estimate`, and 
 
 ## OAuth connections
 
-`GET /api/connections` returns provider configuration and connection status without exposing tokens. `GET /api/connections/{provider}/start` returns a provider authorization URL after creating a short-lived state value. The callback is `/oauth/{provider}/callback`. Provider client credentials are read from environment variables and tokens are stored in the local Corpus application-data directory.
+`GET /api/connections` returns provider configuration and connection status without exposing tokens. `POST /api/connections/{provider}/start` returns a provider authorization URL after creating a short-lived state value. The callback is `/oauth/{provider}/callback`. Provider client credentials are read from environment variables and tokens are stored in the local Corpus application-data directory.
+
+The workspace sends `X-Corpus: workspace` for sign-in, disconnect and cloud preview. Complete the callback in the same browser within ten minutes. `POST /api/connections/{provider}/disconnect` forgets local access. `POST /api/cloud/preview` takes a mode of github, gmail or drive and a path containing the repository slug, search query or folder ID. Use its returned snapshot ID as path with the same mode for analysis, history and report requests.

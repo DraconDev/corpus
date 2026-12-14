@@ -1,0 +1,83 @@
+import base64
+import json
+from urllib.parse import urlsplit, parse_qs
+
+import pytest
+from fastapi.testclient import TestClient
+
+from corpus import app, cloud, oauth
+from corpus.storage import ScanStore
+
+HEADERS = {"X-Corpus": "workspace"}
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "connections", oauth.ConnectionStore(tmp_path / "tokens.json"))
+    monkeypatch.setattr(app, "store", ScanStore(tmp_path / "history.sqlite"))
+    monkeypatch.setenv("CORPUS_ANALYZER", "fixture")
+    monkeypatch.setenv("CORPUS_PUBLIC_URL", "https://localhost")
+    for provider in oauth.PROVIDERS:
+        monkeypatch.setenv(provider.client_id_env, "test-id")
+        monkeypatch.setenv(provider.client_secret_env, "test-secret")
+    return TestClient(app.app, headers=HEADERS)
+
+
+@pytest.mark.parametrize("provider", oauth.PROVIDER_MAP)
+def test_login(client, monkeypatch, provider):
+    config = oauth.PROVIDER_MAP[provider]
+    start = client.post(f"/api/connections/{provider}/start").json()
+    query = parse_qs(urlsplit(start["authorize_url"]).query)
+    assert "test-secret" not in str(start)
+    assert query["redirect_uri"] == [oauth.redirect_uri(provider)]
+    assert "repo" not in query.get("scope", [""])[0].split()
+    url = f"/oauth/{provider}/callback?code=example&state=" + query["state"][0]
+    assert TestClient(app.app).get(url).status_code == 400
+    monkeypatch.setattr(oauth, "fetch", lambda request: json.dumps({
+        "access_token": "private-value", "scope": " ".join(config.scopes), "expires_in": 3600}))
+    assert client.get(url, follow_redirects=False).headers["location"] == "/?connection=connected"
+    assert client.get(url).status_code == 400
+    assert app.connections.token(provider) == "private-value"
+    assert "private-value" not in client.get("/api/connections").text
+    assert app.connections.path.stat().st_mode & 0o777 == 0o600
+    assert client.post(f"/api/connections/{provider}/disconnect").is_success
+    with pytest.raises(ValueError):
+        app.connections.token(provider)
+
+
+def test_cancel(client):
+    start = client.post("/api/connections/github/start").json()
+    state = parse_qs(urlsplit(start["authorize_url"]).query)["state"][0]
+    url = "/oauth/github/callback?error=access_denied&state=" + state
+    assert client.get(url, follow_redirects=False).headers["location"] == "/?connection=cancelled"
+    assert client.get(url).status_code == 400
+
+
+@pytest.mark.parametrize("mode,path", [("github", "test/repo"), ("drive", "abc"), ("gmail", "subject:test")])
+def test_preview_and_analyze_snapshot(client, monkeypatch, mode, path):
+    provider = cloud.PROVIDERS[mode]
+    app.connections.save(provider, {"access_token": "private-value"})
+
+    def fake(request):
+        assert request.get_header("Authorization") == "Bearer private-value"
+        url = urlsplit(request.full_url).path
+        return {
+            "/repos/test/repo": b'{"default_branch":"main"}',
+            "/repos/test/repo/git/trees/main": b'{"tree":[{"type":"blob","path":"a.txt","mode":"100644","sha":"abc"}]}',
+            "/repos/test/repo/git/blobs/abc": json.dumps({"content": base64.b64encode(b"example").decode()}),
+            "/drive/v3/files": b'{"files":[{"id":"123","name":"abc","mimeType":"application/vnd.google-apps.document"}]}',
+            "/drive/v3/files/123/export": b"example",
+            "/gmail/v1/users/me/messages": b'{"messages":[{"id":"msg"}]}',
+            "/gmail/v1/users/me/messages/msg": json.dumps({"raw": base64.urlsafe_b64encode(b"Subject: test\n\nexample").decode()}),
+        }[url]
+
+    monkeypatch.setattr(cloud, "fetch", fake)
+    preview = client.post("/api/cloud/preview", json={"path": path, "mode": mode}).json()
+    assert "example" in preview["documents"][0]["content"]
+    monkeypatch.setattr(cloud, "fetch", lambda request: pytest.fail("Unexpected second request"))
+    query = {"path": preview["snapshot"], "mode": mode}
+    result = client.post("/api/analyze", json=query).json()
+    assert result["fingerprint"] == preview["fingerprint"]
+    assert client.post("/api/report", json=query | {"scan_id": result["scan_id"]}).json() == result
+    client.post(f"/api/connections/{provider}/disconnect")
+    assert client.post("/api/analyze", json=query).status_code == 400

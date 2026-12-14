@@ -28,7 +28,7 @@ The local endpoint contract is in [API.md](API.md).
 
 The long-term workflow is recurring audits. Connect a source, choose what to include, run a baseline, and let later audits compare the corpus against that baseline. Corpus places new contradictions, drift, risks, and unresolved commitments into a report queue for people to work through.
 
-The MVP is local and user-triggered. Future versions can add OAuth connections for Drive, Gmail, GitHub, Slack, and issue trackers, followed by scheduled runs and notifications.
+The MVP is local and user-triggered. Connections supports provider sign-in. Scheduled runs and notifications are planned.
 
 ## Development status
 
@@ -83,11 +83,19 @@ Periodic re-scans diff against the last fingerprint: new contradictions and drif
 
 ## Account access
 
-Corpus reads local paths. Use a checked-out repository, exported mail or a synced document folder. Preview runs locally. Analyze sends the included content to Savant using the server's SubQ key. The app has no hosted account or direct cloud connectors. Review the selected source for sensitive data before analysis.
+Open **Connections → Set up** for the developer console, exact callback URL and environment variable names. Register an app once per provider. Restart Corpus and use **Sign in**. Run locally on the same origin as the registered callback (default `http://127.0.0.1:8787`). Keep credentials out of source files. Use a private loopback server only.
 
-## Cloud connections
+| Provider | Registration | New scan |
+|---|---|---|
+| GitHub | GitHub App with Contents read-only, installed on selected repositories | Enter owner/repository for up to 100 eligible text files on the default branch |
+| Google | Web application client, enable both Gmail and Drive APIs, add your test user, grant both read scopes | Gmail query up to 50 messages or Drive folder ID for Google Docs and text among the first 50 direct children |
+| Slack | team:read and private HTTPS callback via CORPUS_PUBLIC_URL | Account connection only |
+| Microsoft | Web registration, User.Read | Account connection only |
+| Dropbox | account_info.read | Account connection only |
 
-The Connections center supports local OAuth setup for GitHub, Google Drive and Gmail, Slack, Microsoft 365, and Dropbox. Register an OAuth application with the provider and set its client ID and secret in the shell before launching Corpus. Use `http://127.0.0.1:8787/oauth/<provider>/callback` as the callback URL, where `<provider>` is `github`, `google`, `slack`, `microsoft`, or `dropbox`. Corpus stores the resulting read-only token locally with owner-only permissions. Direct cloud file ingestion is the next connector step. Until it is enabled, use a checkout or export folder in Mixed folder mode.
+Use `CORPUS_<PROVIDER>_CLIENT_ID` and `CORPUS_<PROVIDER>_CLIENT_SECRET` with GITHUB, GOOGLE, SLACK, MICROSOFT or DROPBOX. Register `/oauth/<provider>/callback` in lowercase. For a private HTTPS proxy, preserve the local host and set CORPUS_PUBLIC_URL to the exact browser origin. Avoid logging callback queries.
+
+Preview retrieves provider content and uses temporary local files. Individual API responses are capped at 8 MB and a selection at 32 MB. Only the four most recent snapshots are available, for up to 30 minutes. Analyze sends the previewed input to Savant and saves the input and report in local SQLite. Tokens are stored unencrypted in `~/.local/share/corpus/connections.json` with owner-only file permissions. Sign in again on expiry. Disconnect forgets the local token and invalidates previews. Revoke provider authorization separately. Saved scans remain.
 
 Example setup uses the Google account for both Drive and Gmail.
 
