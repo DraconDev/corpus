@@ -33,10 +33,21 @@ aside{display:flex;flex-direction:column;background:#11171d;border-right:1px sol
 aside .eyebrow{margin:12px 10px 6px}
 aside button,#history button{justify-content:flex-start;background:none;border:1px solid transparent;width:100%;padding:0 10px;height:41px;flex:none;color:#c1ccd4}
 aside #new{justify-content:center;background:#1b262e;border-color:#33414a;margin-bottom:12px;color:white}
-aside button.active,#files button.active{color:var(--teal);background:#123333;border-color:#23524f}
+aside nav button,#files button{border-radius:0}
+aside nav button:hover:enabled,#files button:hover:enabled{background:transparent;color:white;border-color:transparent}
+aside nav button.active,aside nav button.active:hover:enabled{color:var(--teal);background:transparent}
+aside nav button.active:after{content:"✓";margin-left:auto}
+#reports{border-top:1px solid var(--line);padding-top:8px;margin-top:12px}
+#report-source{padding:0 10px 6px;color:#c9d6dc;font-size:13px;overflow-wrap:anywhere}
+#history button{gap:10px}
+#history button span{display:grid;gap:2px;text-align:left}
+#history button small{font-size:11px;font-weight:400}
+#history button.current svg{color:var(--teal)}
+#history div{margin:10px 0}
+
 hr{border:0;border-top:1px solid var(--line);width:100%;margin:14px 0 0}
 #history{padding:0 10px;color:var(--muted);font-size:12px}
-#history button{padding:0 4px;font-size:12px}
+#history button{padding:0;font-size:13px;height:52px}
 #history button.current{color:var(--teal)}
 aside .note{margin-top:auto;padding:18px 10px 0;font-size:12px;color:var(--muted)}
 section{display:flex;flex-direction:column;min-height:0;padding:20px 22px 16px;gap:16px;overflow:auto}
@@ -57,12 +68,15 @@ h1{font-size:clamp(24px,2vw,34px);letter-spacing:-1px;line-height:1.25;margin:6p
 #library{display:grid;grid-template-columns:minmax(265px,30%) 1fr}
 .list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 input,select{background:#0d141a}
+select{appearance:none;padding:0 40px 0 13px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23afc3cd' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select:hover{border-color:#59717d}
+@media(forced-colors:active){select{appearance:auto;background-image:none;padding-right:8px}}
 #search{margin:14px;flex:none}
 #files{overflow:auto;padding:0 8px 10px}
 #files button{width:100%;justify-content:flex-start;background:transparent;border:1px solid transparent;color:#bfccd5;font:13px system-ui;padding:0 10px}
 #files button:hover{background:#1d2930}
 #files button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#files button.active{background:#123333;color:var(--teal)}
+#files button.active{background:transparent;color:var(--teal);font-weight:600}
 #files i{margin-left:auto}
 #reader{overflow:auto;min-width:0}
 #reader .bar,#report .bar{padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap;overflow-wrap:anywhere}
@@ -92,10 +106,19 @@ dialog p{margin:12px 0;color:#bdc9d2}
 dialog .primary{width:100%;margin-top:20px}
 @media(max-width:1050px){main{grid-template-columns:205px minmax(0,1fr)}section{padding:14px}.art{right:-105px}.hero{padding:18px}#stats{gap:10px}#stats span+span{padding-left:10px}}
 @media(max-width:800px){
-body{height:auto;display:block}header{height:56px;padding:0 12px}.brand span,.meta,aside .note,aside hr,aside .eyebrow{display:none}
+body{height:auto;display:block}header{height:56px;padding:0 12px}.brand span,.meta,aside .note,aside hr{display:none}
 main{display:block}aside{display:flex;flex-direction:row;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--line)}
 aside button,aside #new{width:auto;font-size:12px;margin:0;padding:0 8px;height:34px;gap:5px}
-#history{width:100%;display:flex;overflow:auto;padding:0}#history button{width:auto;height:28px}
+#history{width:100%;display:flex;overflow:auto;padding:0}#history button{width:auto;height:42px}
+aside nav{width:100%;min-width:0}
+aside .eyebrow{margin:6px 8px}
+#sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#sources .eyebrow{grid-column:1/-1}
+#sources button{width:100%;padding:0 4px}
+#reports{margin:0;padding:4px 8px}
+#reports .eyebrow{display:inline-block;margin-left:0}
+#report-source{display:inline;padding:0;font-size:12px}
+#history{gap:14px}
 section{padding:12px;gap:10px}.hero{padding:15px}.art{width:270px;right:-75px;top:28%;opacity:.65}
 #stats{font-size:11px;gap:7px}#stats b{font-size:13px;margin-right:2px}#stats span+span{padding-left:7px}
 #library{display:block}.list{max-height:230px;border:0;border-bottom:1px solid var(--line)}
@@ -115,26 +138,28 @@ section{padding:12px;gap:10px}.hero{padding:15px}.art{width:270px;right:-75px;to
 #report>.bar{position:sticky;top:0;background:var(--panel);z-index:1}
 #report .flex{flex-wrap:wrap}
 #report article{padding:16px 0}
-#report details pre{border-left:2px solid var(--level);font-size:12px}
+#report details pre{border:1px solid var(--line);font-size:12px}
 #report .links button{color:#ace5e1}
 mark{background:#144743;color:#adfff5}
 @media(max-width:650px){.compare{gap:6px}.compare>div{padding:9px}.compare b{font-size:16px}.compare small{font-size:11px}#report>.bar{position:static}.hero h1,#location{max-width:80%}}
 </style>
 <body>
 <header>
-<div class="brand"><svg class="logo" viewBox="0 0 32 32" stroke-width="2.6"><path d="M2 9 16 2l14 7-14 7Z" fill="#25c4c830"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7"/></svg>Corpus<span>Scan workspace</span></div>
-<div class="flex"><div class="meta">__ENGINE__</div><button id="connections-open"><svg viewBox="0 0 24 24"><path d="M7 7V3m10 4V3M5 7h14v4a7 7 0 0 1-14 0zm7 11v4"/></svg>Connections</button></div>
+<div class="brand"><svg class="logo" viewBox="0 0 32 32" stroke-width="2.6"><path d="M2 9 16 2l14 7-14 7Z" fill="#25c4c830"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7"/></svg>Corpus</div>
+<div class="flex"><div class="meta">Local workspace</div><button id="connections-open"><svg viewBox="0 0 24 24"><path d="M7 7V3m10 4V3M5 7h14v4a7 7 0 0 1-14 0zm7 11v4"/></svg>Connections</button></div>
 </header>
 <main>
 <aside>
 <button id="new"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>New scan</button>
-<div class="eyebrow">Sources</div>
+<nav aria-label="Sources" id="sources"><div class="eyebrow">Sources</div>
 <button id="ops" hidden><svg viewBox="0 0 24 24"><path d="M4 20V8m8 12V3m8 17v-8"/></svg>Settlement audit</button>
 <button id="mega" hidden><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Atlas work graph</button>
 <button id="atlas" hidden><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Atlas knowledge</button>
 <button id="demo"><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Demo files</button>
 <button id="custom" hidden>Local source</button>
-<hr><div class="eyebrow">Scan history</div><div id="history"></div>
+</nav>
+<nav aria-label="Reports" id="reports"><div class="eyebrow">Reports</div>
+<div id="report-source"></div><div id="history"></div></nav>
 <div class="note" id="notice"></div>
 </aside>
 <section>
@@ -212,6 +237,7 @@ async function api(path,data){
 function lock(value){
   busy=value
   for(const button of document.querySelectorAll('aside button,#local'))button.disabled=value
+  $('analyze').title=$('notice').textContent
   $('analyze').disabled=value||!pack?.documents.length||'__SAVANT_PILL__'==='Needs setup'
 }
 function status(message,error=false){
@@ -329,7 +355,7 @@ function showReport(data){
   $('stats').children[1].innerHTML='<b></b>'
   $('stats').children[1].firstChild.textContent=(measured||data.token_estimate).toLocaleString()
   $('stats').children[1].append(measured?'input tokens':'est. tokens')
-  status((data.usage?.model||'Saved report')+' · '+(data.usage?.scope||'Source review')+' · Select a citation to inspect its source.')
+  status(matchMedia('(max-width:800px)').matches?$('notice').textContent:'Select a citation to inspect the source file.')
   for(const button of $('history').children)button.classList.toggle('current',+button.dataset.id===data.scan_id)
   list()
   render()
@@ -355,9 +381,12 @@ async function historyFor(auto){
   for(const scan of history){
     const match=scan.fingerprint===pack.fingerprint
     if(match&&!latest)latest=scan
-    const label='#'+scan.id+' · '+new Date(scan.created_at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+    const label=new Date(scan.created_at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
     if(!match){add(area,'div',label+' · Older version');continue}
-    const button=add(area,'button',label,result?.scan_id===scan.id?'current':'')
+    const button=add(area,'button','',result?.scan_id===scan.id?'current':'')
+    button.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>'
+    const copy=add(button,'span','Report #'+scan.id)
+    add(copy,'small',label)
     button.dataset.id=scan.id
     button.onclick=()=>loadReport(scan)
   }
@@ -377,6 +406,7 @@ async function preview(id){
     for(const key of Object.keys(samples))$(key).classList.toggle('active',key===id)
     $('kind').textContent={docs:'Document folder',repo:'Repository',mail:'Mail export'}[query.mode]
     $('title').textContent=id==='ops'?'Atlas settlement audit':id==='mega'?'Atlas connected work graph':id==='atlas'?'Atlas knowledge base':id==='demo'?'Demo files':data.root.split(/[\\/]/).pop()||data.root
+    $('report-source').textContent=$('title').textContent
     $('location').textContent=data.root
     $('stats').replaceChildren()
     for(const [value,label] of [[data.documents.length,'files'],[data.token_estimate,'est. tokens'],[data.ignored.length,'ignored']]){
@@ -417,14 +447,14 @@ $('analyze').onclick=async()=>{
   lock(true)
   tab(true)
   filter.disabled=$('export').disabled=true
-  $('heading').textContent='Analyzing with __ENGINE__…'
+  $('heading').textContent='Analyzing files…'
   $('count').textContent='…'
   status('Scanning '+pack.documents.length+' files together…')
   box.textContent='Starting scan…'
   try{
     const {job_id}=await api('analyze/start',source)
     const url='analyze/'+encodeURIComponent(job_id)
-    box.textContent='Analyzing with __ENGINE__…'
+    box.textContent='Checking the selected documents together…'
     const cancel=add(box,'button','Cancel scan')
     cancel.onclick=async()=>{
       cancel.disabled=true
