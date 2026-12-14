@@ -264,6 +264,7 @@ function read(doc){
 function list(){
   const q=$('search').value.toLowerCase().trim()
   const docs=pack.documents.filter(d=>!q||d.path.toLowerCase().includes(q)||d.content.toLowerCase().includes(q))
+  $('input-summary').textContent=(q?docs.length+' matches · ':'')+pack.documents.length+' total'
   $('files').replaceChildren()
   for(const doc of docs){
     const button=add($('files'),'button','')
@@ -416,6 +417,7 @@ async function preview(id){
       span.append(label)
     }
     $('total').textContent=data.documents.length
+    $('input-summary').textContent=data.documents.length+' files · '+data.token_estimate.toLocaleString()+' estimated tokens'
     $('count').textContent='–'
     $('action').textContent='Analyze'
     $('heading').textContent='Report'
