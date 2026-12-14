@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import ssl
@@ -60,23 +61,25 @@ DRIFT = {
 }
 
 
-def request_document(api_key: str, model: str, filename: str, brief: str) -> str:
-    drift = DRIFT.get(filename, "Do not introduce contradictions beyond ordinary examples or clearly labelled historical notes.")
-    prompt = f"""Write a complete internal Markdown document for the Atlas knowledge base.
+TEAMS = "billing integrations search analytics mobile logistics retail support".split()
+TOPICS = "launch-review migration-plan retention-exception export-ticket release-notes outage-review handoff recovery-drill token-refresh load-test".split()
+RECORDS = [(f"{team}-{topic}.md", f"{team} team {topic.replace('-', ' ')}")
+           for team in TEAMS for topic in TOPICS]
 
-Document purpose: {brief}.
-Filename: {filename}.
 
-Shared platform facts:
+def request_batch(api_key, model, batch):
+    filename = batch[0][0]
+    briefs = "\n".join(f"{name} — {purpose}. {DRIFT.get(name, '')}" for name, purpose in batch)
+    size = "450-600 words" if filename[0].isdigit() else "150-220 words each"
+    prompt = f"""Write {len(batch)} separate Atlas Markdown files, in order. Start EACH with a line
+containing exactly @@FILE@@ then a newline and a unique # title. No preamble.
+Write {size}. Use realistic, distinct examples, dates, decisions and concrete
+next actions. Cross-reference one or two relevant files from this exact index:
+{', '.join(name for name, _ in DOCS)}
+Do not wrap files in code fences. End the entire response with @@END@@ on its own line.
 {BASELINE}
-
-Document-specific instruction:
-{drift}
-
-Write 500 to 800 words with useful headings, concrete examples, tables or checklists
-where appropriate, and cross-references to other Atlas documents by filename. Keep it
-professional and operationally useful. Do not mention that this is generated, do not
-wrap it in a code fence, and do not add YAML front matter.
+These specific instructions override shared facts:
+{briefs}
 """
     body = json.dumps({
         "model": model,
@@ -84,7 +87,7 @@ wrap it in a code fence, and do not add YAML front matter.
             {"role": "system", "content": "You are a meticulous technical writer. Return only the requested Markdown document."},
             {"role": "user", "content": prompt},
         ],
-        "max_tokens": 3200,
+        "max_tokens": 8000,
     }).encode()
     request = urllib.request.Request(
         "https://api.subq.ai/v1/chat/completions",
@@ -95,13 +98,15 @@ wrap it in a code fence, and do not add YAML front matter.
     last_error: Exception | None = None
     for attempt in range(1, 4):
         try:
-            with urllib.request.urlopen(request, timeout=180, context=context) as response:
+            with urllib.request.urlopen(request, timeout=300, context=context) as response:
                 payload = json.load(response)
             choices = payload.get("choices")
             content = choices[0].get("message", {}).get("content") if choices else None
-            if isinstance(content, str) and content.strip():
-                return content.strip() + "\n"
-            last_error = RuntimeError("empty content")
+            if content and content.strip().endswith("@@END@@"):
+                parts = content.strip().removesuffix("@@END@@").split("@@FILE@@")[1:]
+                if len(parts) == len(batch) and all(len(part.split()) >= 85 for part in parts):
+                    return [part.strip() + "\n" for part in parts]
+            last_error = RuntimeError("empty or incomplete response")
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")
             last_error = RuntimeError(f"HTTP {exc.code}: {detail}")
@@ -115,9 +120,10 @@ wrap it in a code fence, and do not add YAML front matter.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("generated/atlas-knowledge"))
-    parser.add_argument("--count", type=int, default=len(DOCS))
+    parser.add_argument("--count", type=int, default=len(DOCS + RECORDS))
     parser.add_argument("--model", default=os.environ.get("SUBQ_MODEL", "subq-savant-1.4"))
     parser.add_argument("--overwrite", action="store_true", help="Regenerate files that already exist")
+    parser.add_argument("--start", type=int, default=1)
     args = parser.parse_args()
     api_key = os.environ.get("SUBQ_API_KEY")
     if not api_key:
@@ -127,15 +133,26 @@ def main() -> None:
     if not api_key:
         raise SystemExit("Set SUBQ_API_KEY or create ~/.config/subq/key first")
     args.output.mkdir(parents=True, exist_ok=True)
-    selected = DOCS[: max(0, min(args.count, len(DOCS)))]
-    for index, (filename, brief) in enumerate(selected, start=1):
-        target = args.output / filename
-        if target.is_file() and target.stat().st_size > 0 and not args.overwrite:
-            print(f"[{index}/{len(selected)}] {filename} (already exists)", flush=True)
-            continue
-        print(f"[{index}/{len(selected)}] {filename}", flush=True)
-        target.write_text(request_document(api_key, args.model, filename, brief), encoding="utf-8")
-    print(f"Generated {len(selected)} documents in {args.output}")
+    if not 1 <= args.start <= args.count <= len(DOCS + RECORDS):
+        parser.error("Require 1 <= start <= count <= 100")
+    pending = [item for item in (DOCS + RECORDS)[args.start-1:args.count]
+               if args.overwrite or not (args.output / item[0]).exists()]
+    records = [item for item in pending if item in RECORDS]
+    batches = [[item] for item in pending if item in DOCS]
+    batches.extend(records[i:i+5] for i in range(0, len(records), 5))
+
+    def generate(batch):
+        print("Requesting", batch[0][0], flush=True)
+        texts = request_batch(api_key, args.model, batch)
+        for (name, _), content in zip(batch, texts, strict=True):
+            target = args.output / name
+            temp = target.with_suffix(".tmp")
+            temp.write_text(content, encoding="utf-8")
+            temp.replace(target)
+        print("Saved", len(batch), batch[0][0], flush=True)
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        list(pool.map(generate, batches))
 
 
 if __name__ == "__main__":

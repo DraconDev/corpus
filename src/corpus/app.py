@@ -27,13 +27,16 @@ def _run_analysis(job: Job) -> dict[str, object]:
     if job.cancel_requested:
         return {}
     saved = store.save(pack, findings, mode)
+    return report_data(saved, previous)
+
+
+def report_data(saved, previous):
     comparison = {
-        "files": compare_documents(previous.documents if previous else None,
-                                    tuple(document.to_dict() for document in pack.documents)),
-        "findings": compare_findings(previous.findings if previous else None, findings),
+        "files": compare_documents(previous.documents if previous else None, saved.documents),
+        "findings": compare_findings(previous.findings if previous else None, saved.findings),
     }
     return {"scan_id": saved.id, "fingerprint": saved.fingerprint,
-            "findings": [finding.to_dict() for finding in findings], "comparison": comparison}
+            "findings": [finding.to_dict() for finding in saved.findings], "comparison": comparison}
 
 
 jobs = JobManager(_run_analysis)
@@ -51,11 +54,12 @@ def index() -> str:
     offline = os.getenv("CORPUS_ANALYZER") == "fixture"
     analyzer = "Offline fixture" if offline else "SubQ Savant"
     savant_status = "Demo mode · no login" if offline else (
-        "Connected · Pi key loaded" if os.getenv("SUBQ_API_KEY") else "Needs key · set SUBQ_API_KEY"
+        "Server API key loaded" if os.getenv("SUBQ_API_KEY") else "Needs key · set SUBQ_API_KEY"
     )
-    savant_pill = "Demo" if offline else ("Connected" if os.getenv("SUBQ_API_KEY") else "Needs setup")
+    savant_pill = "Demo" if offline else ("Configured" if os.getenv("SUBQ_API_KEY") else "Needs setup")
     return (Path(__file__).with_name("workspace.html").read_text(encoding="utf-8")
             .replace("__ENGINE__", analyzer)
+            .replace("__ATLAS__", "yes" if Path("generated/atlas-knowledge/01-product-overview.md").is_file() else "no")
             .replace("__SAVANT_STATUS__", savant_status)
             .replace("__SAVANT_PILL__", savant_pill))
 
@@ -75,13 +79,7 @@ def analyze(request: PreviewRequest) -> dict[str, object]:
         previous = store.latest_for_root(pack.root, request.mode)
         findings = analyze_with_savant(pack)
         saved = store.save(pack, findings, request.mode)
-        comparison = {
-            "files": compare_documents(previous.documents if previous else None,
-                                        tuple(document.to_dict() for document in pack.documents)),
-            "findings": compare_findings(previous.findings if previous else None, findings),
-        }
-        return {"scan_id": saved.id, "fingerprint": saved.fingerprint,
-                "findings": [finding.to_dict() for finding in findings], "comparison": comparison}
+        return report_data(saved, previous)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except RuntimeError as exc:
@@ -126,6 +124,22 @@ def history(request: PreviewRequest) -> dict[str, object]:
         return {"history": store.history_for_root(root, request.mode)}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class ReportRequest(PreviewRequest):
+    scan_id: int
+
+
+@app.post("/api/report")
+def report(request: ReportRequest):
+    try:
+        root = pack_directory(request.path, request.mode).root
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    pair = store.report_pair(root, request.mode, request.scan_id)
+    if pair is None:
+        raise HTTPException(status_code=404, detail="Unknown scan for this source")
+    return report_data(*pair)
 
 
 def main() -> None:

@@ -65,6 +65,16 @@ class ScanStore:
             ).fetchone()
         return self._record(row) if row else None
 
+    def report_pair(self, root: str, mode: str, scan_id: int):
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT * FROM scans WHERE root = ? AND mode = ? AND id <= ? ORDER BY id DESC LIMIT 2",
+                (root, mode, scan_id),
+            ).fetchall()
+        if not rows or rows[0]["id"] != scan_id:
+            return None
+        return self._record(rows[0]), self._record(rows[1]) if len(rows) == 2 else None
+
     def history_for_root(self, root: str, mode: str = "repo") -> list[dict[str, object]]:
         with self._connect() as connection:
             rows = connection.execute(

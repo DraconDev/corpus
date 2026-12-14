@@ -39,3 +39,7 @@ Returns persisted scan summaries for a path and mode.
 - `502` means the Savant request or response failed.
 
 The service stores scan data under the configured `CORPUS_DB` path or under the user’s local application data directory. It does not write into the selected corpus.
+
+## `POST /api/report`
+
+Send the preview path, mode and a numeric `scan_id` from history. Returns the saved findings and comparisons for that source. A missing or unrelated scan returns 404. The browser only offers reports matching the current preview fingerprint.

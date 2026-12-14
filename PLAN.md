@@ -166,3 +166,7 @@ The model response is parsed into a validated finding format. Each finding has a
 ## Workspace revision
 
 Use the full viewport for a charcoal workspace with cool teal actions, a source explorer and a findings pane. Keep local preview separate from sending content to Savant. Show the available local input modes and explain account access before analysis.
+
+## Atlas review workspace
+
+Generate 20 Atlas handbooks and 80 team records with Savant. Check for truncation, uniqueness and conflicting operational commitments. Let users preview Atlas locally, search and read the source files, review a saved report, filter cited findings and export results. Verify desktop and mobile layouts and run a live Atlas scan.
