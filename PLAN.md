@@ -170,3 +170,7 @@ Use the full viewport for a charcoal workspace with cool teal actions, a source 
 ## Atlas review workspace
 
 Generate 20 Atlas handbooks and 80 team records with Savant. Check for truncation, uniqueness and conflicting operational commitments. Let users preview Atlas locally, search and read the source files, review a saved report, filter cited findings and export results. Verify desktop and mobile layouts and run a live Atlas scan.
+
+## Long-context benchmark
+
+Keep the original 815-file trial intact. Build a separate Atlas operations dataset from the complete Savant handbooks and team records plus deterministic linked workload measurements. Place commitments, customer mappings and observations in different files. Compare one full Savant request against a compact overview per file using the same audit question. Record provider usage when supplied, check evidence against the source and report the scope and limits of this comparison. Show the saved full report, severity counts, context provenance and direct source links in the workspace.
