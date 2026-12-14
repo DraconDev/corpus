@@ -67,6 +67,7 @@ h1{font-size:clamp(24px,2vw,34px);letter-spacing:-1px;line-height:1.25;margin:6p
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;flex:1;min-height:260px}
 #library{display:grid;grid-template-columns:minmax(265px,30%) 1fr}
 .list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.list-head{display:flex;align-items:baseline;justify-content:space-between;padding:16px 14px 2px;color:#e5eef1}.list-head small{font-size:11px}.doc-kicker{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}
 input,select{background:#0d141a}
 select{appearance:none;padding:0 40px 0 13px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23afc3cd' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 select:hover{border-color:#59717d}
@@ -183,13 +184,13 @@ mark{background:#144743;color:#adfff5}
 <div id="location"></div><div id="stats"></div>
 </div>
 <div class="bar">
-<div class="tabs"><button id="documents">Files <span class="count" id="total">0</span></button><button id="results">Report <span class="count" id="count">–</span></button></div>
+<div class="tabs"><button id="documents">Input <span class="count" id="total">0</span></button><button id="results">Report <span class="count" id="count">–</span></button></div>
 <button class="primary" id="analyze" disabled><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M2 12h20"/></svg><span id="action">Analyze</span></button>
 </div>
 <div id="out" role="status"></div>
 <div class="panel" id="library">
-<div class="list"><input id="search" type="search" placeholder="Search files and text…" aria-label="Search files and text"><div id="files"></div></div>
-<div id="reader"><div class="bar"><b id="filename"></b><small id="size"></small></div><pre id="content"></pre></div>
+<div class="list"><div class="list-head"><strong>Included input</strong><small id="input-summary"></small></div><input id="search" type="search" placeholder="Search input…" aria-label="Search input"><div id="files"></div></div>
+<div id="reader"><div class="bar"><div><div class="doc-kicker">Input document</div><b id="filename"></b></div><small id="size"></small></div><pre id="content"></pre></div>
 </div>
 <div id="report" class="panel" hidden>
 <div class="bar"><h2 id="heading">Report</h2><div class="flex">
