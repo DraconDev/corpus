@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import ssl
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -91,17 +92,24 @@ wrap it in a code fence, and do not add YAML front matter.
         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
     )
     context = ssl.create_default_context()
-    try:
-        with urllib.request.urlopen(request, timeout=900, context=context) as response:
-            payload = json.load(response)
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Savant request failed for {filename} with HTTP {exc.code}: {detail}") from exc
-    choices = payload.get("choices")
-    content = choices[0].get("message", {}).get("content") if choices else None
-    if not isinstance(content, str) or not content.strip():
-        raise RuntimeError(f"Savant returned no document content for {filename}")
-    return content.strip() + "\n"
+    last_error: Exception | None = None
+    for attempt in range(1, 4):
+        try:
+            with urllib.request.urlopen(request, timeout=900, context=context) as response:
+                payload = json.load(response)
+            choices = payload.get("choices")
+            content = choices[0].get("message", {}).get("content") if choices else None
+            if isinstance(content, str) and content.strip():
+                return content.strip() + "\n"
+            last_error = RuntimeError("empty content")
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            last_error = RuntimeError(f"HTTP {exc.code}: {detail}")
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            last_error = exc
+        if attempt < 3:
+            time.sleep(attempt * 3)
+    raise RuntimeError(f"Savant request failed for {filename} after 3 attempts: {last_error}")
 
 
 def main() -> None:
@@ -109,6 +117,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("generated/atlas-knowledge"))
     parser.add_argument("--count", type=int, default=len(DOCS))
     parser.add_argument("--model", default=os.environ.get("SUBQ_MODEL", "subq-savant-1.4"))
+    parser.add_argument("--overwrite", action="store_true", help="Regenerate files that already exist")
     args = parser.parse_args()
     api_key = os.environ.get("SUBQ_API_KEY")
     if not api_key:
@@ -121,6 +130,9 @@ def main() -> None:
     selected = DOCS[: max(0, min(args.count, len(DOCS)))]
     for index, (filename, brief) in enumerate(selected, start=1):
         target = args.output / filename
+        if target.is_file() and target.stat().st_size > 0 and not args.overwrite:
+            print(f"[{index}/{len(selected)}] {filename} (already exists)", flush=True)
+            continue
         print(f"[{index}/{len(selected)}] {filename}", flush=True)
         target.write_text(request_document(api_key, args.model, filename, brief), encoding="utf-8")
     print(f"Generated {len(selected)} documents in {args.output}")
