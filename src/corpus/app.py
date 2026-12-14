@@ -35,10 +35,12 @@ guard = threading.Lock()
 async def local_access(request: Request, call_next):
     if request.url.path.startswith(("/api/", "/oauth/")):
         host = request.headers.get("host", "")
-        if request.url.hostname not in {"127.0.0.1", "localhost", "::1", "testserver"}:
+        origin = os.getenv("CORPUS_PUBLIC_URL", "").rstrip("/")
+        if (request.url.hostname not in {"127.0.0.1", "localhost", "::1", "testserver"}
+                and origin != f"https://{host}"):
             return Response(status_code=403)
         if request.method != "GET" and request.headers.get("origin", f"http://{host}") not in {
-                f"http://{host}", f"https://{host}"}:
+                f"http://{host}", f"https://{host}", origin}:
             return Response(status_code=403)
     response = await call_next(request)
     response.headers["Referrer-Policy"] = "no-referrer"

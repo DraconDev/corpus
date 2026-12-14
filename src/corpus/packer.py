@@ -128,7 +128,7 @@ def _mail_documents(root_path: Path) -> tuple[list[Document], list[str]]:
     for path in sorted(root_path.rglob("*")):
         if path.is_dir() or path.name.startswith("."):
             continue
-        if path.is_symlink() or _private(path):
+        if path.is_symlink() or not path.is_file() or _private(path):
             ignored.append(path.relative_to(root_path).as_posix())
             continue
         relative = path.relative_to(root_path).as_posix()
@@ -195,7 +195,7 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
         relative = path.relative_to(root_path).as_posix()
         if path.is_dir():
             continue
-        if path.is_symlink() or _private(path):
+        if path.is_symlink() or not path.is_file() or _private(path):
             ignored.append(relative)
             continue
         if any(part in DEFAULT_IGNORED_DIRS or part.endswith(".egg-info") for part in path.parts):
