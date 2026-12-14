@@ -34,6 +34,7 @@ button:disabled{cursor:default;opacity:.55}
 :focus-visible,.field:focus-within{outline:2px solid var(--teal);outline-offset:2px}
 input:focus-visible{outline:none}
 #analyze{background:var(--teal);color:#03191c;border-color:transparent;padding-inline:23px}
+#analyze:disabled{background:#1b363b;color:#6e9da0;border-color:#285055;opacity:1}
 #analyze:hover:enabled{background:#54d7db}
 main{flex:1;display:grid;grid-template-columns:clamp(305px,26%,520px) minmax(0,1fr)}
 aside{background:#11151a;border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
@@ -51,6 +52,7 @@ section{display:flex;flex-direction:column;min-width:0}
 #finding-filter{height:33px;font-size:12px;background:var(--panel)}
 #findings{flex:1;display:flex;flex-direction:column;padding:24px var(--pad);gap:16px;color:var(--dim);overflow-wrap:anywhere}
 .empty{text-align:center;align-self:center;margin:auto;padding:10px 0 40px}
+.empty-shell{max-width:760px;margin:auto;padding:28px 0 48px}.empty-shell .radar{margin-bottom:10px}.empty-kicker{color:var(--teal);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}.empty-shell h3{font-size:28px;margin:4px 0 8px}.empty-shell p{max-width:560px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0 20px;text-align:left}.step{background:#121a20;border:1px solid #28343c;border-radius:10px;padding:14px}.step b{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#173d40;color:var(--teal);font-size:12px;margin-bottom:10px}.step strong{display:block;color:#e5edf2;font-size:13px;margin-bottom:3px}.step small{line-height:1.45}.scope{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:0 0 22px}.scope span{border:1px solid #2a3840;border-radius:999px;padding:5px 9px;color:#aebdc7;font-size:11px;background:#10171c}.scope span:first-child{color:#8de5e6;border-color:#27666a;background:#11272b}
 .radar{width:240px;height:154px;display:block;margin:0 auto 16px;background:radial-gradient(ellipse,#10454960,transparent 68%)}
 h3{color:#ecf1f6;font-size:21px;letter-spacing:-.5px;margin:0 0 8px}
 p{margin:0 0 10px}
@@ -68,7 +70,7 @@ footer{border-top:1px solid var(--line);padding-block:12px;flex-wrap:wrap}
 #error{color:#ffa4ac}
 .header-actions{display:flex;align-items:center;gap:14px}.connect-button{height:34px;padding:0 12px;border-radius:7px;font-size:12px;background:#15262b;border:1px solid #2c5c61;color:#8de5e6}.connect-button:hover{background:#1b363b;border-color:var(--teal)}dialog{width:min(680px,calc(100% - 28px));border:1px solid #34414a;border-radius:14px;background:#12181e;color:#edf2f6;padding:0;box-shadow:0 28px 100px #000b}dialog::backdrop{background:#020507aa;backdrop-filter:blur(4px)}.dialog-head{padding:22px 24px;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:20px}.dialog-head p{margin:5px 0 0;color:var(--dim);font-size:13px}.connections{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:20px 24px}.connection{display:flex;align-items:center;gap:12px;background:#0d1318;border:1px solid #27313a;border-radius:10px;padding:14px}.connection-icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:#1a2b31;color:#74d8db;font-weight:700}.connection-copy{flex:1;min-width:0}.connection-copy strong{display:block;font-size:13px}.connection-copy small{display:block;margin-top:2px}.connection button{height:31px;padding:0 10px;font-size:11px}.pill{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#8de5e6;border:1px solid #2c5c61;background:#11272b;border-radius:999px;padding:4px 7px;white-space:nowrap}.connection.ready{border-color:#27666a}.connection.ready .connection-icon{background:#123f42}.dialog-foot{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}.close-dialog{background:#202932;border:1px solid #34414a;color:#d9e3e9;height:34px;padding:0 13px;border-radius:7px}
 @media(max-width:900px){form{grid-template-columns:1fr auto auto}label:first-child{grid-column:1/-1}main{grid-template-columns:260px minmax(0,1fr)}}
-@media(max-width:700px){main{display:flex;flex-direction:column}.brand span,.meta b{display:none}form{grid-template-columns:1fr 1fr;gap:12px}label{grid-column:1/-1}button{padding:0 8px}aside{border:0;border-bottom:1px solid var(--line)}#history{min-height:0}#history,#summary{padding-block:12px}#files:empty{padding:0}.row{min-height:54px}.empty{padding:0 0 16px}.radar{height:112px}}
+@media(max-width:700px){main{display:flex;flex-direction:column}.brand span,.meta b{display:none}form{grid-template-columns:1fr 1fr;gap:12px}label{grid-column:1/-1}button{padding:0 8px}aside{border:0;border-bottom:1px solid var(--line)}#history{min-height:0}#history,#summary{padding-block:12px}#files:empty{padding:0}.row{min-height:54px}.empty{padding:0 0 16px}.empty-shell{padding-top:8px}.empty-shell h3{font-size:23px}.steps{grid-template-columns:1fr;margin-top:20px}.radar{height:112px}}
 </style>
 </head>
 <body>
@@ -106,13 +108,15 @@ footer{border-top:1px solid var(--line);padding-block:12px;flex-wrap:wrap}
 <div class="connection"><div class="connection-icon">#</div><div class="connection-copy"><strong>Slack export</strong><small>OAuth connector</small></div><button data-provider="Slack">Connect</button></div>
 </div><div class="dialog-foot"><span id="connection-message">No cloud credentials are requested by this local MVP.</span><button class="close-dialog" id="connections-close">Close</button></div></dialog>
 <template id="empty">
-<div class="empty">
+<div class="empty empty-shell">
 <svg class="radar" viewBox="0 0 240 154" stroke="#255056" stroke-width="1">
 <defs><linearGradient id="sweep" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#15b7c1" stop-opacity="0"/><stop offset="1" stop-color="#15b7c1" stop-opacity=".55"/></linearGradient></defs>
 <g stroke="#244349" stroke-width="1"><circle cx="120" cy="77" r="70" stroke-dasharray="1 5"/><circle cx="120" cy="77" r="59"/><circle cx="120" cy="77" r="40"/><circle cx="120" cy="77" r="21"/><path d="M24 77h192M120 3v148" stroke-dasharray="3 5"/></g>
 <path d="M120 77V18A59 59 0 0 1 174 53Z" fill="url(#sweep)" stroke="none"/><path d="m120 77 54-24" stroke="#25c4c8"/>
 <g fill="#37d3da" stroke="#25c4c839" stroke-width="7"><circle cx="120" cy="77" r="3"/><circle cx="150" cy="58" r="3"/><circle cx="88" cy="96" r="2.5"/><circle cx="97" cy="40" r="2"/></g></svg>
-<h3>Ready to scan</h3><p>Preview a local directory, then analyze the files together to find contradictions and stale information.</p>
+<div class="empty-kicker">Whole-corpus analysis</div><h3>Find what the summaries miss</h3><p>Bring a repository, mail export, or document folder into one review. Corpus keeps the source paths visible while Savant checks the collection together.</p>
+<div class="steps"><div class="step"><b>1</b><strong>Choose a source</strong><small>Point to a local folder or synced export.</small></div><div class="step"><b>2</b><strong>Preview the corpus</strong><small>Review included files and token volume.</small></div><div class="step"><b>3</b><strong>Generate a report</strong><small>Get cited contradictions, drift, and risks.</small></div></div>
+<div class="scope"><span>Contradictions</span><span>Stale guidance</span><span>Missing links</span><span>Operational risk</span></div>
 <button id="demo">Preview demo files <span>→</span></button>
 </div></template>
 <script>
