@@ -45,3 +45,7 @@ The service stores scan data under the configured `CORPUS_DB` path or under the 
 Send the preview path, mode and a numeric `scan_id` from history. Returns the saved findings and comparisons for that source. A missing or unrelated scan returns 404. The browser only offers reports matching the current preview fingerprint.
 
 Saved reports include `document_count`, a character-based `token_estimate`, and optional `usage.prompt_tokens` from the provider. The settlement review shows `overview` when a matching summary run is available. The generated Atlas operations folder uses the four disputed settlements as its audit scope.
+
+## OAuth connections
+
+`GET /api/connections` returns provider configuration and connection status without exposing tokens. `GET /api/connections/{provider}/start` returns a provider authorization URL after creating a short-lived state value. The callback is `/oauth/{provider}/callback`. Provider client credentials are read from environment variables and tokens are stored in the local Corpus application-data directory.

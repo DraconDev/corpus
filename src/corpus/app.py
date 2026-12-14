@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
 from pathlib import Path
 import os
@@ -133,9 +134,10 @@ def connection_callback(provider: str, code: str | None = None, state: str | Non
             message = f"{config.name} is connected to Corpus."
         except (RuntimeError, ValueError) as exc:
             message = str(exc)
+    safe_message = html.escape(message)
     return f"""<!doctype html><meta charset='utf-8'><title>Corpus connection</title>
     <style>body{{margin:0;display:grid;place-items:center;min-height:100vh;background:#0c1116;color:#eef5f7;font:16px system-ui}}main{{max-width:500px;padding:34px;border:1px solid #2a3840;border-radius:14px;background:#12191f}}a{{color:#49dfce}}</style>
-    <main><h1>{message}</h1><p>You can return to the Corpus workspace.</p><a href='/'>Return to Corpus</a></main>
+    <main><h1>{safe_message}</h1><p>You can return to the Corpus workspace.</p><a href='/'>Return to Corpus</a></main>
     <script>setTimeout(()=>location.href='/',1800)</script>"""
 
 

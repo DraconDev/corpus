@@ -85,6 +85,18 @@ Periodic re-scans diff against the last fingerprint: new contradictions and drif
 
 Corpus reads local paths. Use a checked-out repository, exported mail or a synced document folder. Preview runs locally. Analyze sends the included content to Savant using the server's SubQ key. The app has no hosted account or direct cloud connectors. Review the selected source for sensitive data before analysis.
 
+## Cloud connections
+
+The Connections center supports local OAuth setup for GitHub, Google Drive and Gmail, Slack, Microsoft 365, and Dropbox. Register an OAuth application with the provider and set its client ID and secret in the shell before launching Corpus. Use `http://127.0.0.1:8787/oauth/<provider>/callback` as the callback URL, where `<provider>` is `github`, `google`, `slack`, `microsoft`, or `dropbox`. Corpus stores the resulting read-only token locally with owner-only permissions. Direct cloud file ingestion is the next connector step. Until it is enabled, use a checkout or export folder in Mixed folder mode.
+
+Example setup uses the Google account for both Drive and Gmail.
+
+```sh
+export CORPUS_GOOGLE_CLIENT_ID="..."
+export CORPUS_GOOGLE_CLIENT_SECRET="..."
+./run.sh
+```
+
 ## Settlement audit
 
 [Read the verified comparison](ATLAS_REPORT.md). The local workspace opens **Settlement audit** when the generated folder exists. Select **Report** to compare the saved findings, or **Files** to inspect individual receipts. Reanalyze sends the full folder with the same four-dispute question. The earlier Atlas work graph is a template stress test with broken references and repeated prose.
