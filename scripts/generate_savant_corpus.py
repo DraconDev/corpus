@@ -104,7 +104,7 @@ These specific instructions override shared facts:
     last_error: Exception | None = None
     for attempt in range(1, 4):
         try:
-            with urllib.request.urlopen(request, timeout=300, context=context) as response:
+            with urllib.request.urlopen(request, timeout=90, context=context) as response:
                 payload = json.load(response)
             choices = payload.get("choices")
             content = choices[0].get("message", {}).get("content") if choices else None
