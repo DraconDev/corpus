@@ -112,6 +112,7 @@ section{padding:12px;gap:10px}.hero{padding:15px}.art{width:270px;right:-75px;to
 <aside>
 <button id="new"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>New scan</button>
 <div class="eyebrow">Sources</div>
+<button id="mega" hidden><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Atlas work graph</button>
 <button id="atlas" hidden><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Atlas knowledge</button>
 <button id="demo"><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Demo files</button>
 <button id="custom" hidden>Local source</button>
@@ -168,11 +169,13 @@ section{padding:12px;gap:10px}.hero{padding:15px}.art{width:270px;right:-75px;to
 const $=id=>document.getElementById(id)
 const offline='__ENGINE__'==='Offline fixture'
 const atlas='__ATLAS__'==='yes'
-const samples={atlas:{path:'generated/atlas-knowledge',mode:'docs'},demo:{path:'demo',mode:'docs'}}
+const mega='__MEGA__'==='yes'
+const samples={mega:{path:'generated/atlas-megacorpus',mode:'docs'},atlas:{path:'generated/atlas-knowledge',mode:'docs'},demo:{path:'demo',mode:'docs'}}
 const box=$('findings'), filter=$('finding-filter')
 let source, pack, result, selected, focused, busy=false
 $('notice').textContent=offline?'Offline demo. No data sent.':'Preview stays local. Analyze sends all included files to Savant.'
 $('atlas').hidden=!atlas
+$('mega').hidden=!mega
 function add(parent,tag,text,cls=''){
   const el=document.createElement(tag)
   el.className=cls
@@ -317,7 +320,7 @@ async function preview(id){
     $('custom').hidden=id!=='custom'
     for(const key of Object.keys(samples))$(key).classList.toggle('active',key===id)
     $('kind').textContent={docs:'Document folder',repo:'Repository',mail:'Mail export'}[query.mode]
-    $('title').textContent=id==='atlas'?'Atlas knowledge base':id==='demo'?'Demo files':data.root.split(/[\\/]/).pop()||data.root
+    $('title').textContent=id==='mega'?'Atlas connected work graph':id==='atlas'?'Atlas knowledge base':id==='demo'?'Demo files':data.root.split(/[\\/]/).pop()||data.root
     $('location').textContent=data.root
     $('stats').replaceChildren()
     for(const [value,label] of [[data.documents.length,'files'],[data.token_estimate,'est. tokens'],[data.ignored.length,'ignored']]){
@@ -340,7 +343,7 @@ async function preview(id){
     await historyFor(true)
   }catch(e){status(e.message,true)}finally{lock(false)}
 }
-for(const id of ['demo','atlas','custom'])$(id).onclick=()=>preview(id)
+for(const id of ['mega','demo','atlas','custom'])$(id).onclick=()=>preview(id)
 $('new').onclick=()=>$('setup').showModal()
 $('connections-open').onclick=()=>$('connections').showModal()
 $('local').onclick=()=>{$('connections').close();$('setup').showModal()}
@@ -394,6 +397,6 @@ $('analyze').onclick=async()=>{
   }
 }
 $('search').disabled=true
-preview(atlas&&!offline?'atlas':'demo')
+preview(mega&&!offline?'mega':atlas&&!offline?'atlas':'demo')
 </script>
 </body></html>
