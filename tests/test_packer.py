@@ -230,3 +230,19 @@ def test_savant_adapter_sends_chat_request_and_validates_response(tmp_path, monk
     assert findings[0].id == "remote-1"
     assert received["authorization"] == "Bearer test-key"
     assert received["body"]["model"] == "subq-savant-1.4"
+
+
+def test_report_preserves_provider_usage_and_legacy_estimates(tmp_path):
+    from corpus.storage import ScanStore
+
+    (tmp_path / "notes.md").write_text("Atlas records")
+    pack = pack_directory(tmp_path, "docs")
+    store = ScanStore(tmp_path / "history.sqlite")
+    store.save(pack, (), "docs")
+    usage = {"model": "test", "prompt_tokens": 1_800_232}
+    saved = store.save(pack, (), "docs", usage=usage)
+    current, prior = store.report_pair(pack.root, "docs", saved.id)
+    assert current.usage == usage
+    assert current.token_estimate == prior.token_estimate == pack.token_estimate
+    assert prior.usage is None
+    assert store.report_pair(pack.root, "repo", saved.id) is None
