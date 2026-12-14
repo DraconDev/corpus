@@ -10,7 +10,7 @@ Request body
 {"path":"/path/to/corpus","mode":"repo"}
 ```
 
-`mode` accepts `repo`, `mail`, or `docs`.
+`mode` accepts `repo`, `mail`, `docs`, or `mixed`. Mixed mode combines supported document and text files with `.eml` and `.mbox` mail from the same folder.
 
 The response lists included documents, ignored paths, the estimated token count, and the corpus fingerprint. Previewing never calls Savant and never writes to the selected source.
 

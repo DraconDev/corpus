@@ -170,12 +170,19 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
     root_path = requested_root.resolve()
     if not root_path.is_dir():
         raise ValueError(f"Not a directory: {root}")
-    if mode not in {"repo", "mail", "docs"}:
+    if mode not in {"repo", "mail", "docs", "mixed"}:
         raise ValueError(f"Unknown scan mode: {mode}")
 
     if mode == "mail":
         documents, ignored = _mail_documents(root_path)
         return _build_result(root_path, documents, ignored, mode)
+
+    if mode == "mixed":
+        document_pack = pack_directory(root_path, "docs")
+        mail_documents, mail_ignored = _mail_documents(root_path)
+        documents = tuple(sorted(document_pack.documents + tuple(mail_documents), key=lambda item: item.path))
+        ignored = tuple(sorted(set(document_pack.ignored).union(mail_ignored)))
+        return _build_result(root_path, list(documents), list(ignored), mode)
 
     documents: list[Document] = []
     ignored: list[str] = []

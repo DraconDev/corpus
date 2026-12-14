@@ -200,7 +200,7 @@ mark{background:#144743;color:#adfff5}
 </section></main>
 <dialog id="setup" aria-labelledby="setup-title">
 <form><div class="bar"><h2 id="setup-title">New scan</h2><button type="button" data-close>Close</button></div>
-<label>Source type<select id="mode"><option value="docs">Documents</option><option value="repo">Repository</option><option value="mail">Mail export</option></select></label>
+<label>Source type<select id="mode"><option value="mixed">Mixed folder</option><option value="docs">Documents</option><option value="repo">Repository</option><option value="mail">Mail export</option></select></label>
 <label>Source directory<input id="path" required placeholder="/path/to/folder" autocomplete="off"></label>
 <small>Preview reads files locally. Review the selection before analysis.</small>
 <button class="primary" id="preview">Preview files</button></form></dialog>
@@ -406,7 +406,7 @@ async function preview(id){
     result=focused=null
     $('custom').hidden=id!=='custom'
     for(const key of Object.keys(samples))$(key).classList.toggle('active',key===id)
-    $('kind').textContent={docs:'Document folder',repo:'Repository',mail:'Mail export'}[query.mode]
+    $('kind').textContent={mixed:'Mixed folder',docs:'Document folder',repo:'Repository',mail:'Mail export'}[query.mode]
     $('title').textContent=id==='ops'?'Atlas settlement audit':id==='mega'?'Atlas connected work graph':id==='atlas'?'Atlas knowledge base':id==='demo'?'Demo files':data.root.split(/[\\/]/).pop()||data.root
     $('report-source').textContent=$('title').textContent
     $('location').textContent=data.root

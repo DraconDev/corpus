@@ -51,6 +51,7 @@ To create a larger cross-referenced fixture with realistic documentation drift, 
 - **Repo** (first demo, browser file-tree markup for risk, staleness, and unguarded paths) — read-only, never edits
 - **Mail** — mbox/eml export folder; quoted-chain stripping and dedupe in the packer
 - **Drive / docs** — any synced or exported folder (Drive for Desktop mirrors locally; Notion exports are markdown folders)
+- **Mixed folder** — a shared folder containing documents, text, and `.eml` or `.mbox` mail exports
 
 Periodic re-scans diff against the last fingerprint: new contradictions and drift since last run. Human decides; Corpus only reports.
 
