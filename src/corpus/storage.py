@@ -23,6 +23,7 @@ class ScanRecord:
     created_at: str
     documents: tuple[dict[str, object], ...]
     findings: tuple[Finding, ...]
+    usage: dict | None = None
 
 
 def default_database_path() -> Path:
@@ -50,6 +51,8 @@ class ScanStore:
                 )
             """)
             columns = {row["name"] for row in connection.execute("PRAGMA table_info(scans)")}
+            if "usage_json" not in columns:
+                connection.execute("ALTER TABLE scans ADD COLUMN usage_json TEXT")
             if "mode" not in columns:
                 connection.execute("ALTER TABLE scans ADD COLUMN mode TEXT NOT NULL DEFAULT 'repo'")
 
@@ -83,21 +86,21 @@ class ScanStore:
             ).fetchall()
         return [dict(row) for row in rows]
 
-    def save(self, pack: PackResult, findings: tuple[Finding, ...], mode: str = "repo") -> ScanRecord:
+    def save(self, pack: PackResult, findings: tuple[Finding, ...], mode: str = "repo", *, usage: dict | None = None) -> ScanRecord:
         created_at = datetime.now(timezone.utc).isoformat()
         documents = [document.to_dict() for document in pack.documents]
         finding_data = [finding.to_dict() for finding in findings]
         with self._connect() as connection:
             cursor = connection.execute(
                 """INSERT INTO scans
-                   (root, mode, fingerprint, token_estimate, created_at, documents_json, findings_json)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                   (root, mode, fingerprint, token_estimate, created_at, documents_json, findings_json, usage_json)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (pack.root, mode, pack.fingerprint, pack.token_estimate, created_at,
-                 json.dumps(documents), json.dumps(finding_data)),
+                 json.dumps(documents), json.dumps(finding_data), json.dumps(usage)),
             )
             scan_id = int(cursor.lastrowid)
         return ScanRecord(scan_id, pack.root, mode, pack.fingerprint, pack.token_estimate, created_at,
-                          tuple(documents), findings)
+                          tuple(documents), findings, usage)
 
     @staticmethod
     def _record(row: sqlite3.Row) -> ScanRecord:
@@ -113,7 +116,7 @@ class ScanStore:
         return ScanRecord(
             id=row["id"], root=row["root"], mode=row["mode"], fingerprint=row["fingerprint"],
             token_estimate=row["token_estimate"], created_at=row["created_at"],
-            documents=tuple(json.loads(row["documents_json"])), findings=findings,
+            documents=tuple(json.loads(row["documents_json"])), findings=findings, usage=json.loads(row["usage_json"] or "null"),
         )
 
 

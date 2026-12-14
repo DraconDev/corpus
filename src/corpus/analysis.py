@@ -74,7 +74,7 @@ def parse_findings(content: str, allowed_paths: set[str] | None = None) -> tuple
     return tuple(findings)
 
 
-def analyze_with_savant(pack: PackResult) -> tuple[Finding, ...]:
+def analyze_with_savant(pack: PackResult, *, usage: dict | None = None, focus: str = "") -> tuple[Finding, ...]:
     if os.environ.get("CORPUS_ANALYZER") == "fixture":
         return fixture_findings(pack)
     api_key = os.environ.get("SUBQ_API_KEY")
@@ -91,7 +91,7 @@ def analyze_with_savant(pack: PackResult) -> tuple[Finding, ...]:
     )
     body = json.dumps({
         "model": model,
-        "messages": [{"role": "system", "content": instruction}, {"role": "user", "content": pack.prompt}],
+        "messages": [{"role": "system", "content": instruction + focus}, {"role": "user", "content": pack.prompt}],
         "max_tokens": 16000,
     }).encode()
     request = urllib.request.Request(endpoint, data=body, headers={
@@ -112,6 +112,9 @@ def analyze_with_savant(pack: PackResult) -> tuple[Finding, ...]:
         raise RuntimeError(f"Savant request failed with HTTP {exc.code}: {detail}") from exc
     except urllib.error.URLError as exc:
         raise RuntimeError(f"Savant request failed: {exc.reason}") from exc
+    if usage is not None:
+        usage["model"] = payload.get("model") or model
+        usage["prompt_tokens"] = (payload.get("usage") or {}).get("prompt_tokens")
     return parse_findings(_json_content(payload), {document.path for document in pack.documents})
 
 
