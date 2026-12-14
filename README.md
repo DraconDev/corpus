@@ -83,3 +83,18 @@ Periodic re-scans diff against the last fingerprint: new contradictions and drif
 ## Account access
 
 Corpus reads local paths. Use a checked-out repository, exported mail or a synced document folder. Preview runs locally. Analyze sends the included content to Savant using the server's SubQ key. The app has no hosted account or direct cloud connectors. Review the selected source for sensitive data before analysis.
+
+## Settlement audit
+
+[Read the verified comparison](ATLAS_REPORT.md). The local workspace opens **Settlement audit** when the generated folder exists. Select **Report** to compare the saved findings, or **Files** to inspect individual receipts. Reanalyze sends the full folder with the same four-dispute question. The earlier Atlas work graph is a template stress test with broken references and repeated prose.
+
+Run these commands from the repository root after creating the 100 Atlas documents. The build and report steps run locally. The other two each make a Savant request and may incur usage charges.
+
+```sh
+uv run python scripts/atlas_trial.py build
+uv run python scripts/atlas_trial.py overview
+uv run python scripts/atlas_trial.py full
+uv run python scripts/settlement_report.py
+```
+
+Generated sources and responses remain local under `generated/`. The synthetic ledger data is deterministic. Regenerated Savant prose and responses can vary.

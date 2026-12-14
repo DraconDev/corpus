@@ -12,6 +12,17 @@ from dataclasses import asdict, dataclass
 from .packer import PackResult
 
 
+FOCUS = """
+Review only the four settlements listed in 00-review.md. For each, join the named
+account through its routing entry to the dated delivery ledger and compare the exact
+sample's elapsed seconds with its signed deadline including grace. Do not infer an
+individual value from aggregates. Return one high severity finding per proven missed
+deadline, using the account name as id. Include the actual and permitted seconds
+in the summary. Cite the contract, routing file and ledger by exact path and quote
+their relevant lines. If evidence is missing, omit that finding. No other findings.
+"""
+
+
 @dataclass(frozen=True)
 class Finding:
     id: str

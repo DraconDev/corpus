@@ -6,27 +6,16 @@ import random
 from dataclasses import replace
 from pathlib import Path
 
-from corpus.analysis import analyze_with_savant
+from corpus.analysis import FOCUS, analyze_with_savant
 from corpus.packer import pack_directory
 from corpus.storage import ScanStore
 
 ROOT = Path("generated/atlas-operations")
 SEEDS = Path("generated/atlas-knowledge")
 TRIAL = Path("generated/trial")
-# Reviewed late deliveries. Some are within the customer's contractual grace period.
+# Reviewed late deliveries. Check grace separately for each contract.
 SAMPLES = {"Kestrel": (1, 2, 81, 412), "Plover": (12, 6, 34, 578),
            "Swift": (21, 3, 120, 337), "Tern": (30, 7, 65, 489)}
-FOCUS = """
-Review only the four settlements listed in 00-review.md. For each, join the named
-account through its routing entry to the dated delivery ledger and compare the exact
-sample's elapsed seconds with its signed deadline including grace. Do not infer an
-individual value from aggregates. Return one high severity finding per proven missed
-deadline, using the account name as id. Include the actual and permitted seconds
-in the summary. Cite the contract, routing file and ledger by exact path and quote
-their relevant lines. If evidence is missing, omit that finding. No other findings.
-"""
-
-
 def build(root=ROOT):
     rng = random.Random(314159)
     files = {p.name: p.read_text() for p in SEEDS.glob("*.md")}

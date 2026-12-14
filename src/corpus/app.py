@@ -12,7 +12,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from .packer import pack_directory
-from .analysis import analyze_with_savant
+from .analysis import FOCUS, analyze_with_savant
 from .storage import ScanStore, compare_documents, compare_findings
 from .jobs import Job, JobManager
 
@@ -21,12 +21,18 @@ store = ScanStore()
 job_requests: dict[str, tuple[str, str]] = {}
 
 
+def audit(pack):
+    scoped = Path(pack.root) == Path("generated/atlas-operations").resolve() and os.getenv("CORPUS_ANALYZER") != "fixture"
+    usage = {"scope": "Settlement review"} if scoped else {}
+    findings = analyze_with_savant(pack, usage=usage, focus=FOCUS if scoped else "")
+    return usage, findings
+
+
 def _run_analysis(job: Job) -> dict[str, object]:
     path, mode = job_requests[job.id]
     pack = pack_directory(path, mode)
     previous = store.latest_for_root(pack.root, mode)
-    usage = {}
-    findings = analyze_with_savant(pack, usage=usage)
+    usage, findings = audit(pack)
     if job.cancel_requested:
         return {}
     saved = store.save(pack, findings, mode, usage=usage)
@@ -42,8 +48,14 @@ def report_data(saved, previous):
     if (saved.usage or {}).get("scope") == "Settlement review":
         path = Path("generated/trial/overview.json")
         if path.is_file():
-            trial = json.loads(path.read_text())
-            if trial["source_fingerprint"] == saved.fingerprint:
+            try:
+                trial = json.loads(path.read_text())
+            except (OSError, ValueError):
+                trial = {}
+            if (isinstance(trial, dict) and trial.get("source_fingerprint") == saved.fingerprint
+                    and isinstance(trial.get("usage"), dict) and trial["usage"].get("model") == saved.usage.get("model")
+                    and trial["usage"].get("prompt_tokens") and saved.usage.get("prompt_tokens")
+                    and isinstance(trial.get("findings"), list)):
                 baseline = {"usage": trial["usage"], "count": len(trial["findings"])}
     return {"usage": saved.usage, "overview": baseline, "scan_id": saved.id, "fingerprint": saved.fingerprint,
             "document_count": len(saved.documents), "token_estimate": saved.token_estimate,
@@ -89,8 +101,7 @@ def analyze(request: PreviewRequest) -> dict[str, object]:
     try:
         pack = pack_directory(request.path, request.mode)
         previous = store.latest_for_root(pack.root, request.mode)
-        usage = {}
-        findings = analyze_with_savant(pack, usage=usage)
+        usage, findings = audit(pack)
         saved = store.save(pack, findings, request.mode, usage=usage)
         return report_data(saved, previous)
     except ValueError as exc:
