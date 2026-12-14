@@ -178,3 +178,7 @@ Keep the original 815-file trial intact. Build a separate Atlas operations datas
 ## Navigation polish
 
 Keep Corpus as the product identity. Group sources and their saved reports separately, use flat navigation rows, remove evidence edge stripes and inset both select chevrons. Keep the analysis destination visible before sending data.
+
+## Account sources
+
+Add browser-bound OAuth sign-in, setup instructions, local disconnect and expiry status. Preview selected GitHub repositories, Gmail searches and Google Drive folders directly. Keep the preview in memory for analysis, require an explicit Analyze action and reuse report history. Verify provider flows using simulated responses when developer credentials are absent. Slack, Microsoft and Dropbox initially support account connection only.
