@@ -317,7 +317,7 @@ const mega='__MEGA__'==='yes'
 const samples={ops:{path:'generated/atlas-operations',mode:'docs'},mega:{path:'generated/atlas-megacorpus',mode:'docs'},atlas:{path:'generated/atlas-knowledge',mode:'docs'},demo:{path:'demo',mode:'docs'}}
 const box=$('findings'), filter=$('finding-filter')
 let source, pack, result, selected, focused, busy=false
-$('notice').textContent=offline?'Fixture analysis runs locally.':'A source is a collection of files. Preview shows exactly what will be sent. Run audit sends the included collection to Savant.'
+let projects=[], activeProject=null, activeProjectSource='all', targetProjectId=null
 $('atlas').hidden=!atlas
 $('mega').hidden=!mega
 function add(parent,tag,text,cls=''){
@@ -327,16 +327,18 @@ function add(parent,tag,text,cls=''){
   parent.append(el)
   return el
 }
-async function api(path,data){
-  const r=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json','X-Corpus':'workspace'},body:JSON.stringify(data)}:{})
+async function api(path,data,method){
+  const opts=method||data?{method:method||'POST',headers:{'Content-Type':'application/json','X-Corpus':'workspace'}}:{}
+  if(data!==undefined)opts.body=JSON.stringify(data)
+  const r=await fetch('/api/'+path,opts)
   const payload=await r.json()
   if(!r.ok) throw Error(payload.detail || 'Request failed')
   return payload
 }
 function lock(value){
   busy=value
-  for(const button of document.querySelectorAll('aside button,#local,#home-open'))button.disabled=value
-  $('analyze').title=$('notice').textContent
+  for(const button of document.querySelectorAll('aside button,#local,#home-open,#project-bar button'))button.disabled=value
+  $('analyze').title='__SAVANT_PILL__'==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'Run full-context audit'
   $('analyze').disabled=value||!pack?.documents.length||'__SAVANT_PILL__'==='Needs setup'
 }
 function status(message,error=false){
@@ -497,31 +499,49 @@ function setView(mode){
   $('home-view').hidden=!home
   $('workspace-view').hidden=home
   $('reports').hidden=home||!pack
-  $('brand-sub').textContent=home?'Home':'← Home'
   if(home){
+    activeProject=null
     $('home-open').setAttribute('aria-current','page')
     for(const key of Object.keys(samples))$(key).classList.remove('active')
+    for(const b of $('project-list').children)b.classList.remove('active')
   }else{
     $('home-open').removeAttribute('aria-current')
   }
 }
+const modeNames={all:'All sources',github:'GitHub',drive:'Drive',gmail:'Gmail',mixed:'Mixed folder',docs:'Documents',repo:'Repository',mail:'Mail export'}
 const sampleCatalog=[
   {id:'ops',show:ops,title:'Atlas settlement audit',meta:'Documents · 390-file benchmark'},
   {id:'mega',show:mega,title:'Atlas work graph',meta:'Documents · Cross-linked graph'},
   {id:'atlas',show:atlas,title:'Atlas knowledge base',meta:'Documents · 100 handbooks'},
   {id:'demo',show:true,title:'Demo files',meta:'Documents · Port-drift sample'}
 ]
-const primarySample=(ops&&!offline?'ops':mega&&!offline?'mega':atlas&&!offline?'atlas':'demo')
-$('home-sample').textContent='Open '+sampleCatalog.find(s=>s.id===primarySample).title
-$('home-sample').onclick=()=>preview(primarySample)
+$('home-new-project').onclick=()=>openNewProject()
+$('new-project').onclick=()=>openNewProject()
 $('home-scan').onclick=()=>setup('mixed')
 $('home-connect').onclick=()=>$('connections-open').click()
-for(const button of document.querySelectorAll('.mode-chips button')){
-  button.onclick=()=>setup(button.dataset.mode)
-}
 const savantPill='__SAVANT_PILL__'
 for(const el of [$('home-engine-pill'),$('home-savant-badge')]){
   el.classList.add(savantPill==='Needs setup'?'warn':'ok')
+}
+function openNewProject(){
+  $('project-name').value=''
+  $('project-desc').value=''
+  $('project-dialog').showModal()
+  $('project-name').focus()
+}
+function renderSidebarProjects(){
+  const listEl=$('project-list')
+  listEl.replaceChildren()
+  if(!projects.length){
+    add(listEl,'small','No projects yet').style.padding='4px 10px'
+    return
+  }
+  for(const project of projects){
+    const btn=add(listEl,'button','',activeProject?.id===project.id?'active':'')
+    add(btn,'span',project.name)
+    add(btn,'small',String(project.sources.length))
+    btn.onclick=()=>openProject(project,'all')
+  }
 }
 function renderHomeSamples(){
   const box=$('home-samples')
@@ -535,26 +555,68 @@ function renderHomeSamples(){
     row.onclick=()=>preview(item.id)
   }
 }
+async function refreshProjects(){
+  try{
+    const data=await api('projects')
+    projects=data.projects
+  }catch{
+    projects=[]
+  }
+  renderSidebarProjects()
+  if(!$('home-view').hidden)renderHomeProjects()
+}
+function renderHomeProjects(){
+  const box=$('home-projects')
+  box.replaceChildren()
+  if(!projects.length){
+    const card=add(box,'div','','home-row')
+    const copy=add(card,'div','','home-row-copy')
+    add(copy,'strong','No projects yet')
+    add(copy,'small','Create a project to combine GitHub repos, Google Drive, Gmail, and local folders.')
+    const actions=add(card,'div','','home-row-actions')
+    add(actions,'button','+ Create project','primary').onclick=openNewProject
+    return
+  }
+  for(const project of projects){
+    const row=add(box,'div','','home-row')
+    const copy=add(row,'div','','home-row-copy')
+    add(copy,'strong',project.name)
+    const srcSummary=project.sources.length?project.sources.map(s=>(modeNames[s.mode]||s.mode)+': '+s.label).join(' · '):'No sources added yet'
+    const scanInfo=project.last_scan?(project.last_scan.finding_count===1?'1 finding':project.last_scan.finding_count+' findings')+' · '+(project.last_scan.usage?.prompt_tokens||project.last_scan.token_estimate).toLocaleString()+' tokens':'Not scanned yet'
+    add(copy,'small',srcSummary)
+    add(copy,'small',scanInfo)
+    const actions=add(row,'div','','home-row-actions')
+    add(actions,'button','+ Source').onclick=()=>setup('github',project.id)
+    add(actions,'button',project.sources.length?'Open All':'Open').onclick=()=>openProject(project,'all')
+  }
+}
 async function renderHomeRecent(){
   const box=$('home-recent')
   try{
     const {scans}=await api('recent')
     box.replaceChildren()
     if(!scans.length){
-      add(box,'small','No saved scans yet. Preview any source and run an audit to keep history here.')
+      add(box,'small','No saved scans yet.')
       return
     }
     for(const scan of scans.slice(0,3)){
       const row=add(box,'button','','home-row')
       const copy=add(row,'div','','home-row-copy')
-      const name=scan.root.split(/[\\/]/).filter(Boolean).pop()||scan.root
+      let name=scan.root.split(/[\\/]/).filter(Boolean).pop()||scan.root
+      let projectMatch=null
+      if(scan.root.startsWith('project://')){
+        const pid=Number(scan.root.slice('project://'.length))
+        projectMatch=projects.find(p=>p.id===pid)
+        name=projectMatch?projectMatch.name+' (All sources)':scan.root
+      }
       const tokens=scan.usage?.prompt_tokens||scan.token_estimate
       const when=new Date(scan.created_at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
       const countLabel=scan.finding_count===1?'1 finding':scan.finding_count+' findings'
       add(copy,'strong',name+' · #'+scan.id)
-      add(copy,'small',scan.mode+' · '+countLabel+' · '+tokens.toLocaleString()+' tokens · '+when)
+      add(copy,'small',(modeNames[scan.mode]||scan.mode)+' · '+countLabel+' · '+tokens.toLocaleString()+' tokens · '+when)
       add(row,'span','Open','pill')
       row.onclick=()=>{
+        if(projectMatch){openProject(projectMatch,'all');return}
         if(cloudModes[scan.mode]){
           setup(scan.mode)
           const prefix=scan.mode+'://'
@@ -597,17 +659,125 @@ async function renderHomeHooks(){
     add(box,'small','Connectors unavailable: '+e.message)
   }
 }
-function showHome(){
+async function showHome(){
   setView('home')
   renderHomeSamples()
+  await refreshProjects()
   renderHomeRecent()
   renderHomeHooks()
 }
 $('home-open').onclick=showHome
 $('home-refresh-hooks').onclick=renderHomeHooks
+$('home-refresh-projects').onclick=refreshProjects
 $('connections').addEventListener('close',()=>{if(!$('home-view').hidden)renderHomeHooks()})
+function renderProjectBar(){
+  const bar=$('project-bar')
+  if(!activeProject){bar.hidden=true;return}
+  bar.hidden=false
+  const scopes=$('project-scopes')
+  scopes.replaceChildren()
+  if(activeProject.sources.length){
+    const allWrap=add(scopes,'div','','scope-chip'+(activeProjectSource==='all'?' active':''))
+    add(allWrap,'button','All sources ('+activeProject.sources.length+')').onclick=()=>openProject(activeProject,'all')
+  }
+  for(const src of activeProject.sources){
+    const chip=add(scopes,'div','','scope-chip'+(activeProjectSource===src.id?' active':''))
+    add(chip,'button',(modeNames[src.mode]||src.mode)+': '+src.label).onclick=()=>openProject(activeProject,src.id)
+    const del=add(chip,'button','×','scope-del')
+    del.title='Remove source'
+    del.ariaLabel='Remove '+src.label
+    del.onclick=async()=>{
+      if(busy)return
+      const nextSources=activeProject.sources.filter(item=>item.id!==src.id)
+      const updated=await api('projects/'+activeProject.id,{sources:nextSources},'PUT')
+      await refreshProjects()
+      openProject(updated.project,'all')
+    }
+  }
+}
+$('project-add-source').onclick=()=>{if(activeProject)setup('github',activeProject.id)}
+$('project-delete').onclick=async()=>{
+  if(!activeProject||busy)return
+  await api('projects/'+activeProject.id,undefined,'DELETE')
+  activeProject=null
+  await showHome()
+}
+async function openProject(project,sourceId='all'){
+  if(busy)return
+  activeProject=project
+  activeProjectSource=sourceId
+  setView('source')
+  for(const key of Object.keys(samples))$(key).classList.remove('active')
+  renderSidebarProjects()
+  renderProjectBar()
+  if(!project.sources.length){
+    pack=null
+    source=null
+    result=focused=null
+    $('reports').hidden=true
+    $('kind').textContent='Project · 0 sources'
+    $('title').textContent=project.name
+    $('location').textContent=project.description||'Add GitHub repositories, Google Drive folders, Gmail threads, or local folders.'
+    $('subtitle').textContent='Add one or more sources to inspect files individually or scan All together.'
+    $('stats').replaceChildren()
+    $('total').textContent='0'
+    $('count').textContent='–'
+    $('input-summary').textContent='No sources yet'
+    $('files').replaceChildren()
+    $('filename').textContent='No sources added'
+    $('size').textContent=''
+    $('content').textContent='Select + Add source above to attach a GitHub repository, Google Drive folder, Gmail search, or local directory.'
+    $('search').value=''
+    $('search').disabled=true
+    filter.disabled=$('export').disabled=true
+    box.textContent='Add sources and preview to run an audit.'
+    status('Project ready. Add a source to begin.')
+    lock(false)
+    return
+  }
+  lock(true)
+  status(sourceId==='all'?'Packing all '+project.sources.length+' project sources…':'Loading project source…')
+  try{
+    const data=await api('projects/'+project.id+'/preview',{source_id:sourceId})
+    activeProject=data.project
+    pack=data
+    $('reports').hidden=false
+    source=data.snapshot?{mode:data.mode,path:data.snapshot}:{mode:data.mode,path:activeProject.sources.find(s=>s.id===sourceId).path}
+    result=focused=null
+    renderProjectBar()
+    const currentSource=sourceId==='all'?null:activeProject.sources.find(s=>s.id===sourceId)
+    $('kind').textContent='Project · '+(sourceId==='all'?'All sources ('+activeProject.sources.length+')':(modeNames[data.mode]||data.mode)+': '+currentSource.label)
+    $('title').textContent=activeProject.name
+    $('location').textContent=data.root
+    $('subtitle').textContent=sourceId==='all'?'Combined view across all sources attached to this project.':'Focused view on '+currentSource.label+'. Switch to All sources to audit everything together.'
+    $('report-source').textContent=activeProject.name+(sourceId==='all'?' · All':' · '+currentSource.label)
+    $('stats').replaceChildren()
+    for(const [value,label] of [[data.documents.length,'files'],[data.token_estimate,'est. tokens'],[data.ignored.length,'ignored']]){
+      const span=add($('stats'),'span','')
+      add(span,'b',value.toLocaleString())
+      span.append(label)
+    }
+    $('total').textContent=data.documents.length
+    $('input-summary').textContent=data.documents.length+' files · '+data.token_estimate.toLocaleString()+' estimated tokens'
+    $('count').textContent='–'
+    $('action').textContent='Run audit'
+    $('heading').textContent='Report'
+    $('search').value=''
+    $('search').disabled=false
+    filter.disabled=$('export').disabled=true
+    box.textContent='Select Run audit to analyze this corpus.'
+    $('history').replaceChildren()
+    list()
+    tab(false)
+    status(!data.documents.length?'No readable files found in the selected sources.':savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'Ready to audit.')
+    await historyFor(true)
+  }catch(e){status(e.message,true)}finally{lock(false)}
+}
 async function preview(id){
   if(busy)return
+  activeProject=null
+  renderSidebarProjects()
+  renderProjectBar()
   setView('source')
   lock(true)
   status(cloudModes[samples[id].mode]?'Retrieving cloud input…':'Reading local files…')
@@ -642,13 +812,12 @@ async function preview(id){
     $('search').value=''
     $('search').disabled=false
     filter.disabled=$('export').disabled=true
-    box.textContent='Select Analyze to generate a report for this source.'
+    box.textContent='Select Run audit to generate a report for this source.'
     $('history').replaceChildren()
     list()
     tab(false)
-    status(!data.documents.length?'No readable files in this mode.':'__SAVANT_PILL__'==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':$('notice').textContent)
+    status(!data.documents.length?'No readable files in this mode.':savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'Ready to audit.')
     await historyFor(true)
-    if(cloud)status(cloud[2]+' '+$('notice').textContent)
   }catch(e){status(e.message,true)}finally{lock(false)}
 }
 for(const id of ['ops','mega','demo','atlas','custom'])$(id).onclick=()=>preview(id)
@@ -665,16 +834,55 @@ const guides={
   dropbox:['https://www.dropbox.com/developers/apps','Register a scoped app with account_info.read.']
 }
 const localHint=$('source-hint').textContent
+async function loadGithubPicker(){
+  const box=$('github-picker')
+  const mode=$('mode').value
+  if(mode!=='github'){box.hidden=true;return}
+  box.hidden=false
+  $('github-repo-select').hidden=true
+  $('github-picker-connect').hidden=true
+  $('github-picker-status').textContent='Loading your GitHub repositories…'
+  try{
+    const {repos}=await api('github/repos')
+    const sel=$('github-repo-select')
+    sel.replaceChildren()
+    add(sel,'option','Choose a repository…').value=''
+    for(const repo of repos){
+      const opt=add(sel,'option',repo.full_name+(repo.private?' (private)':''))
+      opt.value=repo.full_name
+    }
+    sel.hidden=!repos.length
+    $('github-picker-status').textContent=repos.length?'Pick from your GitHub repositories or enter owner/repository below:':'No accessible repositories returned; enter owner/repository below.'
+  }catch(e){
+    $('github-picker-status').textContent='Connect GitHub to browse your repositories, or enter owner/repository below.'
+    $('github-picker-connect').hidden=false
+  }
+}
+$('github-repo-select').onchange=()=>{
+  if($('github-repo-select').value){
+    $('path').value=$('github-repo-select').value
+    if(!$('source-label').value)$('source-label').value=$('github-repo-select').value
+  }
+}
+$('github-picker-connect').onclick=()=>{$('setup').close();$('connections-open').click()}
 function updateMode(){
   const config=cloudModes[$('mode').value]
   $('path-label').textContent=config?.[0]||'Source directory'
   $('path').placeholder=config?.[1]||'/path/to/folder'
   $('path').value=''
-  $('source-hint').textContent=config?config[2]+' Preview retrieves data from the provider.':localHint
+  $('source-label').value=''
+  $('source-hint').textContent=config?config[2]:localHint
   $('accounts').hidden=!config
+  loadGithubPicker()
 }
 $('mode').onchange=updateMode
-function setup(mode){
+function setup(mode,projectId=null){
+  targetProjectId=projectId
+  const target=projectId?projects.find(p=>p.id===projectId):null
+  $('setup-title').textContent=target?'Add source to '+target.name:'Quick scan'
+  $('setup-subtitle').textContent=target?'Attach GitHub, Google Drive, Gmail, or a local folder to this project.':'Preview a folder or connected source without creating a project.'
+  $('preview').textContent=target?'Add source':'Preview files'
+  $('source-label-wrap').hidden=!target
   $('connections').close()
   $('mode').value=mode
   updateMode()
@@ -683,7 +891,7 @@ function setup(mode){
 $('new').onclick=()=>setup('mixed')
 $('connections-open').onclick=()=>$('connections').showModal()
 $('accounts').onclick=()=>{$('setup').close();$('connections-open').click()}
-$('local').onclick=()=>setup('mixed')
+$('local').onclick=()=>setup('mixed',targetProjectId)
 async function refreshConnections(){
   const list=$('provider-list')
   try{
@@ -737,12 +945,34 @@ async function refreshConnections(){
 }
 $('connections-open').addEventListener('click',refreshConnections)
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close()
-document.querySelector('form').onsubmit=event=>{
+$('project-form').onsubmit=async event=>{
+  event.preventDefault()
+  const name=$('project-name').value.trim()
+  if(!name)return
+  const created=await api('projects',{name,description:$('project-desc').value.trim(),sources:[]})
+  $('project-dialog').close()
+  await refreshProjects()
+  await openProject(created.project,'all')
+  setup('github',created.project.id)
+}
+$('setup-form').onsubmit=async event=>{
   event.preventDefault()
   const path=$('path').value.trim()
   if(!path)return
+  const mode=$('mode').value
+  if(targetProjectId){
+    const target=projects.find(p=>p.id===targetProjectId)
+    const label=$('source-label').value.trim()||path.replace(/\/+$/,'').split('/').pop()||path
+    const nextSources=[...(target?.sources||[]),{label,mode,path}]
+    const updated=await api('projects/'+targetProjectId,{sources:nextSources},'PUT')
+    targetProjectId=null
+    $('setup').close()
+    await refreshProjects()
+    openProject(updated.project,'all')
+    return
+  }
   $('setup').close()
-  samples.custom={path,mode:$('mode').value}
+  samples.custom={path,mode}
   preview('custom')
 }
 $('analyze').onclick=async()=>{
