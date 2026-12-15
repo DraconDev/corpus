@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 import os
 import secrets
+import shutil
+import subprocess
 import time
 
 
@@ -166,6 +168,30 @@ def connection_start(provider: str, response: Response, request: Request):
     response.set_cookie("corpus_state", browser, httponly=True, samesite="lax",
                         max_age=600, path=f"/oauth/{provider}/callback")
     return {"authorize_url": url}
+
+
+@app.post("/api/connections/github/cli")
+def connection_github_cli(request: Request):
+    """Reuse an existing local GitHub CLI login for repository previews."""
+    if request.headers.get("x-corpus") != "workspace":
+        raise HTTPException(403, "Start from the workspace")
+    if not shutil.which("gh"):
+        raise HTTPException(400, "GitHub CLI is not installed. Use OAuth setup instead.")
+    try:
+        result = subprocess.run(
+            ["gh", "auth", "token", "--hostname", "github.com"],
+            check=True, capture_output=True, text=True, timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise HTTPException(400, "No active GitHub CLI login. Run `gh auth login` first.") from exc
+    token = result.stdout.strip()
+    if not token or any(char.isspace() for char in token):
+        raise HTTPException(400, "No active GitHub CLI login. Run `gh auth login` first.")
+    try:
+        connections.save("github", {"access_token": token})
+    except (ValueError, OSError) as exc:
+        raise HTTPException(503, "Could not save the local GitHub connection.") from exc
+    return {"connected": True, "source": "github-cli"}
 
 
 @app.post("/api/connections/{provider}/disconnect")
