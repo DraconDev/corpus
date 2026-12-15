@@ -298,6 +298,11 @@ def cancel_analysis(job_id: str) -> dict[str, object]:
     return {"job_id": job.id, "status": job.status, "cancel_requested": job.cancel_requested}
 
 
+@app.get("/api/recent")
+def recent() -> dict[str, object]:
+    return {"scans": store.recent_scans()}
+
+
 @app.post("/api/history")
 def history(request: PreviewRequest) -> dict[str, object]:
     try:

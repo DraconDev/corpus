@@ -86,6 +86,37 @@ class ScanStore:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def recent_scans(self, limit: int = 8) -> list[dict[str, object]]:
+        """Return the latest saved scan summary for each scanned source."""
+        with self._connect() as connection:
+            rows = connection.execute(
+                """SELECT id, root, mode, fingerprint, token_estimate, created_at,
+                          documents_json, findings_json, usage_json
+                   FROM scans ORDER BY id DESC LIMIT ?""",
+                (max(limit * 5, 40),),
+            ).fetchall()
+        seen: set[tuple[str, str]] = set()
+        recent: list[dict[str, object]] = []
+        for row in rows:
+            key = (str(row["root"]), str(row["mode"]))
+            if key in seen:
+                continue
+            seen.add(key)
+            recent.append({
+                "id": row["id"],
+                "root": row["root"],
+                "mode": row["mode"],
+                "fingerprint": row["fingerprint"],
+                "token_estimate": row["token_estimate"],
+                "created_at": row["created_at"],
+                "document_count": len(json.loads(row["documents_json"])),
+                "finding_count": len(json.loads(row["findings_json"])),
+                "usage": json.loads(row["usage_json"] or "null"),
+            })
+            if len(recent) >= limit:
+                break
+        return recent
+
     def save(self, pack: PackResult, findings: tuple[Finding, ...], mode: str = "repo", *, usage: dict | None = None) -> ScanRecord:
         created_at = datetime.now(timezone.utc).isoformat()
         documents = [document.to_dict() for document in pack.documents]

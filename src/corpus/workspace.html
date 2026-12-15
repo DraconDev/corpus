@@ -12,7 +12,8 @@ body{height:100dvh;display:grid;grid-template-rows:60px 1fr}
 header,.brand,.flex,button,.bar,.tabs{display:flex;align-items:center;gap:10px}
 header,.bar{justify-content:space-between}
 header{padding:0 20px;border-bottom:1px solid var(--line);background:#0d1318}
-.brand{font-size:20px;letter-spacing:-.7px;font-weight:700}
+.brand{font-size:20px;letter-spacing:-.7px;font-weight:700;background:none;border:0;padding:0;height:auto;color:inherit}
+.brand:hover:enabled{background:none;border-color:transparent;color:var(--teal-bright)}
 .brand span{font-size:13px;letter-spacing:0;font-weight:500;border-left:1px solid #39434a;padding-left:18px;margin-left:9px;color:var(--muted)}
 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .logo{width:30px;height:30px;color:var(--teal-bright)}
@@ -158,14 +159,38 @@ mark{background:#144743;color:#adfff5}
 .provider a{color:var(--teal)}
 .provider .instructions{width:100%;font-size:13px}
 #accounts{margin-top:12px}
+#workspace-view{display:flex;flex-direction:column;gap:16px;flex:1;min-height:0}
+#home-view{display:flex;flex-direction:column;gap:16px}
+.home-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.home-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.home-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.home-group{display:flex;flex-direction:column;gap:8px}
+.home-list{display:flex;flex-direction:column;gap:8px}
+.home-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #243039;border-radius:8px;background:#0c1318;text-align:left;width:100%;height:auto}
+button.home-row{justify-content:space-between;font-weight:500}
+button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
+.home-row-copy{min-width:0;display:grid;gap:2px}
+.home-row-copy strong{color:#f1f7f8;font-size:13px;text-transform:none;overflow-wrap:anywhere}
+.home-row-copy small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.home-row-actions{display:flex;gap:6px;flex:none;flex-wrap:wrap}
+.home-row-actions button{height:30px;padding:0 10px;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:#1a252d;color:#b8c7d0;border:1px solid #2d3d46;white-space:nowrap}
+.pill.ok{background:#11312e;color:var(--teal-bright);border-color:#265b56}
+.pill.warn{background:#2c2214;color:#f5ce77;border-color:#574221}
+.mode-chips{display:flex;gap:8px;flex-wrap:wrap}
+.mode-chips button{height:32px;padding:0 12px;font-size:12px}
+#home-nav.active{color:var(--teal);background:#122126;border-color:#264648}
+@media(max-width:960px){.home-grid{grid-template-columns:1fr}}
 </style>
 <body>
 <header>
-<div class="brand"><svg class="logo" viewBox="0 0 32 32" stroke-width="2.6"><path d="M2 9 16 2l14 7-14 7Z" fill="#25c4c830"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7"/></svg>Corpus</div>
+<button type="button" id="home-open" class="brand" aria-label="Corpus home"><svg class="logo" viewBox="0 0 32 32" stroke-width="2.6"><path d="M2 9 16 2l14 7-14 7Z" fill="#25c4c830"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7"/></svg>Corpus</button>
 <div class="flex"><div class="meta">Local workspace</div><button id="connections-open"><svg viewBox="0 0 24 24"><path d="M7 7V3m10 4V3M5 7h14v4a7 7 0 0 1-14 0zm7 11v4"/></svg>Connections</button></div>
 </header>
 <main>
 <aside>
+<button id="home-nav"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
 <button id="new"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>New scan</button>
 <nav aria-label="Sources" id="sources"><div class="eyebrow">Sources</div>
 <button id="ops" hidden><svg viewBox="0 0 24 24"><path d="M4 20V8m8 12V3m8 17v-8"/></svg>Settlement audit</button>
@@ -179,6 +204,29 @@ mark{background:#144743;color:#adfff5}
 <div class="note" id="notice"></div>
 </aside>
 <section>
+<div id="home-view">
+<div class="hero">
+<div class="bar"><div class="eyebrow">Whole-corpus scanner · __ENGINE__</div><span class="pill" id="home-engine-pill">__SAVANT_PILL__ · __SAVANT_STATUS__</span></div>
+<h1>Read a whole corpus in one pass</h1>
+<p id="home-subtitle">Point Corpus at a local repository, document folder, mail export, or connected account. Preview the exact files and token budget locally, then run one full-context audit to surface contradictions, drift, and risks.</p>
+<div id="workflow"><span><b>1</b>Choose or connect a source</span><span><b>2</b>Preview files &amp; tokens</span><span><b>3</b>Run audit &amp; inspect citations</span></div>
+<div class="home-actions"><button class="primary" id="home-scan">Scan a local folder</button><button id="home-connect">Manage connections</button><button id="home-sample">Open demo files</button></div>
+</div>
+<div class="home-grid">
+<div class="home-card">
+<div class="home-card-head"><div><h2>What we have</h2><small>Ready local corpora, scan modes, and recent reports</small></div></div>
+<div class="home-group"><div class="eyebrow">Ready to inspect</div><div class="home-list" id="home-samples"></div></div>
+<div class="home-group"><div class="eyebrow">Scan a local folder by mode</div><div class="mode-chips"><button data-mode="mixed">Mixed folder</button><button data-mode="repo">Repository</button><button data-mode="docs">Documents</button><button data-mode="mail">Mail export</button></div></div>
+<div class="home-group"><div class="eyebrow">Recent saved scans</div><div class="home-list" id="home-recent"></div></div>
+</div>
+<div class="home-card">
+<div class="home-card-head"><div><h2>What we hook</h2><small>Analysis engine and connected source providers</small></div><button id="home-refresh-hooks">Refresh</button></div>
+<div class="home-row"><div class="home-row-copy"><strong>__ENGINE__</strong><small>__SAVANT_STATUS__</small></div><span class="pill" id="home-savant-badge">__SAVANT_PILL__</span></div>
+<div class="home-group"><div class="eyebrow">Source connectors</div><div class="home-list" id="home-hooks"></div></div>
+</div>
+</div>
+</div>
+<div id="workspace-view" hidden>
 <div class="hero">
 <svg class="art" style="stroke:none" viewBox="0 0 510 240" aria-hidden="true">
 <defs>
@@ -212,6 +260,7 @@ mark{background:#144743;color:#adfff5}
 <select id="finding-filter" aria-label="Severity filter"><option value="all">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
 <button id="export">Export JSON</button></div></div>
 <div id="findings" aria-live="polite"></div></div>
+</div>
 </section></main>
 <dialog id="setup" aria-labelledby="setup-title">
 <form><div class="bar"><div><h2 id="setup-title">New scan</h2><small>Connect a source, preview what will be included, then run the audit.</small></div><button type="button" data-close>Close</button></div>
@@ -410,8 +459,118 @@ async function historyFor(auto){
   }
   if(auto&&latest)await loadReport(latest)
 }
+function setView(mode){
+  const home=mode==='home'
+  $('home-view').hidden=!home
+  $('workspace-view').hidden=home
+  $('home-nav').classList.toggle('active',home)
+  if(home){
+    for(const key of Object.keys(samples))$(key).classList.remove('active')
+  }
+}
+const sampleCatalog=[
+  {id:'ops',show:ops,title:'Atlas settlement audit',meta:'generated/atlas-operations · Documents · 390-file benchmark'},
+  {id:'mega',show:mega,title:'Atlas work graph',meta:'generated/atlas-megacorpus · Documents · Cross-linked work graph'},
+  {id:'atlas',show:atlas,title:'Atlas knowledge base',meta:'generated/atlas-knowledge · Documents · 100 handbooks & records'},
+  {id:'demo',show:true,title:'Demo files',meta:'demo · Documents · Built-in port-drift sample'}
+]
+const primarySample=(ops&&!offline?'ops':mega&&!offline?'mega':atlas&&!offline?'atlas':'demo')
+$('home-sample').textContent='Open '+sampleCatalog.find(s=>s.id===primarySample).title
+$('home-sample').onclick=()=>preview(primarySample)
+$('home-scan').onclick=()=>setup('mixed')
+$('home-connect').onclick=()=>$('connections-open').click()
+for(const button of document.querySelectorAll('.mode-chips button')){
+  button.onclick=()=>setup(button.dataset.mode)
+}
+const savantPill='__SAVANT_PILL__'
+for(const el of [$('home-engine-pill'),$('home-savant-badge')]){
+  el.classList.add(savantPill==='Needs setup'?'warn':'ok')
+}
+function renderHomeSamples(){
+  const box=$('home-samples')
+  box.replaceChildren()
+  for(const item of sampleCatalog){
+    if(!item.show)continue
+    const row=add(box,'button','','home-row')
+    const copy=add(row,'div','','home-row-copy')
+    add(copy,'strong',item.title)
+    add(copy,'small',item.meta)
+    add(row,'span','Open','pill')
+    row.onclick=()=>preview(item.id)
+  }
+}
+async function renderHomeRecent(){
+  const box=$('home-recent')
+  try{
+    const {scans}=await api('recent')
+    box.replaceChildren()
+    if(!scans.length){
+      add(box,'small','No saved scans yet. Preview any source and run an audit to keep history here.')
+      return
+    }
+    for(const scan of scans){
+      const row=add(box,'button','','home-row')
+      const copy=add(row,'div','','home-row-copy')
+      const name=scan.root.split(/[\\/]/).filter(Boolean).pop()||scan.root
+      const tokens=scan.usage?.prompt_tokens||scan.token_estimate
+      const when=new Date(scan.created_at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+      add(copy,'strong',name+' · #'+scan.id)
+      add(copy,'small',scan.mode+' · '+scan.finding_count+' findings · '+tokens.toLocaleString()+' tokens · '+when)
+      add(row,'span','Open','pill')
+      row.onclick=()=>{
+        if(cloudModes[scan.mode]){
+          setup(scan.mode)
+          $('path').value=scan.root.replace(new RegExp('^'+scan.mode+'://'),'')
+          return
+        }
+        samples.custom={path:scan.root,mode:scan.mode}
+        preview('custom')
+      }
+    }
+  }catch(e){
+    box.replaceChildren()
+    add(box,'small','Recent scans unavailable: '+e.message)
+  }
+}
+async function renderHomeHooks(){
+  const box=$('home-hooks')
+  try{
+    const {connections}=await api('connections')
+    box.replaceChildren()
+    for(const item of connections){
+      const row=add(box,'div','','home-row')
+      const copy=add(row,'div','','home-row-copy')
+      const modes=item.id==='google'?['gmail','drive']:item.id==='github'?['github']:[]
+      const capability=item.id==='github'?'Repositories (up to 100 files)':item.id==='google'?'Drive folders & Gmail threads':'Account connection only'
+      const state=item.connected?'Connected':item.expired?'Session expired':item.configured?'Ready to sign in':item.id==='github'?'GitHub CLI or OAuth':'Setup required'
+      add(copy,'strong',item.name)
+      add(copy,'small',capability+' · '+state)
+      const actions=add(row,'div','','home-row-actions')
+      if(item.connected && modes.length){
+        for(const mode of modes){
+          add(actions,'button',mode==='github'?'Scan repo':mode==='drive'?'Scan Drive':'Scan Gmail').onclick=()=>setup(mode)
+        }
+      }else{
+        add(actions,'button',item.connected?'Manage':item.configured?'Sign in':'Connect').onclick=()=>$('connections-open').click()
+      }
+    }
+  }catch(e){
+    box.replaceChildren()
+    add(box,'small','Connectors unavailable: '+e.message)
+  }
+}
+function showHome(){
+  setView('home')
+  renderHomeSamples()
+  renderHomeRecent()
+  renderHomeHooks()
+}
+$('home-open').onclick=showHome
+$('home-nav').onclick=showHome
+$('home-refresh-hooks').onclick=renderHomeHooks
 async function preview(id){
   if(busy)return
+  setView('source')
   lock(true)
   status(cloudModes[samples[id].mode]?'Retrieving cloud input…':'Reading local files…')
   try{
@@ -594,6 +753,6 @@ if(outcome){
   history.replaceState(null,'','/')
   $('connections-open').click()
 }
-preview(ops&&!offline?'ops':mega&&!offline?'mega':atlas&&!offline?'atlas':'demo')
+showHome()
 </script>
 </body></html>
