@@ -12,4 +12,4 @@ path = "src/main.rs"
 # binary. Keep that shorthand working alongside the explicit launcher name.
 [[bin]]
 name = "eve"
-path = "src/main.rs"
+path = "src/eve.rs"
