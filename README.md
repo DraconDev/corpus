@@ -85,7 +85,7 @@ Periodic re-scans diff against the last fingerprint: new contradictions and drif
 
 ## Account access
 
-Open **Connections → Set up** for the developer console, exact callback URL and environment variable names. Register an app once per provider. Restart Corpus and use **Sign in**. Run locally on the same origin as the registered callback (default `http://127.0.0.1:8787`). Keep credentials out of source files. Use a private loopback server only.
+Open **Connections** to sign in. GitHub can reuse an existing `gh auth login` session with **Use GitHub CLI login**, so no GitHub OAuth app is needed on a developer machine. The other providers use their developer console, exact callback URL and environment variable names. Register an app once per provider. Restart Corpus and use **Sign in**. Run locally on the same origin as the registered callback (default `http://127.0.0.1:8787`). Keep credentials out of source files. Use a private loopback server only.
 
 | Provider | Registration | New scan |
 |---|---|---|
