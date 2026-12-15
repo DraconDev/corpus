@@ -501,6 +501,9 @@ async function refreshConnections(){
           if(item.connected){
             await api('connections/'+item.id+'/disconnect',{})
             location.replace('/')
+          }else if(item.id==='github' && !item.configured){
+            await api('connections/github/cli',{})
+            location.replace('/')
           }else if(item.configured){
             const start=await api('connections/'+item.id+'/start',{})
             location.href=start.authorize_url
@@ -520,6 +523,9 @@ async function refreshConnections(){
             add(help,'pre',item.client_id_env+'\n'+item.client_secret_env)
           }
         }catch(e){$('connection-status').textContent=e.message}
+      }
+      if(item.id==='github' && !item.connected && !item.configured){
+        button.textContent='Use GitHub CLI login'
       }
     }
   }catch(e){$('connection-status').textContent='Connection status unavailable: '+e.message}
