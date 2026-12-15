@@ -195,7 +195,7 @@ mark{background:#144743;color:#adfff5}
 <use href="#sheet" y="30" fill="#1c252b"/><use href="#sheet" y="10" fill="#26343a" fill-opacity=".9"/><use href="#sheet" y="-10" fill="#34454b" fill-opacity=".82"/><use href="#sheet" y="-30" fill="url(#glass)"/>
 <path stroke="#d7e0e2" stroke-opacity=".82" stroke-width="3" d="m-35 -32 29-14m-16 21 41-20m-28 27 42-21m-28 28 24-12"/>
 </g></g></svg>
-<div class="eyebrow" id="kind">Documents</div><h1 id="title">Choose a source</h1>
+<div class="eyebrow" id="kind">Source collection · Documents</div><h1 id="title">Choose a source</h1>
 <div id="location"></div><p id="subtitle">Choose a source, review the exact files included, then run one audit across the complete input.</p><div id="workflow"><span><b>1</b>Choose source</span><span><b>2</b>Review input</span><span><b>3</b>Run audit</span><span><b>4</b>Work findings</span></div><div id="stats"></div>
 </div>
 <div class="bar">
@@ -423,7 +423,7 @@ async function preview(id){
     result=focused=null
     $('custom').hidden=id!=='custom'
     for(const key of Object.keys(samples))$(key).classList.toggle('active',key===id)
-    $('kind').textContent=cloud?.[0]||{mixed:'Mixed folder',docs:'Document folder',repo:'Repository',mail:'Mail export'}[query.mode]
+    $('kind').textContent='Source collection · '+(cloud?.[0]||{mixed:'Mixed folder',docs:'Document folder',repo:'Repository',mail:'Mail export'}[query.mode])
     $('title').textContent=id==='ops'?'Atlas settlement audit':id==='mega'?'Atlas connected work graph':id==='atlas'?'Atlas knowledge base':id==='demo'?'Demo files':data.root.split(/[\\/]/).pop()||data.root
     if(cloud)$('title').textContent=query.path
     $('subtitle').textContent=cloud?'Preview the provider selection, verify the included files, then run one audit across the complete input.':'Review the files Corpus found, confirm the token budget, then run one audit across the complete input.'
