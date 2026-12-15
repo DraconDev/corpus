@@ -190,8 +190,10 @@ fn extract_odt(path: &Path) -> Result<String, String> {
         if matches!(node.tag_name().name(), "p" | "h") {
             let mut text = String::new();
             for d in node.descendants() {
-                if let Some(t) = d.text() {
-                    text.push_str(t);
+                if d.is_text() {
+                    if let Some(t) = d.text() {
+                        text.push_str(t);
+                    }
                 }
             }
             if !text.is_empty() {

@@ -3,7 +3,7 @@ use axum::http::{header, Method, Request, StatusCode};
 use axum::routing::get;
 use axum::{Json, Router};
 use base64::Engine;
-use corpus::analysis::{analyze_with_savant, fixture_findings, parse_findings};
+use corpus::analysis::{fixture_findings, parse_findings};
 use corpus::oauth::{authorize_url, find_provider, ConnectionStore};
 use corpus::packer::{combine_packs, pack_directory};
 use corpus::server::{router, AppState};
@@ -29,8 +29,11 @@ fn temp_dir(name: &str) -> PathBuf {
 }
 
 async fn body_json(resp: axum::response::Response) -> Value {
+    let status = resp.status();
     let bytes = resp.into_body().collect().await.unwrap().to_bytes();
-    serde_json::from_slice(&bytes).unwrap()
+    serde_json::from_slice(&bytes).unwrap_or_else(|e| {
+        panic!("Expected JSON (status {status}): {e}: {}", String::from_utf8_lossy(&bytes))
+    })
 }
 
 fn make_state(dir: &std::path::Path) -> AppState {
