@@ -122,7 +122,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def fetch(request, limit=8_000_000, timeout=30):
+def fetch(request, limit=8_000_000, timeout=12):
     cert = os.getenv("SSL_CERT_FILE") or "/etc/ssl/certs/ca-certificates.crt"
     context = ssl.create_default_context(cafile=cert if Path(cert).is_file() else None)
     opener = urllib.request.build_opener(NoRedirect(), urllib.request.HTTPSHandler(context=context))

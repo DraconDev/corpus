@@ -88,10 +88,10 @@ def list_github_repos(token: str) -> list[dict[str, object]]:
     """List repositories accessible to the connected GitHub token."""
     headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json"}
     try:
-        raw = json.loads(fetch(Request("https://api.github.com/user/repos?sort=updated&per_page=30", headers=headers), timeout=8))
+        raw = json.loads(fetch(Request("https://api.github.com/user/repos?sort=updated&per_page=30", headers=headers)))
         items = raw if isinstance(raw, list) else []
     except ValueError:
-        raw = json.loads(fetch(Request("https://api.github.com/installation/repositories?per_page=30", headers=headers), timeout=8))
+        raw = json.loads(fetch(Request("https://api.github.com/installation/repositories?per_page=30", headers=headers)))
         items = raw.get("repositories", []) if isinstance(raw, dict) else []
     return [
         {
@@ -116,7 +116,7 @@ def list_drive_folders(token: str) -> list[dict[str, str]]:
     raw = json.loads(fetch(Request(
         "https://www.googleapis.com/drive/v3/files?" + query,
         headers={"Authorization": "Bearer " + token},
-    ), timeout=8))
+    )))
     files = raw.get("files", []) if isinstance(raw, dict) else []
     return [
         {"id": str(item["id"]), "name": str(item.get("name") or item["id"])}
