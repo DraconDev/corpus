@@ -183,19 +183,40 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 .pill.warn{background:#2c2214;color:#f5ce77;border-color:#574221}
 .mode-chips{display:flex;gap:8px;flex-wrap:wrap}
 .mode-chips button{height:31px;padding:0 11px;font-size:12px}
-.brand[aria-current="page"] span{color:var(--teal-bright)}
+#new-project{justify-content:center;background:var(--teal);color:#04211e;border:0;margin-bottom:6px;font-weight:700}
+#new-project:hover:enabled{background:var(--teal-bright);color:#04211e}
+#new{justify-content:center;background:#162027;border-color:#2e3d46;margin-bottom:8px;color:#d6e2e8;height:35px}
+#project-list{display:flex;flex-direction:column;gap:2px}
+#project-list button{justify-content:space-between;gap:8px}
+#project-list button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#0e151b;border:1px solid var(--line);border-radius:10px}
+.project-scopes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scope-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #303d46;border-radius:999px;background:#131c23;padding:2px 4px 2px 10px}
+.scope-chip.active{border-color:var(--teal);background:#122829}
+.scope-chip button{background:none;border:0;height:26px;padding:0 6px;font-size:12px;color:#d5e2e8}
+.scope-chip.active button{color:var(--teal-bright)}
+.scope-chip .scope-del{color:var(--muted);padding:0 5px;font-size:14px}
+.scope-chip .scope-del:hover:enabled{color:#ff8494}
+.project-actions{display:flex;gap:8px;flex-wrap:wrap}
+.project-actions button{height:32px;font-size:12px}
+.danger{color:#ff9aa6;border-color:#532d33}
+.danger:hover:enabled{background:#2d161b;border-color:#84414a}
+.picker-box{display:grid;gap:6px;margin:10px 0;padding:10px 12px;border:1px solid #26343d;border-radius:8px;background:#0c1318}
+.picker-box small{color:var(--muted)}
 @media(max-width:960px){.home-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.home-samples-grid{grid-template-columns:1fr}}
 </style>
 <body>
 <header>
-<button type="button" id="home-open" class="brand" title="Corpus home" aria-label="Corpus home" aria-current="page"><svg class="logo" viewBox="0 0 32 32" stroke-width="2.6"><path d="M2 9 16 2l14 7-14 7Z" fill="#25c4c830"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7"/></svg>Corpus<span id="brand-sub">Home</span></button>
+<button type="button" id="home-open" class="brand" aria-label="Corpus home" aria-current="page"><svg class="logo" viewBox="0 0 32 32" stroke-width="2.6"><path d="M2 9 16 2l14 7-14 7Z" fill="#25c4c830"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7"/></svg>Corpus</button>
 <div class="flex"><div class="meta">Local workspace</div><button id="connections-open"><svg viewBox="0 0 24 24"><path d="M7 7V3m10 4V3M5 7h14v4a7 7 0 0 1-14 0zm7 11v4"/></svg>Connections</button></div>
 </header>
 <main>
 <aside>
-<button id="new"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>New scan</button>
-<nav aria-label="Sources" id="sources"><div class="eyebrow">Sources</div>
+<button id="new-project"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>New project</button>
+<button id="new">Quick scan</button>
+<nav aria-label="Projects" id="projects-nav"><div class="eyebrow">Projects</div><div id="project-list"></div></nav>
+<nav aria-label="Benchmarks" id="sources"><div class="eyebrow">Benchmarks</div>
 <button id="ops" hidden><svg viewBox="0 0 24 24"><path d="M4 20V8m8 12V3m8 17v-8"/></svg>Settlement audit</button>
 <button id="mega" hidden><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Atlas work graph</button>
 <button id="atlas" hidden><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Atlas knowledge</button>
@@ -204,32 +225,34 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 </nav>
 <nav aria-label="Reports" id="reports" hidden><div class="eyebrow">Reports</div>
 <div id="report-source"></div><div id="history"></div></nav>
-<div class="note" id="notice"></div>
 </aside>
 <section>
 <div id="home-view">
 <div class="hero home-hero">
-<div class="home-hero-head"><div class="eyebrow">Whole-corpus scanner · __ENGINE__</div><span class="pill" id="home-engine-pill">__SAVANT_STATUS__</span></div>
-<h1>Read a whole corpus in one pass</h1>
-<p id="home-subtitle">Point Corpus at a local repository, document folder, mail export, or connected account. Preview the exact files and token budget locally, then run one full-context audit to surface contradictions, drift, and risks.</p>
-<div class="workflow"><span><b>1</b>Choose or connect a source</span><span><b>2</b>Preview files &amp; tokens</span><span><b>3</b>Run audit &amp; inspect citations</span></div>
-<div class="home-actions"><button class="primary" id="home-scan">Scan a local folder</button><button id="home-connect">Manage connections</button><button id="home-sample">Open demo files</button></div>
+<div class="home-hero-head"><div class="eyebrow">Whole-corpus workspace · __ENGINE__</div><span class="pill" id="home-engine-pill">__SAVANT_STATUS__</span></div>
+<h1>Projects &amp; whole-corpus audits</h1>
+<p id="home-subtitle">Group GitHub repositories, Google Drive folders, Gmail threads, and local directories into projects, then scan individual sources or All together in one Savant pass.</p>
+<div class="home-actions"><button class="primary" id="home-new-project">New project</button><button id="home-scan">Quick scan</button><button id="home-connect">Connections</button></div>
 </div>
 <div class="home-grid">
 <div class="home-card">
-<div class="home-card-head"><div><h2>What we have</h2><small>Recent reports, local datasets, and folder modes</small></div></div>
-<div class="home-group"><div class="eyebrow">Recent saved scans</div><div class="home-list" id="home-recent"></div></div>
-<div class="home-group"><div class="eyebrow">Ready to inspect</div><div class="home-samples-grid" id="home-samples"></div></div>
-<div class="home-group"><div class="eyebrow">Scan a local folder by mode</div><div class="mode-chips"><button data-mode="mixed">Mixed folder</button><button data-mode="repo">Repository</button><button data-mode="docs">Documents</button><button data-mode="mail">Mail export</button></div></div>
+<div class="home-card-head"><div><h2>Projects</h2><small>Combined workspaces across GitHub, Drive, Gmail, and local folders</small></div><button id="home-refresh-projects">Refresh</button></div>
+<div class="home-list" id="home-projects"></div>
+<div class="home-group"><div class="eyebrow">Recent scans</div><div class="home-list" id="home-recent"></div></div>
+<div class="home-group"><div class="eyebrow">Benchmarks</div><div class="home-samples-grid" id="home-samples"></div></div>
 </div>
 <div class="home-card">
-<div class="home-card-head"><div><h2>What we hook</h2><small>Analysis engine and connected source providers</small></div><button id="home-refresh-hooks">Refresh</button></div>
+<div class="home-card-head"><div><h2>Connected hooks</h2><small>Analysis engine and source providers</small></div><button id="home-refresh-hooks">Refresh</button></div>
 <div class="home-row"><div class="home-row-copy"><strong>__ENGINE__</strong><small>__SAVANT_STATUS__</small></div><span class="pill" id="home-savant-badge">__SAVANT_PILL__</span></div>
-<div class="home-group"><div class="eyebrow">Source connectors</div><div class="home-list" id="home-hooks"></div></div>
+<div class="home-group"><div class="eyebrow">Source providers</div><div class="home-list" id="home-hooks"></div></div>
 </div>
 </div>
 </div>
 <div id="workspace-view" hidden>
+<div id="project-bar" class="project-bar" hidden>
+<div class="project-scopes" id="project-scopes"></div>
+<div class="project-actions"><button id="project-add-source">+ Add source</button><button id="project-delete" class="danger">Delete project</button></div>
+</div>
 <div class="hero">
 <svg class="art" style="stroke:none" viewBox="0 0 510 240" aria-hidden="true">
 <defs>
@@ -265,10 +288,17 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 <div id="findings" aria-live="polite"></div></div>
 </div>
 </section></main>
+<dialog id="project-dialog" aria-labelledby="project-dialog-title">
+<form id="project-form"><div class="bar"><div><h2 id="project-dialog-title">New project</h2><small>Group GitHub repos, Google Drive, Gmail, and local folders.</small></div><button type="button" data-close>Close</button></div>
+<label>Project name<input id="project-name" required placeholder="e.g. Acme launch" autocomplete="off"></label>
+<label>Description (optional)<input id="project-desc" placeholder="Code, specs, and customer mail" autocomplete="off"></label>
+<button class="primary" id="project-create-btn">Create project</button></form></dialog>
 <dialog id="setup" aria-labelledby="setup-title">
-<form><div class="bar"><div><h2 id="setup-title">New scan</h2><small>Connect a source, preview what will be included, then run the audit.</small></div><button type="button" data-close>Close</button></div>
+<form id="setup-form"><div class="bar"><div><h2 id="setup-title">Quick scan</h2><small id="setup-subtitle">Connect a source, preview what will be included, then run the audit.</small></div><button type="button" data-close>Close</button></div>
 <label>Source type<select id="mode"><optgroup label="Cloud accounts"><option value="github">GitHub repository</option><option value="gmail">Gmail search</option><option value="drive">Google Drive folder</option></optgroup><optgroup label="Local"><option selected value="mixed">Mixed folder</option><option value="docs">Documents</option><option value="repo">Repository</option><option value="mail">Mail export</option></optgroup></select></label>
+<div id="github-picker" class="picker-box" hidden><small id="github-picker-status">Loading your GitHub repositories…</small><select id="github-repo-select" hidden><option value="">Choose a repository…</option></select><button type="button" id="github-picker-connect" hidden>Connect GitHub</button></div>
 <label><span id="path-label">Source directory</span><input id="path" required placeholder="/path/to/folder" autocomplete="off"></label>
+<label id="source-label-wrap" hidden>Label (optional)<input id="source-label" placeholder="e.g. Backend repo" autocomplete="off"></label>
 <small id="source-hint">Preview reads files locally. Documents mode extracts PDF, DOCX, PPTX, ODT and RTF. Mixed mode also includes EML and MBOX mail.</small>
 <button type="button" id="accounts" hidden>Manage accounts</button><button class="primary" id="preview">Preview files</button></form></dialog>
 <dialog id="connections" aria-labelledby="connect-title">
