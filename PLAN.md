@@ -14,7 +14,7 @@ Each connection has a source type, scope, credentials, schedule, inclusion rules
 
 Reports should separate new findings from unchanged findings and resolved findings. A person can acknowledge, assign, defer, or resolve a report without changing the source system through Corpus. The report queue should retain the evidence and the run that produced it.
 
-The first release keeps connections local and user-triggered. Later releases can add OAuth connections for Drive, Gmail, GitHub, Slack, issue trackers, and other providers, plus a hosted scheduler and notifications.
+The first release keeps connections local and user-triggered. GitHub App, Google Drive and Gmail OAuth sign-in and bounded previews are implemented. Slack, Microsoft 365 and Dropbox currently support account connection only. A hosted scheduler and notifications remain future work.
 
 ## Product boundaries
 
@@ -120,7 +120,7 @@ The model response is parsed into a validated finding format. Each finding has a
 - Define a connection model with source type, scope, credentials, schedule, and retention.
 - Add scheduled local runs and a durable run history.
 - Add report states for new, acknowledged, assigned, deferred, resolved, and reopened findings.
-- Add OAuth connectors for the highest-value sources, starting with Drive and GitHub.
+- Extend OAuth connectors to Slack, Microsoft 365 and Dropbox source previews.
 - Add notifications and a hosted scheduler only after local recurring audits are reliable.
 
 ## Initial technical choices
