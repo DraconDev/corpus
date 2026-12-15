@@ -82,3 +82,24 @@ def snapshot(mode, selection, token):
             local_mode = "repo"
         pack = pack_directory(root, local_mode)
         return replace(pack, root=f"{mode}://{selection}")
+
+
+def list_github_repos(token: str) -> list[dict[str, object]]:
+    """List repositories accessible to the connected GitHub token."""
+    headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json"}
+    try:
+        raw = json.loads(fetch(Request("https://api.github.com/user/repos?sort=updated&per_page=30", headers=headers)))
+        items = raw if isinstance(raw, list) else []
+    except ValueError:
+        raw = json.loads(fetch(Request("https://api.github.com/installation/repositories?per_page=30", headers=headers)))
+        items = raw.get("repositories", []) if isinstance(raw, dict) else []
+    return [
+        {
+            "full_name": str(repo["full_name"]),
+            "private": bool(repo.get("private")),
+            "default_branch": str(repo.get("default_branch") or "main"),
+            "description": str(repo.get("description") or ""),
+        }
+        for repo in items
+        if isinstance(repo, dict) and repo.get("full_name")
+    ]

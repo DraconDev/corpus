@@ -283,7 +283,26 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
     return _build_result(root_path, documents, ignored, mode)
 
 
-def _build_result(root_path: Path, documents: list[Document], ignored: list[str], mode: str) -> PackResult:
+def combine_packs(root: str, labeled_packs: list[tuple[str, PackResult]], mode: str = "all") -> PackResult:
+    """Combine multiple packed sources into one non-colliding corpus."""
+    documents: list[Document] = []
+    ignored: list[str] = []
+    used_prefixes: dict[str, int] = {}
+    for raw_label, pack in labeled_packs:
+        clean = re.sub(r"[^a-zA-Z0-9._-]+", "-", raw_label.strip()).strip("-") or "source"
+        count = used_prefixes.get(clean, 0) + 1
+        used_prefixes[clean] = count
+        prefix = clean if count == 1 else f"{clean}-{count}"
+        for doc in pack.documents:
+            documents.append(Document(f"{prefix}/{doc.path}", doc.content, doc.sha256, doc.bytes, doc.source_type))
+        for item in pack.ignored:
+            ignored.append(f"{prefix}/{item}")
+    documents.sort(key=lambda doc: doc.path)
+    ignored.sort()
+    return _build_result(root, documents, ignored, mode)
+
+
+def _build_result(root_path: str | Path, documents: list[Document], ignored: list[str], mode: str) -> PackResult:
     body = "\n\n".join(f"===== FILE: {doc.path} =====\n{doc.content}" for doc in documents)
     prompt = (
         f"Analyze the complete {mode} corpus below. Report contradictions, stale information, "

@@ -17,11 +17,11 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
-from .packer import pack_directory
+from .packer import combine_packs, pack_directory
 from .analysis import FOCUS, analyze_with_savant
 from .storage import ScanStore, compare_documents, compare_findings
 from .jobs import Job, JobManager
-from .cloud import PROVIDERS as SOURCES, snapshot
+from .cloud import PROVIDERS as SOURCES, list_github_repos, snapshot
 from .oauth import ConnectionStore, PROVIDER_MAP, authorize_url, exchange_code
 
 app = FastAPI(title="Corpus", version="0.1.0")
@@ -52,14 +52,29 @@ async def local_access(request: Request, call_next):
 
 
 def load_pack(path, mode):
-    if mode not in SOURCES:
+    if mode not in SOURCES and mode != "all":
         return pack_directory(path, mode)
     with guard:
         entry = snapshots.get(path)
         if not entry or entry[0] != mode or entry[1] < time.monotonic():
             snapshots.pop(path, None)
-            raise ValueError("Preview expired. Select the cloud source again.")
+            raise ValueError("Preview expired. Preview the source again.")
         return entry[2]
+
+
+def _cache_snapshot(mode: str, pack) -> str:
+    key = secrets.token_urlsafe(32)
+    with guard:
+        while len(snapshots) >= 8:
+            snapshots.pop(next(iter(snapshots)))
+        snapshots[key] = (mode, time.monotonic() + 1800, pack)
+    return key
+
+
+def _pack_source(mode: str, path: str):
+    if mode in SOURCES:
+        return snapshot(mode, path.strip(), connections.token(SOURCES[mode]))
+    return pack_directory(path, mode)
 
 
 def audit(pack):
@@ -234,15 +249,113 @@ def cloud_preview(request: Request, source: PreviewRequest):
     if request.headers.get("x-corpus") != "workspace" or source.mode not in SOURCES or not source.path.strip():
         raise HTTPException(400, "Choose a cloud source")
     try:
-        pack = snapshot(source.mode, source.path.strip(), connections.token(SOURCES[source.mode]))
+        pack = _pack_source(source.mode, source.path)
     except (ValueError, OSError, KeyError) as exc:
         raise HTTPException(400, str(exc)) from exc
-    key = secrets.token_urlsafe(32)
-    with guard:
-        while len(snapshots) >= 4:
-            snapshots.pop(next(iter(snapshots)))
-        snapshots[key] = (source.mode, time.monotonic() + 1800, pack)
-    return pack.to_dict() | {"snapshot": key}
+    return pack.to_dict() | {"snapshot": _cache_snapshot(source.mode, pack)}
+
+
+class ProjectSourcePayload(BaseModel):
+    id: str = ""
+    label: str = ""
+    mode: str
+    path: str
+
+
+class ProjectPayload(BaseModel):
+    name: str
+    description: str = ""
+    sources: list[ProjectSourcePayload] = []
+
+
+class ProjectUpdatePayload(BaseModel):
+    name: str | None = None
+    description: str | None = None
+    sources: list[ProjectSourcePayload] | None = None
+
+
+class ProjectPreviewRequest(BaseModel):
+    source_id: str = "all"
+
+
+@app.get("/api/github/repos")
+def github_repos() -> dict[str, object]:
+    try:
+        token = connections.token("github")
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    try:
+        return {"repos": list_github_repos(token)}
+    except (ValueError, OSError) as exc:
+        raise HTTPException(502, str(exc)) from exc
+
+
+@app.get("/api/projects")
+def projects_list() -> dict[str, object]:
+    return {"projects": store.list_projects()}
+
+
+@app.post("/api/projects")
+def project_create(payload: ProjectPayload) -> dict[str, object]:
+    try:
+        project = store.create_project(
+            payload.name,
+            payload.description,
+            [item.model_dump() for item in payload.sources],
+        )
+        return {"project": project}
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.put("/api/projects/{project_id}")
+def project_update(project_id: int, payload: ProjectUpdatePayload) -> dict[str, object]:
+    try:
+        sources = None if payload.sources is None else [item.model_dump() for item in payload.sources]
+        project = store.update_project(
+            project_id, name=payload.name, description=payload.description, sources=sources
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    if project is None:
+        raise HTTPException(404, "Unknown project")
+    return {"project": project}
+
+
+@app.delete("/api/projects/{project_id}")
+def project_delete(project_id: int) -> dict[str, bool]:
+    if not store.delete_project(project_id):
+        raise HTTPException(404, "Unknown project")
+    return {"deleted": True}
+
+
+@app.post("/api/projects/{project_id}/preview")
+def project_preview(project_id: int, request: ProjectPreviewRequest) -> dict[str, object]:
+    project = store.get_project(project_id)
+    if project is None:
+        raise HTTPException(404, "Unknown project")
+    sources = project["sources"]
+    if not sources:
+        raise HTTPException(400, "Add at least one source to this project first.")
+    if request.source_id != "all":
+        match = next((item for item in sources if item["id"] == request.source_id), None)
+        if match is None:
+            raise HTTPException(404, "Unknown source in project")
+        try:
+            pack = _pack_source(match["mode"], match["path"])
+        except (ValueError, OSError, KeyError) as exc:
+            raise HTTPException(400, str(exc)) from exc
+        extra = {"snapshot": _cache_snapshot(match["mode"], pack)} if match["mode"] in SOURCES else {}
+        return pack.to_dict() | extra | {"project": project, "source_id": match["id"], "mode": match["mode"]}
+
+    labeled: list[tuple[str, object]] = []
+    try:
+        for item in sources:
+            labeled.append((f"{item['mode']}-{item['label']}", _pack_source(item["mode"], item["path"])))
+    except (ValueError, OSError, KeyError) as exc:
+        raise HTTPException(400, str(exc)) from exc
+    combined = combine_packs(f"project://{project_id}", labeled, mode="all")
+    return combined.to_dict() | {"snapshot": _cache_snapshot("all", combined), "project": project, "source_id": "all", "mode": "all"}
 
 
 @app.post("/api/preview")
@@ -303,10 +416,22 @@ def recent() -> dict[str, object]:
     return {"scans": store.recent_scans()}
 
 
+def _history_root(path: str, mode: str) -> str:
+    if mode == "all" and path.startswith("project://"):
+        try:
+            project_id = int(path.removeprefix("project://"))
+        except ValueError as exc:
+            raise ValueError("Invalid project reference") from exc
+        if store.get_project(project_id) is None:
+            raise ValueError("Unknown project")
+        return path
+    return load_pack(path, mode).root
+
+
 @app.post("/api/history")
 def history(request: PreviewRequest) -> dict[str, object]:
     try:
-        root = load_pack(request.path, request.mode).root
+        root = _history_root(request.path, request.mode)
         return {"history": store.history_for_root(root, request.mode)}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -319,7 +444,7 @@ class ReportRequest(PreviewRequest):
 @app.post("/api/report")
 def report(request: ReportRequest):
     try:
-        root = load_pack(request.path, request.mode).root
+        root = _history_root(request.path, request.mode)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     pair = store.report_pair(root, request.mode, request.scan_id)

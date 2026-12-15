@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -55,6 +56,16 @@ class ScanStore:
                 connection.execute("ALTER TABLE scans ADD COLUMN usage_json TEXT")
             if "mode" not in columns:
                 connection.execute("ALTER TABLE scans ADD COLUMN mode TEXT NOT NULL DEFAULT 'repo'")
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS projects (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    description TEXT NOT NULL DEFAULT '',
+                    sources_json TEXT NOT NULL DEFAULT '[]',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+            """)
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database_path)
@@ -116,6 +127,104 @@ class ScanStore:
             if len(recent) >= limit:
                 break
         return recent
+
+    @staticmethod
+    def _normalize_sources(sources: list[dict[str, str]] | None) -> list[dict[str, str]]:
+        valid_modes = {"repo", "docs", "mail", "mixed", "github", "drive", "gmail"}
+        normalized: list[dict[str, str]] = []
+        for item in sources or []:
+            mode = str(item.get("mode", "")).strip()
+            path = str(item.get("path", "")).strip()
+            if mode not in valid_modes or not path:
+                raise ValueError("Each project source needs a valid mode and path.")
+            label = str(item.get("label", "")).strip() or path.rstrip("/").split("/")[-1] or path
+            source_id = str(item.get("id", "")).strip() or secrets.token_hex(4)
+            normalized.append({"id": source_id, "label": label, "mode": mode, "path": path})
+        return normalized
+
+    def _project_dict(self, row: sqlite3.Row) -> dict[str, object]:
+        root = f"project://{row['id']}"
+        latest = self.latest_for_root(root, "all")
+        last_scan = None
+        if latest is not None:
+            last_scan = {
+                "id": latest.id,
+                "fingerprint": latest.fingerprint,
+                "token_estimate": latest.token_estimate,
+                "created_at": latest.created_at,
+                "document_count": len(latest.documents),
+                "finding_count": len(latest.findings),
+                "usage": latest.usage,
+            }
+        return {
+            "id": row["id"],
+            "name": row["name"],
+            "description": row["description"],
+            "sources": json.loads(row["sources_json"]),
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+            "last_scan": last_scan,
+        }
+
+    def list_projects(self) -> list[dict[str, object]]:
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT * FROM projects ORDER BY updated_at DESC, id DESC"
+            ).fetchall()
+        return [self._project_dict(row) for row in rows]
+
+    def get_project(self, project_id: int) -> dict[str, object] | None:
+        with self._connect() as connection:
+            row = connection.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
+        return self._project_dict(row) if row else None
+
+    def create_project(self, name: str, description: str = "", sources: list[dict[str, str]] | None = None) -> dict[str, object]:
+        clean_name = name.strip()
+        if not clean_name:
+            raise ValueError("Project name is required.")
+        now = datetime.now(timezone.utc).isoformat()
+        normalized = self._normalize_sources(sources)
+        with self._connect() as connection:
+            cursor = connection.execute(
+                """INSERT INTO projects (name, description, sources_json, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (clean_name, description.strip(), json.dumps(normalized), now, now),
+            )
+            project_id = int(cursor.lastrowid)
+        project = self.get_project(project_id)
+        assert project is not None
+        return project
+
+    def update_project(
+        self,
+        project_id: int,
+        *,
+        name: str | None = None,
+        description: str | None = None,
+        sources: list[dict[str, str]] | None = None,
+    ) -> dict[str, object] | None:
+        existing = self.get_project(project_id)
+        if existing is None:
+            return None
+        clean_name = existing["name"] if name is None else name.strip()
+        if not clean_name:
+            raise ValueError("Project name is required.")
+        clean_desc = existing["description"] if description is None else description.strip()
+        next_sources = existing["sources"] if sources is None else self._normalize_sources(sources)
+        now = datetime.now(timezone.utc).isoformat()
+        with self._connect() as connection:
+            connection.execute(
+                """UPDATE projects
+                   SET name = ?, description = ?, sources_json = ?, updated_at = ?
+                   WHERE id = ?""",
+                (clean_name, clean_desc, json.dumps(next_sources), now, project_id),
+            )
+        return self.get_project(project_id)
+
+    def delete_project(self, project_id: int) -> bool:
+        with self._connect() as connection:
+            cursor = connection.execute("DELETE FROM projects WHERE id = ?", (project_id,))
+        return cursor.rowcount > 0
 
     def save(self, pack: PackResult, findings: tuple[Finding, ...], mode: str = "repo", *, usage: dict | None = None) -> ScanRecord:
         created_at = datetime.now(timezone.utc).isoformat()
