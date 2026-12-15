@@ -59,11 +59,11 @@ h1{font-size:clamp(24px,2vw,34px);letter-spacing:-1px;line-height:1.25;margin:6p
 #location{font:12px ui-monospace,monospace;color:#aec1c6;overflow-wrap:anywhere}
 .hero h1,#location{max-width:100%}
 #subtitle{max-width:62ch;color:#aab8c0;font-size:13px;margin-top:8px}
-#workflow{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-#workflow span{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #303b43;border-radius:6px;background:#11171c;color:#aab8c0;font-size:11px}
-#workflow b{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#2a343b;color:#dce7ea;font-size:10px}
-#workflow span:first-child{border-color:#32635f;color:#d9f8f3}
-#workflow span:first-child b{background:var(--teal);color:#062522}
+.workflow{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.workflow span{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #303b43;border-radius:6px;background:#11171c;color:#aab8c0;font-size:11px}
+.workflow b{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#2a343b;color:#dce7ea;font-size:10px}
+.workflow span:first-child{border-color:#32635f;color:#d9f8f3}
+.workflow span:first-child b{background:var(--teal);color:#062522}
 #stats{display:flex;gap:20px;margin-top:18px;color:#b1c5c8;font-size:13px;flex-wrap:wrap}
 #stats span+span{padding-left:20px;border-left:1px solid #375055}
 #stats b{color:white;font-size:16px;margin-right:6px}
@@ -112,9 +112,9 @@ dialog .bar{margin-bottom:20px}
 label{display:grid;gap:8px;margin:16px 0}
 dialog p{margin:12px 0;color:#bdc9d2}
 dialog .primary{width:100%;margin-top:20px}.provider-list{display:grid;gap:8px;margin:18px 0}.provider{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.provider:first-child{border-top:0}.provider-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:#20282f;color:var(--teal);font-weight:700}.provider-copy{flex:1;min-width:0}.provider-copy strong{display:block}.provider-copy small{display:block;margin-top:2px}.provider button{height:31px;font-size:12px}.provider .connected{color:var(--teal);font-size:12px}.connection-help{font-size:12px;color:var(--muted);line-height:1.55}
-@media(max-width:1050px){main{grid-template-columns:205px minmax(0,1fr)}section{padding:14px}.art{right:-105px}.hero{padding:18px}#stats{gap:10px}#stats span+span{padding-left:10px}}
+@media(max-width:1050px){main{grid-template-columns:205px minmax(0,1fr)}section{padding:14px}.hero{padding:18px}#stats{gap:10px}#stats span+span{padding-left:10px}}
 @media(max-width:800px){
-body{height:auto;display:block}header{height:56px;padding:0 12px}.brand span,.meta,aside .note,aside hr{display:none}
+body{height:auto;display:block}header{height:56px;padding:0 12px}.meta,aside .note,aside hr{display:none}.brand span{padding-left:12px;margin-left:4px}
 main{display:block}aside{display:flex;flex-direction:row;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--line)}
 aside button,aside #new{width:auto;font-size:12px;margin:0;padding:0 8px;height:34px;gap:5px}
 #history{width:100%;display:flex;overflow:auto;padding:0}#history button{width:auto;height:42px}
@@ -127,7 +127,7 @@ aside .eyebrow{margin:6px 8px}
 #reports .eyebrow{display:inline-block;margin-left:0}
 #report-source{display:inline;padding:0;font-size:12px}
 #history{gap:14px}
-section{padding:12px;gap:10px}.hero{padding:15px}.art{width:270px;right:-75px;top:28%;opacity:.65}
+section{padding:12px;gap:10px}.hero{padding:15px}
 #stats{font-size:11px;gap:7px}#stats b{font-size:13px;margin-right:2px}#stats span+span{padding-left:7px}
 #library{display:block}.list{max-height:230px;border:0;border-bottom:1px solid var(--line)}
 #content,#findings{padding:12px}#reader .bar,#report .bar{padding:12px}
@@ -149,7 +149,7 @@ section{padding:12px;gap:10px}.hero{padding:15px}.art{width:270px;right:-75px;to
 #report details pre{border:1px solid var(--line);font-size:12px}
 #report .links button{color:#ace5e1}
 mark{background:#144743;color:#adfff5}
-@media(max-width:650px){.compare{gap:6px}.compare>div{padding:9px}.compare b{font-size:16px}.compare small{font-size:11px}#report>.bar{position:static}.hero h1,#location{max-width:80%}}
+@media(max-width:650px){.compare{gap:6px}.compare>div{padding:9px}.compare b{font-size:16px}.compare small{font-size:11px}#report>.bar{position:static}.hero h1,#location{max-width:100%}}
 #connections{width:min(560px,95%)}
 .provider-copy strong{text-transform:none;color:inherit;font-size:14px}
 .provider-list{gap:0}
@@ -160,37 +160,40 @@ mark{background:#144743;color:#adfff5}
 .provider .instructions{width:100%;font-size:13px}
 #accounts{margin-top:12px}
 #workspace-view{display:flex;flex-direction:column;gap:16px;flex:1;min-height:0}
-#home-view{display:flex;flex-direction:column;gap:16px}
-.home-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.home-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+#home-view{display:flex;flex-direction:column;gap:14px}
+.home-hero{padding:20px 22px}
+.home-hero-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.home-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.home-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:13px}
 .home-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.home-group{display:flex;flex-direction:column;gap:8px}
-.home-list{display:flex;flex-direction:column;gap:8px}
-.home-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:10px 12px;border:1px solid #243039;border-radius:8px;background:#0c1318;text-align:left;width:100%;height:auto}
+.home-group{display:flex;flex-direction:column;gap:7px}
+.home-list{display:flex;flex-direction:column;gap:7px}
+.home-samples-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.home-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:9px 11px;border:1px solid #243039;border-radius:8px;background:#0c1318;text-align:left;width:100%;height:auto}
 button.home-row{justify-content:space-between;font-weight:500}
 button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 .home-row-copy{min-width:0;display:grid;gap:2px}
 .home-row-copy strong{color:#f1f7f8;font-size:13px;text-transform:none;overflow-wrap:anywhere}
 .home-row-copy small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .home-row-actions{display:flex;gap:6px;flex:none;flex-wrap:wrap}
-.home-row-actions button{height:30px;padding:0 10px;font-size:12px}
+.home-row-actions button{height:29px;padding:0 10px;font-size:12px}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:#1a252d;color:#b8c7d0;border:1px solid #2d3d46;white-space:nowrap}
 .pill.ok{background:#11312e;color:var(--teal-bright);border-color:#265b56}
 .pill.warn{background:#2c2214;color:#f5ce77;border-color:#574221}
 .mode-chips{display:flex;gap:8px;flex-wrap:wrap}
-.mode-chips button{height:32px;padding:0 12px;font-size:12px}
-#home-nav.active{color:var(--teal);background:#122126;border-color:#264648}
+.mode-chips button{height:31px;padding:0 11px;font-size:12px}
+.brand[aria-current="page"] span{color:var(--teal-bright)}
 @media(max-width:960px){.home-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.home-samples-grid{grid-template-columns:1fr}}
 </style>
 <body>
 <header>
-<button type="button" id="home-open" class="brand" aria-label="Corpus home"><svg class="logo" viewBox="0 0 32 32" stroke-width="2.6"><path d="M2 9 16 2l14 7-14 7Z" fill="#25c4c830"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7"/></svg>Corpus</button>
+<button type="button" id="home-open" class="brand" title="Corpus home" aria-label="Corpus home" aria-current="page"><svg class="logo" viewBox="0 0 32 32" stroke-width="2.6"><path d="M2 9 16 2l14 7-14 7Z" fill="#25c4c830"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7"/></svg>Corpus<span id="brand-sub">Home</span></button>
 <div class="flex"><div class="meta">Local workspace</div><button id="connections-open"><svg viewBox="0 0 24 24"><path d="M7 7V3m10 4V3M5 7h14v4a7 7 0 0 1-14 0zm7 11v4"/></svg>Connections</button></div>
 </header>
 <main>
 <aside>
-<button id="home-nav"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
 <button id="new"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>New scan</button>
 <nav aria-label="Sources" id="sources"><div class="eyebrow">Sources</div>
 <button id="ops" hidden><svg viewBox="0 0 24 24"><path d="M4 20V8m8 12V3m8 17v-8"/></svg>Settlement audit</button>
@@ -199,25 +202,25 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 <button id="demo"><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Demo files</button>
 <button id="custom" hidden>Local source</button>
 </nav>
-<nav aria-label="Reports" id="reports"><div class="eyebrow">Reports</div>
+<nav aria-label="Reports" id="reports" hidden><div class="eyebrow">Reports</div>
 <div id="report-source"></div><div id="history"></div></nav>
 <div class="note" id="notice"></div>
 </aside>
 <section>
 <div id="home-view">
-<div class="hero">
-<div class="bar"><div class="eyebrow">Whole-corpus scanner · __ENGINE__</div><span class="pill" id="home-engine-pill">__SAVANT_PILL__ · __SAVANT_STATUS__</span></div>
+<div class="hero home-hero">
+<div class="home-hero-head"><div class="eyebrow">Whole-corpus scanner · __ENGINE__</div><span class="pill" id="home-engine-pill">__SAVANT_STATUS__</span></div>
 <h1>Read a whole corpus in one pass</h1>
 <p id="home-subtitle">Point Corpus at a local repository, document folder, mail export, or connected account. Preview the exact files and token budget locally, then run one full-context audit to surface contradictions, drift, and risks.</p>
-<div id="workflow"><span><b>1</b>Choose or connect a source</span><span><b>2</b>Preview files &amp; tokens</span><span><b>3</b>Run audit &amp; inspect citations</span></div>
+<div class="workflow"><span><b>1</b>Choose or connect a source</span><span><b>2</b>Preview files &amp; tokens</span><span><b>3</b>Run audit &amp; inspect citations</span></div>
 <div class="home-actions"><button class="primary" id="home-scan">Scan a local folder</button><button id="home-connect">Manage connections</button><button id="home-sample">Open demo files</button></div>
 </div>
 <div class="home-grid">
 <div class="home-card">
-<div class="home-card-head"><div><h2>What we have</h2><small>Ready local corpora, scan modes, and recent reports</small></div></div>
-<div class="home-group"><div class="eyebrow">Ready to inspect</div><div class="home-list" id="home-samples"></div></div>
-<div class="home-group"><div class="eyebrow">Scan a local folder by mode</div><div class="mode-chips"><button data-mode="mixed">Mixed folder</button><button data-mode="repo">Repository</button><button data-mode="docs">Documents</button><button data-mode="mail">Mail export</button></div></div>
+<div class="home-card-head"><div><h2>What we have</h2><small>Recent reports, local datasets, and folder modes</small></div></div>
 <div class="home-group"><div class="eyebrow">Recent saved scans</div><div class="home-list" id="home-recent"></div></div>
+<div class="home-group"><div class="eyebrow">Ready to inspect</div><div class="home-samples-grid" id="home-samples"></div></div>
+<div class="home-group"><div class="eyebrow">Scan a local folder by mode</div><div class="mode-chips"><button data-mode="mixed">Mixed folder</button><button data-mode="repo">Repository</button><button data-mode="docs">Documents</button><button data-mode="mail">Mail export</button></div></div>
 </div>
 <div class="home-card">
 <div class="home-card-head"><div><h2>What we hook</h2><small>Analysis engine and connected source providers</small></div><button id="home-refresh-hooks">Refresh</button></div>
@@ -244,7 +247,7 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 <path stroke="#d7e0e2" stroke-opacity=".82" stroke-width="3" d="m-35 -32 29-14m-16 21 41-20m-28 27 42-21m-28 28 24-12"/>
 </g></g></svg>
 <div class="eyebrow" id="kind">Source collection · Documents</div><h1 id="title">Choose a source</h1>
-<div id="location"></div><p id="subtitle">Choose a source, review the exact files included, then run one audit across the complete input.</p><div id="workflow"><span><b>1</b>Choose source</span><span><b>2</b>Review input</span><span><b>3</b>Run audit</span><span><b>4</b>Work findings</span></div><div id="stats"></div>
+<div id="location"></div><p id="subtitle">Choose a source, review the exact files included, then run one audit across the complete input.</p><div class="workflow"><span><b>1</b>Choose source</span><span><b>2</b>Review input</span><span><b>3</b>Run audit</span><span><b>4</b>Work findings</span></div><div id="stats"></div>
 </div>
 <div class="bar">
 <div class="tabs"><button id="documents">Input <span class="count" id="total">0</span></button><button id="results">Report <span class="count" id="count">–</span></button></div>
