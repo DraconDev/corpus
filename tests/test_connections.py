@@ -188,3 +188,20 @@ def test_project_combines_github_drive_gmail_and_local_in_all_mode(client, tmp_p
     assert listed[0]["last_scan"]["id"] == analyzed["scan_id"]
     assert client.post("/api/history", json={"path": f"project://{created['id']}", "mode": "all"}).json()["history"][0]["id"] == analyzed["scan_id"]
     assert client.delete(f"/api/projects/{created['id']}").json()["deleted"] is True
+
+
+def test_source_browsers_list_local_dirs_and_drive_folders(client, tmp_path, monkeypatch):
+    sub = tmp_path / "docs-folder"
+    sub.mkdir()
+    (tmp_path / ".hidden-dir").mkdir()
+    browsed = client.get("/api/fs/browse", params={"path": str(tmp_path)}).json()
+    assert [d["name"] for d in browsed["dirs"]] == ["docs-folder"]
+
+    app.connections.save("google", {"access_token": "google-token"})
+    monkeypatch.setattr(
+        cloud,
+        "fetch",
+        lambda req: b'{"files":[{"id":"folder-99","name":"Product Specs"}]}',
+    )
+    folders = client.get("/api/drive/folders").json()["folders"]
+    assert folders == [{"id": "folder-99", "name": "Product Specs"}]

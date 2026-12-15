@@ -38,7 +38,7 @@ Returns the latest saved scan summary per scanned source and mode for the worksp
 
 `POST /api/projects/{project_id}/preview` packs either a single `source_id` or `source_id: "all"` (combining all attached sources into a single corpus with `mode: "all"` and `root: "project://{project_id}"`).
 
-`GET /api/github/repos` lists accessible repositories for the connected GitHub account.
+`GET /api/github/repos` lists accessible repositories for the connected GitHub account. `GET /api/drive/folders` lists recent folders for the connected Google Drive account. `GET /api/fs/browse` lists non-hidden subdirectories for local folder selection.
 
 ## `POST /api/history`
 

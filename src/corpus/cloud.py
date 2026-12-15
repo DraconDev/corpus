@@ -103,3 +103,23 @@ def list_github_repos(token: str) -> list[dict[str, object]]:
         for repo in items
         if isinstance(repo, dict) and repo.get("full_name")
     ]
+
+
+def list_drive_folders(token: str) -> list[dict[str, str]]:
+    """List recent Google Drive folders accessible to the connected account."""
+    query = urlencode({
+        "q": "mimeType='application/vnd.google-apps.folder' and trashed=false",
+        "pageSize": 30,
+        "fields": "files(id,name)",
+        "orderBy": "modifiedTime desc",
+    })
+    raw = json.loads(fetch(Request(
+        "https://www.googleapis.com/drive/v3/files?" + query,
+        headers={"Authorization": "Bearer " + token},
+    )))
+    files = raw.get("files", []) if isinstance(raw, dict) else []
+    return [
+        {"id": str(item["id"]), "name": str(item.get("name") or item["id"])}
+        for item in files
+        if isinstance(item, dict) and item.get("id")
+    ]

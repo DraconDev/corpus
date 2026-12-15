@@ -183,6 +183,7 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 .pill.warn{background:#2c2214;color:#f5ce77;border-color:#574221}
 .mode-chips{display:flex;gap:8px;flex-wrap:wrap}
 .mode-chips button{height:31px;padding:0 11px;font-size:12px}
+.mode-chips button.active{border-color:var(--teal);background:#122829;color:var(--teal-bright)}
 #new-project{justify-content:center;background:var(--teal);color:#04211e;border:0;margin-bottom:6px;font-weight:700}
 #new-project:hover:enabled{background:var(--teal-bright);color:#04211e}
 #new{justify-content:center;background:#162027;border-color:#2e3d46;margin-bottom:8px;color:#d6e2e8;height:35px}
@@ -201,8 +202,30 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 .project-actions button{height:32px;font-size:12px}
 .danger{color:#ff9aa6;border-color:#532d33}
 .danger:hover:enabled{background:#2d161b;border-color:#84414a}
-.picker-box{display:grid;gap:6px;margin:10px 0;padding:10px 12px;border:1px solid #26343d;border-radius:8px;background:#0c1318}
+.picker-box{display:grid;gap:8px;margin:10px 0;padding:10px 12px;border:1px solid #26343d;border-radius:10px;background:#0c1318}
 .picker-box small{color:var(--muted)}
+#setup{width:min(660px,95%)}
+.source-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.source-tabs button{height:38px;font-size:12px;gap:7px;background:#0e161c;border-color:#29363f;color:#b8c7d0}
+.source-tabs button.active{background:#122829;border-color:var(--teal);color:var(--teal-bright)}
+.source-tabs .dot{width:7px;height:7px;border-radius:50%;background:#475863;flex:none}
+.source-tabs .dot.on{background:var(--teal);box-shadow:0 0 8px #2dd4bf88}
+.picker-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.picker-path{font:12px ui-monospace,monospace;color:#b6c8d0;overflow-wrap:anywhere;flex:1;min-width:140px}
+.picker-list{display:flex;flex-direction:column;gap:4px;max-height:190px;overflow:auto;padding-right:2px}
+.picker-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid #202c34;border-radius:7px;background:#10181f}
+.picker-item:hover{border-color:#354a54;background:#142028}
+.picker-item.selected{border-color:var(--teal);background:#112627}
+.picker-item-main{display:flex;align-items:center;gap:8px;min-width:0;flex:1;background:none;border:0;height:auto;padding:0;justify-content:flex-start;text-align:left;font-weight:500;color:#dce7ec}
+.picker-item-main:hover:enabled{background:none;border-color:transparent;color:white}
+.picker-item-main span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picker-item-actions{display:flex;gap:6px;flex:none}
+.picker-item-actions button,.picker-toolbar button{height:28px;padding:0 10px;font-size:12px}
+.staged-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.path-row{display:flex;gap:8px;align-items:center}
+.path-row input{flex:1}
+.path-row button{height:37px;flex:none}
+@media(max-width:650px){.source-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:960px){.home-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.home-samples-grid{grid-template-columns:1fr}}
 </style>
@@ -295,10 +318,36 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 <button class="primary" id="project-create-btn">Create project</button></form></dialog>
 <dialog id="setup" aria-labelledby="setup-title">
 <form id="setup-form"><div class="bar"><div><h2 id="setup-title">Quick scan</h2><small id="setup-subtitle">Connect a source, preview what will be included, then run the audit.</small></div><button type="button" data-close>Close</button></div>
-<label>Source type<select id="mode"><optgroup label="Cloud accounts"><option value="github">GitHub repository</option><option value="gmail">Gmail search</option><option value="drive">Google Drive folder</option></optgroup><optgroup label="Local"><option selected value="mixed">Mixed folder</option><option value="docs">Documents</option><option value="repo">Repository</option><option value="mail">Mail export</option></optgroup></select></label>
-<div id="github-picker" class="picker-box" hidden><small id="github-picker-status">Loading your GitHub repositories…</small><select id="github-repo-select" hidden><option value="">Choose a repository…</option></select><button type="button" id="github-picker-connect" hidden>Connect GitHub</button></div>
-<label><span id="path-label">Source directory</span><input id="path" required placeholder="/path/to/folder" autocomplete="off"></label>
+<input type="hidden" id="mode" value="mixed">
+<div class="source-tabs" id="source-kind-tabs" role="tablist" aria-label="Source type">
+<button type="button" data-kind="local" class="active">Local folder</button>
+<button type="button" data-kind="github"><span class="dot" id="tab-dot-github"></span>GitHub</button>
+<button type="button" data-kind="drive"><span class="dot" id="tab-dot-drive"></span>Google Drive</button>
+<button type="button" data-kind="gmail"><span class="dot" id="tab-dot-gmail"></span>Gmail</button>
+</div>
+<div id="panel-local" class="picker-box">
+<div class="mode-chips" id="local-mode-chips"><button type="button" data-local-mode="mixed">Mixed folder</button><button type="button" data-local-mode="repo">Repository</button><button type="button" data-local-mode="docs">Documents</button><button type="button" data-local-mode="mail">Mail export</button></div>
+<div class="mode-chips" id="fs-bookmarks"></div>
+<div class="picker-toolbar"><span class="picker-path" id="fs-current"></span><div class="picker-item-actions"><button type="button" id="fs-up">Up ↑</button><button type="button" id="fs-use-current">Use this folder</button></div></div>
+<div class="picker-list" id="fs-dirs"></div>
+</div>
+<div id="panel-github" class="picker-box" hidden>
+<div class="picker-toolbar"><input id="github-filter" type="search" placeholder="Filter GitHub repositories…" aria-label="Filter GitHub repositories" style="flex:1;height:32px"><button type="button" id="github-connect-btn" hidden>Connect GitHub</button></div>
+<small id="github-picker-status">Loading your GitHub repositories…</small>
+<div class="picker-list" id="github-list"></div>
+</div>
+<div id="panel-drive" class="picker-box" hidden>
+<div class="picker-toolbar"><input id="drive-filter" type="search" placeholder="Filter Drive folders…" aria-label="Filter Drive folders" style="flex:1;height:32px"><button type="button" id="drive-connect-btn" hidden>Connect Google</button></div>
+<small id="drive-picker-status">Loading your Drive folders…</small>
+<div class="picker-list" id="drive-list"></div>
+</div>
+<div id="panel-gmail" class="picker-box" hidden>
+<div class="picker-toolbar"><small id="gmail-picker-status">Pick a search preset or enter a Gmail query below.</small><button type="button" id="gmail-connect-btn" hidden>Connect Google</button></div>
+<div class="mode-chips" id="gmail-presets"><button type="button" data-q="newer_than:30d">Last 30 days</button><button type="button" data-q="is:unread newer_than:14d">Unread (14d)</button><button type="button" data-q="in:inbox newer_than:7d">Inbox (7d)</button></div>
+</div>
+<label><span id="path-label">Source directory</span><div class="path-row"><input id="path" placeholder="/path/to/folder" autocomplete="off"><button type="button" id="stage-current" hidden>+ Queue</button></div></label>
 <label id="source-label-wrap" hidden>Label (optional)<input id="source-label" placeholder="e.g. Backend repo" autocomplete="off"></label>
+<div id="staged-wrap" class="picker-box" hidden><small>Queued to add</small><div class="staged-list" id="staged-list"></div></div>
 <small id="source-hint">Preview reads files locally. Documents mode extracts PDF, DOCX, PPTX, ODT and RTF. Mixed mode also includes EML and MBOX mail.</small>
 <button type="button" id="accounts" hidden>Manage accounts</button><button class="primary" id="preview">Preview files</button></form></dialog>
 <dialog id="connections" aria-labelledby="connect-title">
@@ -834,57 +883,260 @@ const guides={
   dropbox:['https://www.dropbox.com/developers/apps','Register a scoped app with account_info.read.']
 }
 const localHint=$('source-hint').textContent
+let localMode='mixed', stagedSources=[], cachedRepos=[], cachedFolders=[], currentBrowsePath=''
+function updateSubmitLabel(){
+  if(!targetProjectId){$('preview').textContent='Preview files';return}
+  const hasCurrent=$('path').value.trim()?1:0
+  const total=stagedSources.length+hasCurrent
+  $('preview').textContent=total>1?'Add '+total+' sources to project':'Add source'
+}
+function renderStaged(){
+  const wrap=$('staged-wrap'), box=$('staged-list')
+  wrap.hidden=!targetProjectId||!stagedSources.length
+  box.replaceChildren()
+  stagedSources.forEach((item,idx)=>{
+    const chip=add(box,'div','','scope-chip active')
+    add(chip,'span',(modeNames[item.mode]||item.mode)+': '+item.label)
+    const del=add(chip,'button','×','scope-del')
+    del.type='button'
+    del.onclick=()=>{stagedSources.splice(idx,1);renderStaged();updateSubmitLabel()}
+  })
+  updateSubmitLabel()
+}
+function stageSource(mode,path,label){
+  const cleanPath=path.trim()
+  if(!cleanPath)return
+  const cleanLabel=(label||'').trim()||cleanPath.replace(/\/+$/,'').split('/').pop()||cleanPath
+  if(!stagedSources.some(s=>s.mode===mode&&s.path===cleanPath)){
+    stagedSources.push({mode,path:cleanPath,label:cleanLabel})
+  }
+  renderStaged()
+}
+async function syncPickerDots(){
+  try{
+    const {connections}=await api('connections')
+    const byId=Object.fromEntries(connections.map(c=>[c.id,c]))
+    $('tab-dot-github').classList.toggle('on',Boolean(byId.github?.connected))
+    $('tab-dot-drive').classList.toggle('on',Boolean(byId.google?.connected))
+    $('tab-dot-gmail').classList.toggle('on',Boolean(byId.google?.connected))
+  }catch{}
+}
+async function loadLocalBrowser(path=''){
+  try{
+    const data=await api('fs/browse'+(path?'?path='+encodeURIComponent(path):''))
+    currentBrowsePath=data.current
+    $('fs-current').textContent=data.current
+    $('fs-up').disabled=!data.parent
+    $('fs-up').onclick=()=>{if(data.parent)loadLocalBrowser(data.parent)}
+    $('fs-use-current').onclick=()=>{
+      $('path').value=data.current
+      if(targetProjectId)$('source-label').value=data.current.split(/[\\/]/).filter(Boolean).pop()||data.current
+      updateSubmitLabel()
+    }
+    const bm=$('fs-bookmarks')
+    bm.replaceChildren()
+    for(const item of data.bookmarks){
+      const b=add(bm,'button',item.label)
+      b.type='button'
+      b.onclick=()=>loadLocalBrowser(item.path)
+    }
+    const dirs=$('fs-dirs')
+    dirs.replaceChildren()
+    if(!data.dirs.length){
+      add(dirs,'small','No subdirectories here. Use this folder or pick a bookmark above.')
+      return
+    }
+    for(const dir of data.dirs){
+      const row=add(dirs,'div','','picker-item'+($('path').value===dir.path?' selected':''))
+      const main=add(row,'button','','picker-item-main')
+      main.type='button'
+      main.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3z"/></svg>'
+      add(main,'span',dir.name)
+      main.onclick=()=>loadLocalBrowser(dir.path)
+      const actions=add(row,'div','','picker-item-actions')
+      const pick=add(actions,'button',targetProjectId?'+ Queue':'Use')
+      pick.type='button'
+      pick.onclick=()=>{
+        if(targetProjectId){
+          stageSource(localMode,dir.path,dir.name)
+          return
+        }
+        $('path').value=dir.path
+        updateSubmitLabel()
+      }
+    }
+  }catch(e){
+    $('fs-dirs').replaceChildren()
+    add($('fs-dirs'),'small',e.message)
+  }
+}
+function renderGithubList(){
+  const q=$('github-filter').value.toLowerCase().trim()
+  const list=$('github-list')
+  list.replaceChildren()
+  const visible=cachedRepos.filter(r=>!q||r.full_name.toLowerCase().includes(q))
+  if(!visible.length){
+    add(list,'small',cachedRepos.length?'No matching repositories.':'')
+    return
+  }
+  for(const repo of visible){
+    const row=add(list,'div','','picker-item'+($('path').value===repo.full_name?' selected':''))
+    const main=add(row,'button','','picker-item-main')
+    main.type='button'
+    add(main,'span',repo.full_name)
+    add(row,'small',repo.private?'private':'public')
+    main.onclick=()=>{
+      $('path').value=repo.full_name
+      if(targetProjectId)$('source-label').value=repo.full_name
+      renderGithubList()
+      updateSubmitLabel()
+    }
+    if(targetProjectId){
+      const actions=add(row,'div','','picker-item-actions')
+      const qbtn=add(actions,'button','+ Queue')
+      qbtn.type='button'
+      qbtn.onclick=()=>stageSource('github',repo.full_name,repo.full_name)
+    }
+  }
+}
+$('github-filter').oninput=renderGithubList
 async function loadGithubPicker(){
-  const box=$('github-picker')
-  const mode=$('mode').value
-  if(mode!=='github'){box.hidden=true;return}
-  box.hidden=false
-  $('github-repo-select').hidden=true
-  $('github-picker-connect').hidden=true
+  $('github-connect-btn').hidden=true
   $('github-picker-status').textContent='Loading your GitHub repositories…'
+  $('github-list').replaceChildren()
   try{
     const {repos}=await api('github/repos')
-    const sel=$('github-repo-select')
-    sel.replaceChildren()
-    add(sel,'option','Choose a repository…').value=''
-    for(const repo of repos){
-      const opt=add(sel,'option',repo.full_name+(repo.private?' (private)':''))
-      opt.value=repo.full_name
+    cachedRepos=repos
+    $('github-picker-status').textContent=repos.length?'Click a repository to select it, or enter owner/repository below:':'No accessible repositories returned; enter owner/repository below.'
+    renderGithubList()
+  }catch{
+    cachedRepos=[]
+    $('github-picker-status').textContent='GitHub is not connected. Connect to browse repositories, or enter owner/repository below.'
+    $('github-connect-btn').hidden=false
+  }
+}
+function renderDriveList(){
+  const q=$('drive-filter').value.toLowerCase().trim()
+  const list=$('drive-list')
+  list.replaceChildren()
+  const visible=cachedFolders.filter(f=>!q||f.name.toLowerCase().includes(q)||f.id.toLowerCase().includes(q))
+  if(!visible.length){
+    add(list,'small',cachedFolders.length?'No matching Drive folders.':'')
+    return
+  }
+  for(const folder of visible){
+    const row=add(list,'div','','picker-item'+($('path').value===folder.id?' selected':''))
+    const main=add(row,'button','','picker-item-main')
+    main.type='button'
+    add(main,'span',folder.name)
+    add(row,'small',folder.id.slice(0,10)+'…')
+    main.onclick=()=>{
+      $('path').value=folder.id
+      if(targetProjectId)$('source-label').value=folder.name
+      renderDriveList()
+      updateSubmitLabel()
     }
-    sel.hidden=!repos.length
-    $('github-picker-status').textContent=repos.length?'Pick from your GitHub repositories or enter owner/repository below:':'No accessible repositories returned; enter owner/repository below.'
-  }catch(e){
-    $('github-picker-status').textContent='Connect GitHub to browse your repositories, or enter owner/repository below.'
-    $('github-picker-connect').hidden=false
+    if(targetProjectId){
+      const actions=add(row,'div','','picker-item-actions')
+      const qbtn=add(actions,'button','+ Queue')
+      qbtn.type='button'
+      qbtn.onclick=()=>stageSource('drive',folder.id,folder.name)
+    }
   }
 }
-$('github-repo-select').onchange=()=>{
-  if($('github-repo-select').value){
-    $('path').value=$('github-repo-select').value
-    if(!$('source-label').value)$('source-label').value=$('github-repo-select').value
+$('drive-filter').oninput=renderDriveList
+async function loadDrivePicker(){
+  $('drive-connect-btn').hidden=true
+  $('drive-picker-status').textContent='Loading your Google Drive folders…'
+  $('drive-list').replaceChildren()
+  try{
+    const {folders}=await api('drive/folders')
+    cachedFolders=folders
+    $('drive-picker-status').textContent=folders.length?'Click a Drive folder to select it, or paste a Folder ID below:':'No Drive folders found; paste a Folder ID below.'
+    renderDriveList()
+  }catch{
+    cachedFolders=[]
+    $('drive-picker-status').textContent='Google is not connected. Connect to browse Drive folders, or paste a Folder ID below.'
+    $('drive-connect-btn').hidden=false
   }
 }
-$('github-picker-connect').onclick=()=>{$('setup').close();$('connections-open').click()}
+async function loadGmailPicker(){
+  $('gmail-connect-btn').hidden=true
+  try{
+    const {connections}=await api('connections')
+    const google=connections.find(c=>c.id==='google')
+    const ok=Boolean(google?.connected)
+    $('gmail-picker-status').textContent=ok?'Pick a search preset or enter a Gmail query below:':'Connect Google to preview Gmail searches.'
+    $('gmail-connect-btn').hidden=ok
+  }catch{}
+}
+for(const btn of document.querySelectorAll('#gmail-presets button')){
+  btn.onclick=()=>{
+    $('path').value=btn.dataset.q
+    if(targetProjectId)$('source-label').value=btn.textContent
+    updateSubmitLabel()
+  }
+}
+$('github-connect-btn').onclick=()=>{$('setup').close();$('connections-open').click()}
+$('drive-connect-btn').onclick=()=>{$('setup').close();$('connections-open').click()}
+$('gmail-connect-btn').onclick=()=>{$('setup').close();$('connections-open').click()}
 function updateMode(){
-  const config=cloudModes[$('mode').value]
+  const mode=$('mode').value
+  const kind=cloudModes[mode]?mode:'local'
+  if(kind==='local')localMode=mode
+  for(const b of document.querySelectorAll('#source-kind-tabs button'))b.classList.toggle('active',b.dataset.kind===kind)
+  for(const b of document.querySelectorAll('#local-mode-chips button'))b.classList.toggle('active',b.dataset.localMode===localMode)
+  $('panel-local').hidden=kind!=='local'
+  $('panel-github').hidden=kind!=='github'
+  $('panel-drive').hidden=kind!=='drive'
+  $('panel-gmail').hidden=kind!=='gmail'
+  const config=cloudModes[mode]
   $('path-label').textContent=config?.[0]||'Source directory'
   $('path').placeholder=config?.[1]||'/path/to/folder'
   $('path').value=''
   $('source-label').value=''
   $('source-hint').textContent=config?config[2]:localHint
   $('accounts').hidden=!config
-  loadGithubPicker()
+  if(kind==='local')loadLocalBrowser(currentBrowsePath)
+  if(kind==='github')loadGithubPicker()
+  if(kind==='drive')loadDrivePicker()
+  if(kind==='gmail')loadGmailPicker()
+  updateSubmitLabel()
 }
-$('mode').onchange=updateMode
+for(const b of document.querySelectorAll('#source-kind-tabs button')){
+  b.onclick=()=>{
+    $('mode').value=b.dataset.kind==='local'?localMode:b.dataset.kind
+    updateMode()
+  }
+}
+for(const b of document.querySelectorAll('#local-mode-chips button')){
+  b.onclick=()=>{
+    localMode=b.dataset.localMode
+    $('mode').value=localMode
+    updateMode()
+  }
+}
+$('path').oninput=updateSubmitLabel
+$('stage-current').onclick=()=>{
+  const p=$('path').value.trim()
+  if(!p)return
+  stageSource($('mode').value,p,$('source-label').value)
+  $('path').value=''
+  $('source-label').value=''
+  updateSubmitLabel()
+}
 function setup(mode,projectId=null){
   targetProjectId=projectId
+  stagedSources=[]
   const target=projectId?projects.find(p=>p.id===projectId):null
-  $('setup-title').textContent=target?'Add source to '+target.name:'Quick scan'
-  $('setup-subtitle').textContent=target?'Attach GitHub, Google Drive, Gmail, or a local folder to this project.':'Preview a folder or connected source without creating a project.'
-  $('preview').textContent=target?'Add source':'Preview files'
+  $('setup-title').textContent=target?'Add sources to '+target.name:'Quick scan'
+  $('setup-subtitle').textContent=target?'Browse local folders, GitHub repos, Google Drive, or Gmail and queue one or more sources.':'Preview a folder or connected source without creating a project.'
   $('source-label-wrap').hidden=!target
+  $('stage-current').hidden=!target
   $('connections').close()
   $('mode').value=mode
+  renderStaged()
+  syncPickerDots()
   updateMode()
   $('setup').showModal()
 }
@@ -959,19 +1211,25 @@ $('project-form').onsubmit=async event=>{
 $('setup-form').onsubmit=async event=>{
   event.preventDefault()
   const path=$('path').value.trim()
-  if(!path)return
   const mode=$('mode').value
   if(targetProjectId){
     const target=projects.find(p=>p.id===targetProjectId)
-    const label=$('source-label').value.trim()||path.replace(/\/+$/,'').split('/').pop()||path
-    const nextSources=[...(target?.sources||[]),{label,mode,path}]
+    const additions=[...stagedSources]
+    if(path){
+      const label=$('source-label').value.trim()||path.replace(/\/+$/,'').split('/').pop()||path
+      if(!additions.some(s=>s.mode===mode&&s.path===path))additions.push({label,mode,path})
+    }
+    if(!additions.length){$('path').focus();return}
+    const nextSources=[...(target?.sources||[]),...additions]
     const updated=await api('projects/'+targetProjectId,{sources:nextSources},'PUT')
     targetProjectId=null
+    stagedSources=[]
     $('setup').close()
     await refreshProjects()
     openProject(updated.project,'all')
     return
   }
+  if(!path){$('path').focus();return}
   $('setup').close()
   samples.custom={path,mode}
   preview('custom')

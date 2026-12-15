@@ -21,7 +21,7 @@ from .packer import combine_packs, pack_directory
 from .analysis import FOCUS, analyze_with_savant
 from .storage import ScanStore, compare_documents, compare_findings
 from .jobs import Job, JobManager
-from .cloud import PROVIDERS as SOURCES, list_github_repos, snapshot
+from .cloud import PROVIDERS as SOURCES, list_drive_folders, list_github_repos, snapshot
 from .oauth import ConnectionStore, PROVIDER_MAP, authorize_url, exchange_code
 
 app = FastAPI(title="Corpus", version="0.1.0")
@@ -288,6 +288,54 @@ def github_repos() -> dict[str, object]:
         return {"repos": list_github_repos(token)}
     except (ValueError, OSError) as exc:
         raise HTTPException(502, str(exc)) from exc
+
+
+@app.get("/api/drive/folders")
+def drive_folders() -> dict[str, object]:
+    try:
+        token = connections.token("google")
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    try:
+        return {"folders": list_drive_folders(token)}
+    except (ValueError, OSError) as exc:
+        raise HTTPException(502, str(exc)) from exc
+
+
+@app.get("/api/fs/browse")
+def browse_folders(path: str = "") -> dict[str, object]:
+    raw = Path(path).expanduser() if path.strip() else Path.cwd()
+    if raw.is_symlink():
+        raise HTTPException(400, "Folder must not be a symlink")
+    target = raw.resolve()
+    if not target.is_dir():
+        raise HTTPException(400, f"Not a directory: {raw}")
+    dirs: list[dict[str, str]] = []
+    try:
+        for entry in sorted(os.scandir(target), key=lambda item: item.name.lower()):
+            if entry.name.startswith(".") or entry.is_symlink():
+                continue
+            if entry.is_dir(follow_symlinks=False):
+                dirs.append({"name": entry.name, "path": str(Path(entry.path))})
+                if len(dirs) >= 80:
+                    break
+    except OSError as exc:
+        raise HTTPException(400, f"Cannot read directory: {exc}") from exc
+    candidates = [
+        ("Workspace", Path.cwd().resolve()),
+        ("Home", Path.home().resolve()),
+        ("Dev", (Path.home() / "Dev").resolve()),
+        ("demo", Path("demo").resolve()),
+    ]
+    seen_paths: set[str] = set()
+    bookmarks: list[dict[str, str]] = []
+    for label, candidate in candidates:
+        resolved = str(candidate)
+        if resolved not in seen_paths and candidate.is_dir() and not candidate.is_symlink():
+            seen_paths.add(resolved)
+            bookmarks.append({"label": label, "path": resolved})
+    parent = str(target.parent) if target.parent != target else ""
+    return {"current": str(target), "parent": parent, "bookmarks": bookmarks, "dirs": dirs}
 
 
 @app.get("/api/projects")
