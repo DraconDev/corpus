@@ -27,7 +27,7 @@ class Provider:
 
 
 PROVIDERS = (
-    Provider("github", "GitHub", "https://github.com/login/oauth/authorize", "https://github.com/login/oauth/access_token", (), "CORPUS_GITHUB_CLIENT_ID", "CORPUS_GITHUB_CLIENT_SECRET"),
+    Provider("github", "GitHub", "https://github.com/login/oauth/authorize", "https://github.com/login/oauth/access_token", ("public_repo",), "CORPUS_GITHUB_CLIENT_ID", "CORPUS_GITHUB_CLIENT_SECRET"),
     Provider("google", "Google Drive + Gmail", "https://accounts.google.com/o/oauth2/v2/auth", "https://oauth2.googleapis.com/token", ("https://www.googleapis.com/auth/drive.readonly", "https://www.googleapis.com/auth/gmail.readonly"), "CORPUS_GOOGLE_CLIENT_ID", "CORPUS_GOOGLE_CLIENT_SECRET"),
     Provider("slack", "Slack", "https://slack.com/oauth/v2/authorize", "https://slack.com/api/oauth.v2.access", ("team:read",), "CORPUS_SLACK_CLIENT_ID", "CORPUS_SLACK_CLIENT_SECRET"),
     Provider("microsoft", "Microsoft 365", "https://login.microsoftonline.com/common/oauth2/v2.0/authorize", "https://login.microsoftonline.com/common/oauth2/v2.0/token", ("User.Read",), "CORPUS_MICROSOFT_CLIENT_ID", "CORPUS_MICROSOFT_CLIENT_SECRET"),
@@ -49,7 +49,7 @@ class ConnectionStore:
     def _read(self):
         try:
             return json.loads(self.path.read_text(encoding="utf-8"))
-        except FileNotFoundError:
+        except (FileNotFoundError, OSError, ValueError):
             return {}
 
     def _write(self, saved):
