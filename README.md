@@ -38,6 +38,8 @@ To work on the packer locally, run `PYTHONPATH=src python3 -m pytest -q`. Instal
 
 The shortest launch commands are `./run.sh` for the real Savant-backed app and `./demo.sh` for the offline demo. Both serve `http://127.0.0.1:8787` by default. Set `CORPUS_PORT` when another port is needed.
 
+If you prefer Cargo commands, `cargo r` is also supported as a launcher for the real app. It delegates to `run.sh`, so the same Pi-managed key and `CORPUS_PORT` behavior apply.
+
 After setting `SUBQ_API_KEY`, run `uv run corpus-smoke` for the credentialed one-request smoke test against `demo/`.
 
 The `demo/` directory contains a deliberately inconsistent miniature corpus. Point the app at it to demonstrate cross-file findings without scanning the project’s own implementation.
