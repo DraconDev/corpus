@@ -4,31 +4,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Corpus · Audit workspace</title>
 <style>
-:root{color-scheme:dark;--teal:#49dfce;--line:#283138;--muted:#9daeb9;--panel:#12191f;font:14px/1.5 Inter,system-ui,sans-serif;color:#eef5f7;background:#0c1116}
+:root{color-scheme:dark;--teal:#2dd4bf;--teal-bright:#5eead4;--line:#26323a;--muted:#91a4af;--panel:#11181e;font:14px/1.5 Inter,system-ui,sans-serif;color:#f1f7f8;background:#080c10}
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
 body{height:100dvh;display:grid;grid-template-rows:60px 1fr}
 [hidden]{display:none!important}
 header,.brand,.flex,button,.bar,.tabs{display:flex;align-items:center;gap:10px}
 header,.bar{justify-content:space-between}
-header{padding:0 20px;border-bottom:1px solid var(--line);background:#10161b}
+header{padding:0 20px;border-bottom:1px solid var(--line);background:#0d1318}
 .brand{font-size:20px;letter-spacing:-.7px;font-weight:700}
 .brand span{font-size:13px;letter-spacing:0;font-weight:500;border-left:1px solid #39434a;padding-left:18px;margin-left:9px;color:var(--muted)}
 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.logo{width:30px;height:30px;color:var(--teal)}
+.logo{width:30px;height:30px;color:var(--teal-bright)}
 small,.muted,.meta{font-size:12px;color:var(--muted)}
 .meta{margin-right:12px}
 .meta:before{content:"";display:inline-block;background:var(--teal);border-radius:50%;width:7px;height:7px;margin-right:9px;box-shadow:0 0 10px #49dfce70}
-button,select,input{font:500 13px system-ui;color:inherit;border:1px solid #34404a;border-radius:8px;background:#192129;padding:0 13px;height:37px;min-width:0}
+button,select,input{font:500 13px system-ui;color:inherit;border:1px solid #34434c;border-radius:7px;background:#151e25;padding:0 13px;height:37px;min-width:0;transition:background .16s,border-color .16s,color .16s}
 button,select{cursor:pointer}
 button{justify-content:center;font-weight:600}
-button:hover:enabled{background:#24333d;border-color:#48606b}
+button:hover:enabled{background:#1d2b33;border-color:#4c6872}
 button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:2px solid var(--teal);outline-offset:1px}
-.primary{background:var(--teal);color:#062522;border:0;height:42px;padding:0 20px}
-.primary:hover:enabled{background:#85f0e2}
+.primary{background:var(--teal);color:#04211e;border:0;height:42px;padding:0 20px;box-shadow:0 0 0 1px #5eead433,0 6px 18px #0b4f4733}
+.primary:hover:enabled{background:var(--teal-bright);box-shadow:0 0 0 1px #5eead466,0 8px 22px #0b4f4755}
 main{display:grid;grid-template-columns:246px minmax(0,1fr);min-height:0}
-aside{display:flex;flex-direction:column;background:#11171d;border-right:1px solid var(--line);padding:20px 13px;gap:6px;overflow:auto}
+aside{display:flex;flex-direction:column;background:#0d1419;border-right:1px solid var(--line);padding:20px 13px;gap:6px;overflow:auto}
 .eyebrow{font-size:11px;font-weight:650;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
 aside .eyebrow{margin:12px 10px 6px}
 aside button,#history button{justify-content:flex-start;background:none;border:1px solid transparent;width:100%;padding:0 10px;height:41px;flex:none;color:#c1ccd4}
@@ -51,7 +51,7 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:14px 0 0}
 #history button.current{color:var(--teal)}
 aside .note{margin-top:auto;padding:18px 10px 0;font-size:12px;color:var(--muted)}
 section{display:flex;flex-direction:column;min-height:0;padding:20px 22px 16px;gap:16px;overflow:auto}
-.hero{position:relative;isolation:isolate;overflow:hidden;flex:none;padding:24px;border-radius:14px;background:linear-gradient(110deg,#15252a,#102625 68%,#12282c);border:1px solid #284648}
+.hero{position:relative;isolation:isolate;overflow:hidden;flex:none;padding:24px;border-radius:12px;background:linear-gradient(110deg,#122127,#0d1a1d 68%,#102326);border:1px solid #255052;box-shadow:0 12px 32px #00000024}
 .hero .eyebrow{color:var(--teal)}
 .art{position:absolute;width:510px;height:240px;right:0;top:50%;transform:translateY(-50%);z-index:-1}
 h1{font-size:clamp(24px,2vw,34px);letter-spacing:-1px;line-height:1.25;margin:6px 0;overflow-wrap:anywhere}
@@ -64,7 +64,7 @@ h1{font-size:clamp(24px,2vw,34px);letter-spacing:-1px;line-height:1.25;margin:6p
 .tabs button.active{color:var(--teal);border-color:var(--teal)}
 .count{font-size:11px;padding:2px 6px;border-radius:5px;background:#202c33}
 .active .count{background:#153737}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;flex:1;min-height:260px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto;flex:1;min-height:260px;box-shadow:0 10px 28px #00000020}
 #library{display:grid;grid-template-columns:minmax(265px,30%) 1fr}
 .list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .list-head{display:flex;align-items:baseline;justify-content:space-between;padding:16px 14px 2px;color:#e5eef1}.list-head small{font-size:11px}.doc-kicker{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}
@@ -184,7 +184,7 @@ mark{background:#144743;color:#adfff5}
 </defs>
 <g mask="url(#mask)"><rect width="510" height="240" fill="url(#grid)"/>
 <path stroke="#38beb1" stroke-width="1" d="M41 193 152 138l36 18 126-63 72 36 144-72M84 27l180 90 108 54 72-36 90 45"/>
-<g fill="#6affe4"><circle cx="152" cy="138" r="3"/><circle cx="444" cy="135" r="3"/><circle cx="458" cy="93" r="3"/></g>
+<g fill="#5eead4"><circle cx="152" cy="138" r="3"/><circle cx="444" cy="135" r="3"/><circle cx="458" cy="93" r="3"/></g>
 <g transform="translate(315 120)" stroke="#62e9d7" stroke-width="1">
 <use href="#sheet" y="30" fill="#0b423f"/><use href="#sheet" y="10" fill="#11655e" fill-opacity=".8"/><use href="#sheet" y="-10" fill="#198378" fill-opacity=".8"/><use href="#sheet" y="-30" fill="url(#glass)"/>
 <path stroke="#c4fff5" stroke-width="3" d="m-35 -32 29-14m-16 21 41-20m-28 27 42-21m-28 28 24-12"/>
