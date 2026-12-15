@@ -48,6 +48,8 @@ The `demo/` directory contains a deliberately inconsistent miniature corpus. Poi
 
 To create a larger cross-referenced fixture with realistic documentation drift, run `python scripts/generate_savant_corpus.py`. It reads the Pi-managed key from `~/.config/subq/key` when `SUBQ_API_KEY` is not set, resumes past existing files, and writes 100 Markdown documents to `generated/atlas-knowledge/` by default. The fixture contains 20 handbooks and 80 short team records, with a few intentional operational contradictions for Corpus to surface. Use `--count 8` for a smaller run or `--overwrite` to regenerate existing files.
 
+The connected work-graph stress corpus is currently materialized at roughly 3 million estimated tokens across 2,327 Markdown records. Rebuild or extend it with `python scripts/build_mega_corpus.py --target-tokens 3000000`. Corpus exposes it as **Atlas work graph** in the Sources list.
+
 ## Modes (same packer, different corpus)
 
 - **Repo** (first demo, browser file-tree markup for risk, staleness, and unguarded paths) — read-only, never edits
