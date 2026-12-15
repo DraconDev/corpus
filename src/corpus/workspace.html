@@ -235,7 +235,7 @@ const mega='__MEGA__'==='yes'
 const samples={ops:{path:'generated/atlas-operations',mode:'docs'},mega:{path:'generated/atlas-megacorpus',mode:'docs'},atlas:{path:'generated/atlas-knowledge',mode:'docs'},demo:{path:'demo',mode:'docs'}}
 const box=$('findings'), filter=$('finding-filter')
 let source, pack, result, selected, focused, busy=false
-$('notice').textContent=offline?'Fixture analysis runs locally.':'Cloud previews fetch provider data. Analyze sends included files to Savant.'
+$('notice').textContent=offline?'Fixture analysis runs locally.':'A source is a collection of files. Preview shows exactly what will be sent. Run audit sends the included collection to Savant.'
 $('atlas').hidden=!atlas
 $('mega').hidden=!mega
 function add(parent,tag,text,cls=''){
