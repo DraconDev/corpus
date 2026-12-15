@@ -789,7 +789,7 @@ async function renderHomeHooks(){
       }
       const row=add(box,'div','','home-row')
       const copy=add(row,'div','','home-row-copy')
-      const capability=item.id==='github'?'Repositories (up to 100 files)':'Drive folders & Gmail threads'
+      const capability=item.id==='github'?'Repositories (up to 400 files or *)':'Drive folders & Gmail threads'
       const state=item.connected?'Connected':item.expired?'Session expired':item.configured?'Ready to sign in':item.id==='github'?'GitHub CLI or OAuth':'Setup required'
       const title=add(copy,'strong','')
       add(title,'span','','hook-dot'+(item.connected?' on':''))
@@ -1157,7 +1157,8 @@ function renderDriveList(){
     const row=add(list,'div','','picker-item'+($('path').value===folder.id?' selected':''))
     const main=add(row,'button','','picker-item-main')
     main.type='button'
-    add(main,'span',folder.name)
+    const line=add(main,'div','','picker-item-row')
+    add(line,'span',folder.name)
     add(row,'small',folder.id.slice(0,10)+'…')
     main.onclick=()=>{
       $('path').value=folder.id

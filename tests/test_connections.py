@@ -205,3 +205,37 @@ def test_source_browsers_list_local_dirs_and_drive_folders(client, tmp_path, mon
     )
     folders = client.get("/api/drive/folders").json()["folders"]
     assert folders == [{"id": "folder-99", "name": "Product Specs"}]
+
+
+def test_github_all_star_packs_multiple_repos_within_context_budget(client, monkeypatch):
+    app.connections.save("github", {"access_token": "gh-token"})
+
+    def fake_cloud(request):
+        url = urlsplit(request.full_url).path
+        return {
+            "/user/repos": json.dumps([
+                {"full_name": "acme/api", "private": False, "default_branch": "main"},
+                {"full_name": "acme/docs", "private": True, "default_branch": "main"},
+            ]).encode(),
+            "/repos/acme/api": b'{"default_branch":"main"}',
+            "/repos/acme/api/git/trees/main": b'{"tree":[{"type":"blob","path":"main.py","mode":"100644","sha":"sha1","size":20}]}',
+            "/repos/acme/api/git/blobs/sha1": json.dumps({"content": base64.b64encode(b"print('api')\n").decode()}).encode(),
+            "/repos/acme/docs": b'{"default_branch":"main"}',
+            "/repos/acme/docs/git/trees/main": b'{"tree":[{"type":"blob","path":"README.md","mode":"100644","sha":"sha2","size":20},{"type":"blob","path":"huge.txt","mode":"100644","sha":"sha3","size":900000}]}',
+            "/repos/acme/docs/git/blobs/sha2": json.dumps({"content": base64.b64encode(b"# Docs\n").decode()}).encode(),
+        }[url]
+
+    monkeypatch.setattr(cloud, "fetch", fake_cloud)
+    preview = client.post("/api/cloud/preview", json={"path": "*", "mode": "github"}).json()
+    assert preview["root"] == "github://*"
+    assert [doc["path"] for doc in preview["documents"]] == [
+        "acme/api/main.py",
+        "acme/docs/README.md",
+    ]
+    assert any("acme/docs/huge.txt" in item for item in preview["ignored"])
+
+    # Also verify context-budget cap stops cleanly instead of failing
+    monkeypatch.setattr(cloud, "GITHUB_CONTEXT_BYTES", 15)
+    capped = client.post("/api/cloud/preview", json={"path": "*", "mode": "github"}).json()
+    assert [doc["path"] for doc in capped["documents"]] == ["acme/api/main.py"]
+    assert any("context budget" in item for item in capped["ignored"])
