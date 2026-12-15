@@ -121,14 +121,24 @@ def _extract_rtf(path: Path) -> str:
     return re.sub(r"[{}]", "", raw).strip()
 
 
-def _mail_documents(root_path: Path) -> tuple[list[Document], list[str]]:
+MAIL_SUFFIXES = {".eml", ".mbox", ".mailbox"}
+
+
+def _excluded(path):
+    return (path.is_symlink() or not path.is_file() or _private(path)
+            or any(part in DEFAULT_IGNORED_DIRS or part.endswith(".egg-info") for part in path.parts))
+
+
+def _mail_documents(root_path: Path, *, mixed=False) -> tuple[list[Document], list[str]]:
     documents: list[Document] = []
     ignored: list[str] = []
     seen_messages: set[str] = set()
     for path in sorted(root_path.rglob("*")):
+        if mixed and path.suffix.lower() not in MAIL_SUFFIXES:
+            continue
         if path.is_dir() or path.name.startswith("."):
             continue
-        if path.is_symlink() or not path.is_file() or _private(path):
+        if _excluded(path):
             ignored.append(path.relative_to(root_path).as_posix())
             continue
         relative = path.relative_to(root_path).as_posix()
@@ -182,26 +192,18 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
         documents, ignored = _mail_documents(root_path)
         return _build_result(root_path, documents, ignored, mode)
 
-    if mode == "mixed":
-        document_pack = pack_directory(root_path, "docs")
-        mail_documents, mail_ignored = _mail_documents(root_path)
-        documents = tuple(sorted(document_pack.documents + tuple(mail_documents), key=lambda item: item.path))
-        ignored = tuple(sorted(set(document_pack.ignored).union(mail_ignored)))
-        return _build_result(root_path, list(documents), list(ignored), mode)
-
     documents: list[Document] = []
     ignored: list[str] = []
+    if mode == "mixed":
+        documents, ignored = _mail_documents(root_path, mixed=True)
     for path in sorted(root_path.rglob("*")):
         relative = path.relative_to(root_path).as_posix()
-        if path.is_dir():
+        if path.is_dir() or (mode == "mixed" and path.suffix.lower() in MAIL_SUFFIXES):
             continue
-        if path.is_symlink() or not path.is_file() or _private(path):
+        if _excluded(path):
             ignored.append(relative)
             continue
-        if any(part in DEFAULT_IGNORED_DIRS or part.endswith(".egg-info") for part in path.parts):
-            ignored.append(relative)
-            continue
-        if mode == "docs" and path.suffix.lower() == ".pdf":
+        if mode in {"docs", "mixed"} and path.suffix.lower() == ".pdf":
             try:
                 content = "\n\n".join(page.extract_text() or "" for page in PdfReader(path).pages)
             except (OSError, ValueError, PdfReadError):
@@ -213,7 +215,7 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
             digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
             documents.append(Document(relative, content, digest, len(content.encode("utf-8")), "document"))
             continue
-        if mode == "docs" and path.suffix.lower() == ".docx":
+        if mode in {"docs", "mixed"} and path.suffix.lower() == ".docx":
             try:
                 content = _extract_docx(path)
             except (OSError, KeyError, ValueError, zipfile.BadZipFile):
@@ -225,7 +227,7 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
             digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
             documents.append(Document(relative, content, digest, len(content.encode("utf-8")), "document"))
             continue
-        if mode == "docs" and path.suffix.lower() == ".pptx":
+        if mode in {"docs", "mixed"} and path.suffix.lower() == ".pptx":
             try:
                 content = _extract_pptx(path)
             except (OSError, KeyError, ValueError, zipfile.BadZipFile):
@@ -237,7 +239,7 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
             digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
             documents.append(Document(relative, content, digest, len(content.encode("utf-8")), "document"))
             continue
-        if mode == "docs" and path.suffix.lower() == ".odt":
+        if mode in {"docs", "mixed"} and path.suffix.lower() == ".odt":
             try:
                 content = _extract_odt(path)
             except (OSError, KeyError, ValueError, zipfile.BadZipFile):
@@ -249,7 +251,7 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
             digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
             documents.append(Document(relative, content, digest, len(content.encode("utf-8")), "document"))
             continue
-        if mode == "docs" and path.suffix.lower() == ".rtf":
+        if mode in {"docs", "mixed"} and path.suffix.lower() == ".rtf":
             try:
                 content = _extract_rtf(path)
             except (OSError, UnicodeError):
@@ -273,8 +275,11 @@ def pack_directory(root: str | Path, mode: str = "repo") -> PackResult:
             ignored.append(relative)
             continue
         digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
-        documents.append(Document(relative, content, digest, len(content.encode("utf-8")), "document" if mode == "docs" else "file"))
+        documents.append(Document(relative, content, digest, len(content.encode("utf-8")), "document" if mode in {"docs", "mixed"} else "file"))
 
+    if mode == "mixed":
+        documents.sort(key=lambda d: d.path)
+        ignored.sort()
     return _build_result(root_path, documents, ignored, mode)
 
 

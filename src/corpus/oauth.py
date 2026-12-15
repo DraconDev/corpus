@@ -27,7 +27,7 @@ class Provider:
 
 
 PROVIDERS = (
-    Provider("github", "GitHub", "https://github.com/login/oauth/authorize", "https://github.com/login/oauth/access_token", ("public_repo",), "CORPUS_GITHUB_CLIENT_ID", "CORPUS_GITHUB_CLIENT_SECRET"),
+    Provider("github", "GitHub", "https://github.com/login/oauth/authorize", "https://github.com/login/oauth/access_token", (), "CORPUS_GITHUB_CLIENT_ID", "CORPUS_GITHUB_CLIENT_SECRET"),
     Provider("google", "Google Drive + Gmail", "https://accounts.google.com/o/oauth2/v2/auth", "https://oauth2.googleapis.com/token", ("https://www.googleapis.com/auth/drive.readonly", "https://www.googleapis.com/auth/gmail.readonly"), "CORPUS_GOOGLE_CLIENT_ID", "CORPUS_GOOGLE_CLIENT_SECRET"),
     Provider("slack", "Slack", "https://slack.com/oauth/v2/authorize", "https://slack.com/api/oauth.v2.access", ("team:read",), "CORPUS_SLACK_CLIENT_ID", "CORPUS_SLACK_CLIENT_SECRET"),
     Provider("microsoft", "Microsoft 365", "https://login.microsoftonline.com/common/oauth2/v2.0/authorize", "https://login.microsoftonline.com/common/oauth2/v2.0/token", ("User.Read",), "CORPUS_MICROSOFT_CLIENT_ID", "CORPUS_MICROSOFT_CLIENT_SECRET"),
@@ -48,9 +48,18 @@ class ConnectionStore:
 
     def _read(self):
         try:
-            return json.loads(self.path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, OSError, ValueError):
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
             return {}
+        except (OSError, ValueError) as exc:
+            raise ValueError("Cannot read the local connection store. Check its permissions and JSON.") from exc
+        if not isinstance(data, dict) or any(
+            not isinstance(entry, dict) or not isinstance(entry.get("access_token"), str)
+            or not isinstance(entry.get("expires_at", 0), (int, float))
+            for entry in data.values()
+        ):
+            raise ValueError("Invalid local connection store. Check its format.")
+        return data
 
     def _write(self, saved):
         self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)

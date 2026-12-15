@@ -259,3 +259,15 @@ def test_report_preserves_provider_usage_and_legacy_estimates(tmp_path):
     assert current.token_estimate == prior.token_estimate == pack.token_estimate
     assert prior.usage is None
     assert store.report_pair(pack.root, "repo", saved.id) is None
+
+
+def test_mixed_counts_only_excluded_files(tmp_path):
+    (tmp_path / "notes.md").write_text("review")
+    (tmp_path / "inbox.eml").write_text("Subject: Hello\n\nmessage")
+    (tmp_path / "node_modules").mkdir()
+    (tmp_path / "node_modules" / "copy.eml").write_text("Subject: Hidden\n\nexcluded")
+    pack = pack_directory(tmp_path, "mixed")
+    assert len(pack.documents) == 2
+    assert pack.ignored == ("node_modules/copy.eml",)
+    assert "excluded" not in pack.prompt
+    assert not pack_directory(tmp_path, "mail").prompt.count("excluded")

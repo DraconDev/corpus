@@ -89,3 +89,29 @@ def test_local_preview_excludes_token_store(tmp_path, monkeypatch):
     monkeypatch.setenv("CORPUS_CONNECTIONS", str(tmp_path / "credentials-store.json"))
     oauth.ConnectionStore().save("github", {"access_token": "private-value"})
     assert "private-value" not in pack_directory(tmp_path, "mixed").prompt
+
+
+def test_github_app_uses_installation_permissions(client):
+    url = client.post("/api/connections/github/start").json()["authorize_url"]
+    assert "scope" not in parse_qs(urlsplit(url).query)
+
+
+@pytest.mark.parametrize("raw", ["{", "[]", '{"github":null}'])
+def test_unreadable_connections_are_preserved(client, raw):
+    app.connections.path.write_text(raw)
+    assert client.get("/api/connections").status_code == 503
+    assert client.post("/api/connections/github/disconnect").status_code == 503
+    assert app.connections.path.read_text() == raw
+
+
+@pytest.mark.parametrize("route", ["/api/analyze", "/api/analyze/start"])
+def test_local_input_change_requires_preview(client, tmp_path, route, monkeypatch):
+    root = tmp_path / "notes"
+    root.mkdir()
+    note = root / "note.txt"
+    note.write_text("reviewed")
+    source = {"path": str(root), "mode": "mixed"}
+    preview = client.post("/api/preview", json=source).json()
+    note.write_text("new content")
+    monkeypatch.setattr(app, "audit", lambda pack: pytest.fail("Unexpected analysis"))
+    assert client.post(route, json=source | {"fingerprint": preview["fingerprint"]}).status_code == 409

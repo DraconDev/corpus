@@ -24,7 +24,7 @@ from .oauth import ConnectionStore, PROVIDER_MAP, authorize_url, exchange_code
 
 app = FastAPI(title="Corpus", version="0.1.0")
 store = ScanStore()
-job_requests: dict[str, tuple[str, str]] = {}
+job_requests: dict[str, "PreviewRequest"] = {}
 connections = ConnectionStore()
 oauth_states = {}
 snapshots = {}
@@ -68,8 +68,9 @@ def audit(pack):
 
 
 def _run_analysis(job: Job) -> dict[str, object]:
-    path, mode = job_requests[job.id]
-    pack = load_pack(path, mode)
+    request = job_requests.pop(job.id)
+    mode = request.mode
+    pack = reviewed_pack(request)
     previous = store.latest_for_root(pack.root, mode)
     usage, findings = audit(pack)
     if job.cancel_requested:
@@ -107,6 +108,14 @@ jobs = JobManager(_run_analysis)
 class PreviewRequest(BaseModel):
     path: str
     mode: str = "repo"
+    fingerprint: str | None = None
+
+
+def reviewed_pack(request: PreviewRequest):
+    pack = load_pack(request.path, request.mode)
+    if request.fingerprint is not None and pack.fingerprint != request.fingerprint:
+        raise HTTPException(409, "Input changed after preview. Preview again before analyzing.")
+    return pack
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -129,7 +138,10 @@ def index() -> str:
 
 @app.get("/api/connections")
 def connection_status() -> dict[str, object]:
-    return {"connections": connections.statuses()}
+    try:
+        return {"connections": connections.statuses()}
+    except ValueError as exc:
+        raise HTTPException(503, str(exc)) from exc
 
 
 @app.post("/api/connections/{provider}/start")
@@ -160,7 +172,10 @@ def connection_start(provider: str, response: Response, request: Request):
 def disconnect(provider: str, request: Request):
     if request.headers.get("x-corpus") != "workspace" or provider not in PROVIDER_MAP:
         raise HTTPException(403, "Invalid request")
-    connections.remove(provider)
+    try:
+        connections.remove(provider)
+    except (ValueError, OSError) as exc:
+        raise HTTPException(503, "Could not update the local connection store.") from exc
     with guard:
         for key in list(snapshots):
             if SOURCES[snapshots[key][0]] == provider:
@@ -215,7 +230,7 @@ def preview(request: PreviewRequest) -> dict[str, object]:
 @app.post("/api/analyze")
 def analyze(request: PreviewRequest) -> dict[str, object]:
     try:
-        pack = load_pack(request.path, request.mode)
+        pack = reviewed_pack(request)
         previous = store.latest_for_root(pack.root, request.mode)
         usage, findings = audit(pack)
         saved = store.save(pack, findings, request.mode, usage=usage)
@@ -229,10 +244,10 @@ def analyze(request: PreviewRequest) -> dict[str, object]:
 @app.post("/api/analyze/start")
 def start_analysis(request: PreviewRequest) -> dict[str, str]:
     try:
-        load_pack(request.path, request.mode)
+        reviewed_pack(request)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    job = jobs.start(lambda item: job_requests.__setitem__(item.id, (request.path, request.mode)))
+    job = jobs.start(lambda item: job_requests.__setitem__(item.id, request))
     return {"job_id": job.id, "status": job.status}
 
 

@@ -182,3 +182,7 @@ Keep Corpus as the product identity. Group sources and their saved reports separ
 ## Account sources
 
 Add browser-bound OAuth sign-in, setup instructions, local disconnect and expiry status. Preview selected GitHub repositories, Gmail searches and Google Drive folders directly. Keep the preview in memory for analysis, require an explicit Analyze action and reuse report history. Verify provider flows using simulated responses when developer credentials are absent. Slack, Microsoft and Dropbox initially support account connection only.
+
+## December 15 audit
+
+Check that mixed inputs respect exclusions and have accurate counts, that local analysis matches the reviewed fingerprint, and that GitHub authorization uses GitHub App permissions. Preserve unreadable credential stores on failure. Verify the saved trial and browser workflows without spending additional provider credits.

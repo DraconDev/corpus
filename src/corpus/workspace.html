@@ -453,7 +453,7 @@ const cloudModes={
   drive:['Google Drive folder','Folder ID from the Drive URL','Google Docs and text files among the first 50 direct children.']
 }
 const guides={
-  github:['https://github.com/settings/developers','Create an OAuth app with the public_repo scope. This connector currently reads public repositories; private repository access needs a future GitHub App connector.'],
+  github:['https://github.com/settings/apps/new','Create a GitHub App with read-only Contents access. Install it on the selected repositories.'],
   google:['https://console.cloud.google.com/apis/credentials','Enable Drive and Gmail APIs. Create a Web application OAuth client and allow read access to both services.'],
   slack:['https://api.slack.com/apps','Create a Slack app with team:read. Set CORPUS_PUBLIC_URL to your private HTTPS callback origin.'],
   microsoft:['https://entra.microsoft.com/','Register a web app for work and personal accounts with delegated User.Read.'],
@@ -544,7 +544,7 @@ $('analyze').onclick=async()=>{
   status('Scanning '+pack.documents.length+' files together…')
   box.textContent='Starting scan…'
   try{
-    const {job_id}=await api('analyze/start',source)
+    const {job_id}=await api('analyze/start',{...source,fingerprint:pack.fingerprint})
     const url='analyze/'+encodeURIComponent(job_id)
     box.textContent='Checking the selected documents together…'
     const cancel=add(box,'button','Cancel scan')

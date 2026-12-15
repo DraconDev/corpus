@@ -87,7 +87,7 @@ Open **Connections → Set up** for the developer console, exact callback URL an
 
 | Provider | Registration | New scan |
 |---|---|---|
-| GitHub | OAuth app with the `public_repo` scope | Enter a public owner/repository for up to 100 eligible text files on the default branch. Private repositories need a future GitHub App connector. |
+| GitHub | GitHub App with Contents read-only, installed on selected repositories | Enter owner/repository for up to 100 eligible text files on the default branch. Access depends on both app and user permissions. |
 | Google | Web application client, enable both Gmail and Drive APIs, add your test user, grant both read scopes | Gmail query up to 50 messages or Drive folder ID for Google Docs and text among the first 50 direct children |
 | Slack | team:read and private HTTPS callback via CORPUS_PUBLIC_URL | Account connection only |
 | Microsoft | Web registration, User.Read | Account connection only |
