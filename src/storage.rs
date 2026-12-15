@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScanRecord {
@@ -313,38 +313,6 @@ impl ScanStore {
             });
         }
         Ok(normalized)
-    }
-
-    fn row_to_project(&self, row: &Row<'_>) -> Result<Project, String> {
-        let id: i64 = row.get("id").map_err(|e| e.to_string())?;
-        let name: String = row.get("name").map_err(|e| e.to_string())?;
-        let description: String = row.get("description").map_err(|e| e.to_string())?;
-        let sources_json: String = row.get("sources_json").map_err(|e| e.to_string())?;
-        let created_at: String = row.get("created_at").map_err(|e| e.to_string())?;
-        let updated_at: String = row.get("updated_at").map_err(|e| e.to_string())?;
-        let sources: Vec<ProjectSource> = serde_json::from_str(&sources_json).unwrap_or_default();
-        let root = format!("project://{id}");
-        let latest = self.latest_for_root(&root, "all")?;
-        let last_scan = latest.map(|rec| {
-            json!({
-                "id": rec.id,
-                "fingerprint": rec.fingerprint,
-                "token_estimate": rec.token_estimate,
-                "created_at": rec.created_at,
-                "document_count": rec.documents.len(),
-                "finding_count": rec.findings.len(),
-                "usage": rec.usage,
-            })
-        });
-        Ok(Project {
-            id,
-            name,
-            description,
-            sources,
-            created_at,
-            updated_at,
-            last_scan,
-        })
     }
 
     pub fn list_projects(&self) -> Result<Vec<Project>, String> {

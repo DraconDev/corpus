@@ -125,7 +125,7 @@ The model response is parsed into a validated finding format. Each finding has a
 
 ## Initial technical choices
 
-- The first implementation will use Python with FastAPI for the local HTTP service.
+- The local HTTP service runs in Rust (`axum` + `tokio`) and embeds `src/corpus/workspace.html` directly without a Python server or frontend build step.
 - The first client will use served HTML, CSS, and browser JavaScript without a frontend build step. This keeps the demo easy to run while the interaction model is still being tested.
 - SQLite will store scan metadata, fingerprints, and findings in the local application data directory.
 - The Savant adapter uses `https://api.subq.ai/v1/chat/completions` with `SUBQ_API_KEY` and defaults to `subq-savant-1.4`.

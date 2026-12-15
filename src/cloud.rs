@@ -134,6 +134,27 @@ fn decode_b64_urlsafe(s: &str) -> Result<Vec<u8>, String> {
         .map_err(|e| format!("Invalid base64url payload: {e}"))
 }
 
+fn github_api_base() -> String {
+    std::env::var("CORPUS_GITHUB_API")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| "https://api.github.com".to_string())
+}
+
+fn drive_api_base() -> String {
+    std::env::var("CORPUS_DRIVE_API")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| "https://www.googleapis.com".to_string())
+}
+
+fn gmail_api_base() -> String {
+    std::env::var("CORPUS_GMAIL_API")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| "https://gmail.googleapis.com".to_string())
+}
+
 async fn pack_github_repo(
     client: &reqwest::Client,
     token: &str,
@@ -146,7 +167,7 @@ async fn pack_github_repo(
     used_bytes: &mut usize,
     ignore_truncated: bool,
 ) -> Result<Vec<String>, String> {
-    let api = format!("https://api.github.com/repos/{selection}");
+    let api = format!("{}/repos/{selection}", github_api_base().trim_end_matches('/'));
     let meta = get_json(client, token, &api, &[]).await?;
     let branch = meta
         .get("default_branch")
@@ -218,8 +239,8 @@ pub async fn snapshot(
 
     let local_mode = match mode {
         "gmail" => {
-            let api = "https://gmail.googleapis.com/gmail/v1/users/me/messages";
-            let page = get_json(client, token, api, &[("q", selection), ("maxResults", "50")]).await?;
+            let api = format!("{}/gmail/v1/users/me/messages", gmail_api_base().trim_end_matches('/'));
+            let page = get_json(client, token, &api, &[("q", selection), ("maxResults", "50")]).await?;
             let msgs = page.get("messages").and_then(|v| v.as_array()).cloned().unwrap_or_default();
             for item in msgs {
                 let Some(mid) = item.get("id").and_then(|v| v.as_str()) else {
@@ -237,12 +258,12 @@ pub async fn snapshot(
             if !is_valid_drive_id(selection) {
                 return Err("Enter a Drive folder ID.".to_string());
             }
-            let api = "https://www.googleapis.com/drive/v3/files";
+            let api = format!("{}/drive/v3/files", drive_api_base().trim_end_matches('/'));
             let q = format!("'{selection}' in parents and trashed=false");
             let page = get_json(
                 client,
                 token,
-                api,
+                &api,
                 &[
                     ("q", &q),
                     ("pageSize", "50"),
@@ -340,12 +361,14 @@ pub async fn list_github_repos(
     token: &str,
     per_page: usize,
 ) -> Result<Vec<RepoSummary>, String> {
-    let url1 = format!("https://api.github.com/user/repos?sort=updated&per_page={per_page}");
+    let base = github_api_base();
+    let base = base.trim_end_matches('/');
+    let url1 = format!("{base}/user/repos?sort=updated&per_page={per_page}");
     let items: Vec<Value> = match get_json(client, token, &url1, &[]).await {
         Ok(Value::Array(arr)) => arr,
         Ok(_) => Vec::new(),
         Err(_) => {
-            let url2 = format!("https://api.github.com/installation/repositories?per_page={per_page}");
+            let url2 = format!("{base}/installation/repositories?per_page={per_page}");
             let v = get_json(client, token, &url2, &[]).await?;
             v.get("repositories")
                 .and_then(|r| r.as_array())
@@ -380,10 +403,11 @@ pub async fn list_drive_folders(
     client: &reqwest::Client,
     token: &str,
 ) -> Result<Vec<DriveFolder>, String> {
+    let api = format!("{}/drive/v3/files", drive_api_base().trim_end_matches('/'));
     let raw = get_json(
         client,
         token,
-        "https://www.googleapis.com/drive/v3/files",
+        &api,
         &[
             ("q", "mimeType='application/vnd.google-apps.folder' and trashed=false"),
             ("pageSize", "30"),

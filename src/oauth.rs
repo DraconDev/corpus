@@ -1,5 +1,4 @@
 use crate::packer::expand_tilde;
-use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use std::fs;
 use std::io::Write;
@@ -287,7 +286,7 @@ pub fn http_client() -> Result<reqwest::Client, String> {
         .map_err(|e| format!("HTTP client build failed: {e}"))
 }
 
-pub async fn fetch_limited(client: &reqwest::Client, req: reqwest::RequestBuilder, limit: usize) -> Result<Vec<u8>, String> {
+pub async fn fetch_limited(_client: &reqwest::Client, req: reqwest::RequestBuilder, limit: usize) -> Result<Vec<u8>, String> {
     let resp = req
         .send()
         .await

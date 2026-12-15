@@ -5,4 +5,4 @@ if [[ -z "${SUBQ_API_KEY:-}" && -r "${HOME}/.config/subq/key" ]]; then
   export SUBQ_API_KEY="$(cat "${HOME}/.config/subq/key")"
 fi
 
-exec uv run corpus --host "${CORPUS_HOST:-127.0.0.1}" --port "${CORPUS_PORT:-8787}"
+exec cargo run --quiet --bin corpus-launcher -- --host "${CORPUS_HOST:-127.0.0.1}" --port "${CORPUS_PORT:-8787}"
