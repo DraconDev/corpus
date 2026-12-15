@@ -133,3 +133,58 @@ def test_home_view_and_recent_scans_endpoint(client, tmp_path):
     assert len(recent) == 1
     assert recent[0]["id"] == analyzed["scan_id"]
     assert recent[0]["finding_count"] == len(analyzed["findings"])
+    assert "A source is a collection of files" not in html
+    assert 'id="brand-sub"' not in html
+    assert 'id="home-projects"' in html
+
+
+def test_project_combines_github_drive_gmail_and_local_in_all_mode(client, tmp_path, monkeypatch):
+    app.connections.save("github", {"access_token": "gh-token"})
+    app.connections.save("google", {"access_token": "google-token"})
+
+    def fake_cloud(request):
+        url = urlsplit(request.full_url).path
+        return {
+            "/user/repos": json.dumps([{"full_name": "acme/web", "private": False, "default_branch": "main"}]).encode(),
+            "/repos/acme/web": b'{"default_branch":"main"}',
+            "/repos/acme/web/git/trees/main": b'{"tree":[{"type":"blob","path":"app.py","mode":"100644","sha":"abc"}]}',
+            "/repos/acme/web/git/blobs/abc": json.dumps({"content": base64.b64encode(b"PORT = 8080\n").decode()}).encode(),
+            "/drive/v3/files": b'{"files":[{"id":"123","name":"spec","mimeType":"application/vnd.google-apps.document"}]}',
+            "/drive/v3/files/123/export": b"Use port 9090\n",
+            "/gmail/v1/users/me/messages": b'{"messages":[{"id":"msg1"}]}',
+            "/gmail/v1/users/me/messages/msg1": json.dumps({"raw": base64.urlsafe_b64encode(b"Subject: Port\n\nShip 8080").decode()}).encode(),
+        }[url]
+
+    monkeypatch.setattr(cloud, "fetch", fake_cloud)
+    repos = client.get("/api/github/repos").json()["repos"]
+    assert repos[0]["full_name"] == "acme/web"
+
+    local_dir = tmp_path / "notes"
+    local_dir.mkdir()
+    (local_dir / "README.md").write_text("Runs on 8080")
+
+    created = client.post("/api/projects", json={
+        "name": "Acme Launch",
+        "description": "Code, Drive, Gmail, and notes",
+        "sources": [
+            {"label": "acme/web", "mode": "github", "path": "acme/web"},
+            {"label": "Specs", "mode": "drive", "path": "folder-1"},
+            {"label": "Ops mail", "mode": "gmail", "path": "subject:Port"},
+            {"label": "Local notes", "mode": "docs", "path": str(local_dir)},
+        ],
+    }).json()["project"]
+
+    preview = client.post(f"/api/projects/{created['id']}/preview", json={"source_id": "all"}).json()
+    paths = [doc["path"] for doc in preview["documents"]]
+    assert len(paths) == 4
+    assert any(p.startswith("github-acme-web/") for p in paths)
+    assert any(p.startswith("drive-Specs/") for p in paths)
+    assert any(p.startswith("gmail-Ops-mail/") for p in paths)
+    assert any(p.startswith("docs-Local-notes/") for p in paths)
+
+    analyzed = client.post("/api/analyze", json={"path": preview["snapshot"], "mode": "all"}).json()
+    assert analyzed["scan_id"]
+    listed = client.get("/api/projects").json()["projects"]
+    assert listed[0]["last_scan"]["id"] == analyzed["scan_id"]
+    assert client.post("/api/history", json={"path": f"project://{created['id']}", "mode": "all"}).json()["history"][0]["id"] == analyzed["scan_id"]
+    assert client.delete(f"/api/projects/{created['id']}").json()["deleted"] is True

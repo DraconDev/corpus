@@ -32,6 +32,14 @@ Requests cancellation. Queued jobs stop before analysis. Running jobs are marked
 
 Returns the latest saved scan summary per scanned source and mode for the workspace home view.
 
+## Projects and combined scans
+
+`GET /api/projects`, `POST /api/projects`, `PUT /api/projects/{project_id}`, and `DELETE /api/projects/{project_id}` manage named projects containing local (`repo`, `docs`, `mail`, `mixed`) and connected (`github`, `drive`, `gmail`) sources.
+
+`POST /api/projects/{project_id}/preview` packs either a single `source_id` or `source_id: "all"` (combining all attached sources into a single corpus with `mode: "all"` and `root: "project://{project_id}"`).
+
+`GET /api/github/repos` lists accessible repositories for the connected GitHub account.
+
 ## `POST /api/history`
 
 Returns persisted scan summaries for a path and mode.

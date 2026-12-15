@@ -944,7 +944,8 @@ async function refreshConnections(){
   }catch(e){$('connection-status').textContent='Connection status unavailable: '+e.message}
 }
 $('connections-open').addEventListener('click',refreshConnections)
-for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close()
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>{if(b.closest('dialog')===$('setup'))targetProjectId=null;b.closest('dialog').close()}
+$('setup').addEventListener('cancel',()=>{targetProjectId=null})
 $('project-form').onsubmit=async event=>{
   event.preventDefault()
   const name=$('project-name').value.trim()
@@ -999,6 +1000,7 @@ $('analyze').onclick=async()=>{
       if(job.status==='completed'){
         showReport(job.result)
         await historyFor(false)
+        if(activeProject)await refreshProjects()
         return
       }
       if(job.status==='cancelled'){status('Scan cancelled.');break}

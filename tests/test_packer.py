@@ -294,3 +294,25 @@ def test_recent_scans_returns_latest_per_root_and_mode(tmp_path):
         (latest_two.id, "repo", 0, 1),
         (latest_one.id, "docs", 1, 1),
     ]
+
+
+def test_combine_packs_prefixes_sources_without_collisions(tmp_path):
+    from corpus.packer import combine_packs
+
+    left = tmp_path / "left"
+    right = tmp_path / "right"
+    left.mkdir()
+    right.mkdir()
+    (left / "README.md").write_text("left readme")
+    (right / "README.md").write_text("right readme")
+
+    combined = combine_packs(
+        "project://1",
+        [("github-org/repo", pack_directory(left, "repo")), ("drive-specs", pack_directory(right, "docs"))],
+    )
+    assert combined.root == "project://1"
+    assert [doc.path for doc in combined.documents] == [
+        "drive-specs/README.md",
+        "github-org-repo/README.md",
+    ]
+    assert "left readme" in combined.prompt and "right readme" in combined.prompt
