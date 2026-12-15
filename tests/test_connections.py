@@ -120,6 +120,7 @@ def test_local_input_change_requires_preview(client, tmp_path, route, monkeypatc
 def test_home_view_and_recent_scans_endpoint(client, tmp_path):
     html = client.get("/").text
     assert 'id="home-open"' in html
+    assert 'id="home-nav"' not in html
     assert 'id="home-view"' in html
     assert 'id="home-hooks"' in html
     assert 'id="home-recent"' in html

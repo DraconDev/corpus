@@ -466,16 +466,20 @@ function setView(mode){
   const home=mode==='home'
   $('home-view').hidden=!home
   $('workspace-view').hidden=home
-  $('home-nav').classList.toggle('active',home)
+  $('reports').hidden=home||!pack
+  $('brand-sub').textContent=home?'Home':'← Home'
   if(home){
+    $('home-open').setAttribute('aria-current','page')
     for(const key of Object.keys(samples))$(key).classList.remove('active')
+  }else{
+    $('home-open').removeAttribute('aria-current')
   }
 }
 const sampleCatalog=[
-  {id:'ops',show:ops,title:'Atlas settlement audit',meta:'generated/atlas-operations · Documents · 390-file benchmark'},
-  {id:'mega',show:mega,title:'Atlas work graph',meta:'generated/atlas-megacorpus · Documents · Cross-linked work graph'},
-  {id:'atlas',show:atlas,title:'Atlas knowledge base',meta:'generated/atlas-knowledge · Documents · 100 handbooks & records'},
-  {id:'demo',show:true,title:'Demo files',meta:'demo · Documents · Built-in port-drift sample'}
+  {id:'ops',show:ops,title:'Atlas settlement audit',meta:'Documents · 390-file benchmark'},
+  {id:'mega',show:mega,title:'Atlas work graph',meta:'Documents · Cross-linked graph'},
+  {id:'atlas',show:atlas,title:'Atlas knowledge base',meta:'Documents · 100 handbooks'},
+  {id:'demo',show:true,title:'Demo files',meta:'Documents · Port-drift sample'}
 ]
 const primarySample=(ops&&!offline?'ops':mega&&!offline?'mega':atlas&&!offline?'atlas':'demo')
 $('home-sample').textContent='Open '+sampleCatalog.find(s=>s.id===primarySample).title
@@ -498,7 +502,6 @@ function renderHomeSamples(){
     const copy=add(row,'div','','home-row-copy')
     add(copy,'strong',item.title)
     add(copy,'small',item.meta)
-    add(row,'span','Open','pill')
     row.onclick=()=>preview(item.id)
   }
 }
@@ -511,14 +514,15 @@ async function renderHomeRecent(){
       add(box,'small','No saved scans yet. Preview any source and run an audit to keep history here.')
       return
     }
-    for(const scan of scans){
+    for(const scan of scans.slice(0,3)){
       const row=add(box,'button','','home-row')
       const copy=add(row,'div','','home-row-copy')
       const name=scan.root.split(/[\\/]/).filter(Boolean).pop()||scan.root
       const tokens=scan.usage?.prompt_tokens||scan.token_estimate
       const when=new Date(scan.created_at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+      const countLabel=scan.finding_count===1?'1 finding':scan.finding_count+' findings'
       add(copy,'strong',name+' · #'+scan.id)
-      add(copy,'small',scan.mode+' · '+scan.finding_count+' findings · '+tokens.toLocaleString()+' tokens · '+when)
+      add(copy,'small',scan.mode+' · '+countLabel+' · '+tokens.toLocaleString()+' tokens · '+when)
       add(row,'span','Open','pill')
       row.onclick=()=>{
         if(cloudModes[scan.mode]){
@@ -570,8 +574,8 @@ function showHome(){
   renderHomeHooks()
 }
 $('home-open').onclick=showHome
-$('home-nav').onclick=showHome
 $('home-refresh-hooks').onclick=renderHomeHooks
+$('connections').addEventListener('close',()=>{if(!$('home-view').hidden)renderHomeHooks()})
 async function preview(id){
   if(busy)return
   setView('source')
@@ -582,6 +586,7 @@ async function preview(id){
     const cloud=cloudModes[query.mode]
     const data=await api(cloud?'cloud/preview':'preview',query)
     pack=data
+    $('reports').hidden=false
     source=data.snapshot?{mode:query.mode,path:data.snapshot}:query
     result=focused=null
     $('custom').hidden=id!=='custom'
