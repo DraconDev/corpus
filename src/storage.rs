@@ -24,7 +24,9 @@ pub struct ScanRecord {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectSource {
+    #[serde(default)]
     pub id: String,
+    #[serde(default)]
     pub label: String,
     pub mode: String,
     pub path: String,
