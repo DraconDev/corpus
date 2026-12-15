@@ -4,40 +4,40 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Corpus · Audit workspace</title>
 <style>
-:root{color-scheme:dark;--teal:#2dd4bf;--teal-bright:#5eead4;--line:#26323a;--muted:#91a4af;--panel:#11181e;font:14px/1.5 Inter,system-ui,sans-serif;color:#f1f7f8;background:#080c10}
+:root{color-scheme:dark;--teal:#2dd4bf;--teal-bright:#5eead4;--line:#1c2833;--muted:#8fa3b0;--panel:#0e161d;font:14px/1.5 Inter,system-ui,sans-serif;color:#eef5f7;background:#060a0e}
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
-body{height:100dvh;display:grid;grid-template-rows:60px 1fr}
+body{height:100dvh;display:grid;grid-template-rows:60px 1fr;background:#060a0e}
 [hidden]{display:none!important}
 header,.brand,.flex,button,.bar,.tabs{display:flex;align-items:center;gap:10px}
 header,.bar{justify-content:space-between}
-header{padding:0 20px;border-bottom:1px solid var(--line);background:#0d1318}
+header{padding:0 20px;border-bottom:1px solid var(--line);background:#090e13}
 .brand{font-size:20px;letter-spacing:-.7px;font-weight:700;background:none;border:0;padding:0;height:auto;color:inherit}
 .brand:hover:enabled{background:none;border-color:transparent;color:var(--teal-bright)}
 .brand span{font-size:13px;letter-spacing:0;font-weight:500;border-left:1px solid #39434a;padding-left:18px;margin-left:9px;color:var(--muted)}
 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .logo{width:30px;height:30px;color:var(--teal-bright)}
-small,.muted,.meta{font-size:12px;color:var(--muted)}
+small,.muted,.meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .meta{margin-right:12px}
-.meta:before{content:"";display:inline-block;background:var(--teal);border-radius:50%;width:7px;height:7px;margin-right:9px;box-shadow:0 0 10px #49dfce70}
-button,select,input{font:500 13px system-ui;color:inherit;border:1px solid #34434c;border-radius:7px;background:#151e25;padding:0 13px;height:37px;min-width:0;transition:background .16s,border-color .16s,color .16s}
+.meta:before{content:"";display:inline-block;background:var(--teal);border-radius:50%;width:7px;height:7px;margin-right:9px;box-shadow:0 0 10px #2dd4bf99}
+button,select,input{font:500 13px system-ui;color:inherit;border:1px solid #283742;border-radius:8px;background:#121b23;padding:0 13px;height:37px;min-width:0;transition:background .16s,border-color .16s,color .16s,box-shadow .16s}
 button,select{cursor:pointer}
 button{justify-content:center;font-weight:600}
-button:hover:enabled{background:#1d2b33;border-color:#4c6872}
+button:hover:enabled{background:#192630;border-color:#3a5661}
 button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:2px solid var(--teal);outline-offset:1px}
-.primary{background:var(--teal);color:#04211e;border:0;height:42px;padding:0 20px;box-shadow:0 0 0 1px #5eead433,0 6px 18px #0b4f4733}
-.primary:hover:enabled{background:var(--teal-bright);box-shadow:0 0 0 1px #5eead466,0 8px 22px #0b4f4755}
+.primary{background:linear-gradient(135deg,#2dd4bf,#14b8a6);color:#031c19;border:0;height:40px;padding:0 18px;box-shadow:0 0 0 1px #5eead440,0 8px 22px #0d948836}
+.primary:hover:enabled{background:linear-gradient(135deg,#5eead4,#2dd4bf);box-shadow:0 0 0 1px #5eead466,0 10px 26px #0d948855}
 main{display:grid;grid-template-columns:246px minmax(0,1fr);min-height:0}
-aside{display:flex;flex-direction:column;background:#0d1419;border-right:1px solid var(--line);padding:20px 13px;gap:6px;overflow:auto}
+aside{display:flex;flex-direction:column;background:#090e13;border-right:1px solid var(--line);padding:18px 13px;gap:6px;overflow:auto}
 .eyebrow{font-size:11px;font-weight:650;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
 aside .eyebrow{margin:12px 10px 6px}
-aside button,#history button{justify-content:flex-start;background:none;border:1px solid transparent;width:100%;padding:0 10px;height:41px;flex:none;color:#c1ccd4}
-aside #new{justify-content:center;background:#1b262e;border-color:#33414a;margin-bottom:12px;color:white}
-aside nav button,#files button{border-radius:0}
-aside nav button:hover:enabled,#files button:hover:enabled{background:transparent;color:white;border-color:transparent}
-aside nav button.active,aside nav button.active:hover:enabled{color:var(--teal);background:transparent}
-aside nav button.active:after{content:"✓";margin-left:auto}
+aside button,#history button{justify-content:flex-start;background:none;border:1px solid transparent;width:100%;padding:0 10px;height:39px;flex:none;color:#b9c7d1;border-radius:8px}
+aside #new{justify-content:center;background:#131d25;border-color:#263540;margin-bottom:8px;color:#d6e2e8}
+aside nav button,#files button{border-radius:7px}
+aside nav button:hover:enabled,#files button:hover:enabled{background:#121c24;color:white;border-color:transparent}
+aside nav button.active,aside nav button.active:hover:enabled{color:var(--teal-bright);background:#102527;border-color:#1e4a4b}
+aside nav button.active:after{content:"";width:6px;height:6px;border-radius:50%;background:var(--teal);margin-left:auto;box-shadow:0 0 8px #2dd4bf99}
 #reports{border-top:1px solid var(--line);padding-top:8px;margin-top:12px}
 #report-source{padding:0 10px 6px;color:#c9d6dc;font-size:13px;overflow-wrap:anywhere}
 #history button{gap:10px}
@@ -51,8 +51,8 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:14px 0 0}
 #history button{padding:0;font-size:13px;height:52px}
 #history button.current{color:var(--teal)}
 aside .note{margin-top:auto;padding:18px 10px 0;font-size:12px;color:var(--muted)}
-section{display:flex;flex-direction:column;min-height:0;padding:20px 22px 16px;gap:16px;overflow:auto}
-.hero{position:relative;isolation:isolate;overflow:hidden;flex:none;padding:24px;border-radius:12px;background:linear-gradient(110deg,#171d23,#12181d 68%,#10161b);border:1px solid #2b373f;box-shadow:0 12px 32px #00000024}
+section{display:flex;flex-direction:column;min-height:0;padding:20px 24px 18px;gap:16px;overflow:auto;background:radial-gradient(920px 320px at 15% -6%,rgba(45,212,191,.10),transparent 65%)}
+.hero{position:relative;isolation:isolate;overflow:hidden;flex:none;padding:24px;border-radius:14px;background:linear-gradient(135deg,#101920 0%,#0b1218 60%,#0c171c 100%);border:1px solid #1e2e39;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 16px 38px #00000033}
 .hero .eyebrow{color:var(--teal)}
 .art{display:none}
 h1{font-size:clamp(24px,2vw,34px);letter-spacing:-1px;line-height:1.25;margin:6px 0;overflow-wrap:anywhere}
@@ -160,27 +160,41 @@ mark{background:#144743;color:#adfff5}
 .provider .instructions{width:100%;font-size:13px}
 #accounts{margin-top:12px}
 #workspace-view{display:flex;flex-direction:column;gap:16px;flex:1;min-height:0}
-#home-view{display:flex;flex-direction:column;gap:14px}
-.home-hero{padding:20px 22px}
+#home-view{display:flex;flex-direction:column;gap:16px}
+.home-hero{padding:22px 24px;background:radial-gradient(520px 200px at 0% 0%,rgba(45,212,191,.14),transparent 70%),linear-gradient(135deg,#101a21 0%,#0b1218 58%,#0d1b20 100%);border-color:#20363f}
 .home-hero-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.home-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.home-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:13px}
+.home-hero h1{font-size:clamp(24px,2.2vw,32px);letter-spacing:-.03em;margin:8px 0 6px}
+.home-hero-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px}
+.home-actions{display:flex;gap:10px;flex-wrap:wrap}
+.hub-metrics{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hub-metrics b{color:#eef5f7;font-size:14px;margin-right:5px}
+.home-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.home-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.home-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 10px 28px #00000024}
 .home-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.home-group{display:flex;flex-direction:column;gap:7px}
-.home-list{display:flex;flex-direction:column;gap:7px}
+.home-card-head button{height:30px;padding:0 11px;font-size:12px}
+.home-group{display:flex;flex-direction:column;gap:8px}
+.home-list{display:flex;flex-direction:column;gap:8px}
 .home-samples-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.home-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:9px 11px;border:1px solid #243039;border-radius:8px;background:#0c1318;text-align:left;width:100%;height:auto}
+.home-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 12px;border:1px solid #1b2833;border-radius:10px;background:#0a1016;text-align:left;width:100%;height:auto;transition:border-color .16s,background .16s}
+.home-row.engine-row{border-color:#1f4847;background:linear-gradient(120deg,#0c171b,#0a1218)}
 button.home-row{justify-content:space-between;font-weight:500}
-button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
-.home-row-copy{min-width:0;display:grid;gap:2px}
+button.home-row:hover:enabled{background:#101c24;border-color:#2d5a5c}
+.home-row-copy{min-width:0;display:grid;gap:3px}
 .home-row-copy strong{color:#f1f7f8;font-size:13px;text-transform:none;overflow-wrap:anywhere}
 .home-row-copy small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .home-row-actions{display:flex;gap:6px;flex:none;flex-wrap:wrap}
 .home-row-actions button{height:29px;padding:0 10px;font-size:12px}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:#1a252d;color:#b8c7d0;border:1px solid #2d3d46;white-space:nowrap}
-.pill.ok{background:#11312e;color:var(--teal-bright);border-color:#265b56}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;background:#16222b;color:#b8c7d0;border:1px solid #263642;white-space:nowrap}
+.pill.ok{background:#0f2c2a;color:var(--teal-bright);border-color:#225b58}
 .pill.warn{background:#2c2214;color:#f5ce77;border-color:#574221}
+.source-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.source-badge{font-size:11px;padding:2px 7px;border-radius:6px;background:#131f27;border:1px solid #22323e;color:#b7cbd4}
+.hook-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4a5d68;margin-right:7px}
+.hook-dot.on{background:var(--teal);box-shadow:0 0 8px #2dd4bfaa}
+.compact-hooks{display:flex;gap:6px;flex-wrap:wrap}
+.compact-hooks button{height:30px;padding:0 10px;font-size:12px;background:#0a1117;border-color:#1c2934;color:#9eb0bb}
+.form-error{padding:9px 12px;border-radius:8px;background:#2b1418;border:1px solid #6b2e37;color:#ffb4bd;font-size:12px;margin:8px 0}
 .mode-chips{display:flex;gap:8px;flex-wrap:wrap}
 .mode-chips button{height:31px;padding:0 11px;font-size:12px}
 .mode-chips button.active{border-color:var(--teal);background:#122829;color:var(--teal-bright)}
@@ -256,21 +270,35 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 <div id="home-view">
 <div class="hero home-hero">
 <div class="home-hero-head"><div class="eyebrow">Whole-corpus workspace · __ENGINE__</div><span class="pill" id="home-engine-pill">__SAVANT_STATUS__</span></div>
-<h1>Projects &amp; whole-corpus audits</h1>
+<h1>One-pass audits across every source</h1>
 <p id="home-subtitle">Group GitHub repositories, Google Drive folders, Gmail threads, and local directories into projects, then scan individual sources or All together in one Savant pass.</p>
-<div class="home-actions"><button class="primary" id="home-new-project">New project</button><button id="home-scan">Quick scan</button><button id="home-connect">Connections</button></div>
+<div class="home-hero-foot">
+<div class="home-actions"><button class="primary" id="home-new-project">+ New project</button><button id="home-scan">Quick scan</button><button id="home-connect">Connections</button></div>
+<div class="hub-metrics" id="hub-metrics"></div>
+</div>
 </div>
 <div class="home-grid">
+<div class="home-col">
 <div class="home-card">
-<div class="home-card-head"><div><h2>Projects</h2><small>Combined workspaces across GitHub, Drive, Gmail, and local folders</small></div><button id="home-refresh-projects">Refresh</button></div>
+<div class="home-card-head"><div><h2>Projects</h2><small>Multi-source workspaces combining GitHub, Drive, Gmail, and local files</small></div><button id="home-refresh-projects">Refresh</button></div>
 <div class="home-list" id="home-projects"></div>
-<div class="home-group"><div class="eyebrow">Recent scans</div><div class="home-list" id="home-recent"></div></div>
-<div class="home-group"><div class="eyebrow">Benchmarks</div><div class="home-samples-grid" id="home-samples"></div></div>
 </div>
 <div class="home-card">
+<div class="home-card-head"><div><h2>Recent scans</h2><small>Latest saved audits across projects and local folders</small></div></div>
+<div class="home-list" id="home-recent"></div>
+</div>
+</div>
+<div class="home-col">
+<div class="home-card">
 <div class="home-card-head"><div><h2>Connected hooks</h2><small>Analysis engine and source providers</small></div><button id="home-refresh-hooks">Refresh</button></div>
-<div class="home-row"><div class="home-row-copy"><strong>__ENGINE__</strong><small>__SAVANT_STATUS__</small></div><span class="pill" id="home-savant-badge">__SAVANT_PILL__</span></div>
-<div class="home-group"><div class="eyebrow">Source providers</div><div class="home-list" id="home-hooks"></div></div>
+<div class="home-row engine-row"><div class="home-row-copy"><strong>__ENGINE__</strong><small>__SAVANT_STATUS__</small></div><span class="pill" id="home-savant-badge">__SAVANT_PILL__</span></div>
+<div class="home-group"><div class="eyebrow">Active connectors</div><div class="home-list" id="home-hooks"></div></div>
+<div class="home-group" id="home-more-hooks-wrap" hidden><div class="eyebrow">Account-only integrations</div><div class="compact-hooks" id="home-more-hooks"></div></div>
+</div>
+<div class="home-card">
+<div class="home-card-head"><div><h2>Benchmarks</h2><small>Built-in datasets ready to inspect</small></div></div>
+<div class="home-samples-grid" id="home-samples"></div>
+</div>
 </div>
 </div>
 </div>
@@ -316,9 +344,10 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 </section></main>
 <dialog id="project-dialog" aria-labelledby="project-dialog-title">
 <form id="project-form"><div class="bar"><div><h2 id="project-dialog-title">New project</h2><small>Group GitHub repos, Google Drive, Gmail, and local folders.</small></div><button type="button" data-close>Close</button></div>
+<div id="project-error" class="form-error" hidden></div>
 <label>Project name<input id="project-name" required placeholder="e.g. Acme launch" autocomplete="off"></label>
 <label>Description (optional)<input id="project-desc" placeholder="Code, specs, and customer mail" autocomplete="off"></label>
-<button class="primary" id="project-create-btn">Create project</button></form></dialog>
+<button type="submit" class="primary" id="project-create-btn">Create project</button></form></dialog>
 <dialog id="setup" aria-labelledby="setup-title">
 <form id="setup-form"><div class="bar"><div><h2 id="setup-title">Quick scan</h2><small id="setup-subtitle">Connect a source, preview what will be included, then run the audit.</small></div><button type="button" data-close>Close</button></div>
 <input type="hidden" id="mode" value="mixed">
@@ -351,8 +380,9 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 <label><span id="path-label">Source directory</span><div class="path-row"><input id="path" placeholder="/path/to/folder" autocomplete="off"><button type="button" id="stage-current" hidden>+ Queue</button></div></label>
 <label id="source-label-wrap" hidden>Label (optional)<input id="source-label" placeholder="e.g. Backend repo" autocomplete="off"></label>
 <div id="staged-wrap" class="picker-box" hidden><small>Queued to add</small><div class="staged-list" id="staged-list"></div></div>
+<div id="setup-error" class="form-error" hidden></div>
 <small id="source-hint">Preview reads files locally. Documents mode extracts PDF, DOCX, PPTX, ODT and RTF. Mixed mode also includes EML and MBOX mail.</small>
-<button class="primary" id="preview">Preview files</button></form></dialog>
+<button type="submit" class="primary" id="preview">Preview files</button></form></dialog>
 <dialog id="connections" aria-labelledby="connect-title">
 <div class="bar"><h2 id="connect-title">Connections</h2><button data-close>Close</button></div>
 <p id="connection-status">Local folders work without an account. Cloud connections use your provider's OAuth page.</p>
