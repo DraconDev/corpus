@@ -412,9 +412,12 @@ function add(parent,tag,text,cls=''){
 async function api(path,data,method){
   const opts=method||data?{method:method||'POST',headers:{'Content-Type':'application/json','X-Corpus':'workspace'}}:{}
   if(data!==undefined)opts.body=JSON.stringify(data)
+  if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout&&!path.startsWith('analyze/'))opts.signal=AbortSignal.timeout(15000)
   const r=await fetch('/api/'+path,opts)
-  const payload=await r.json()
-  if(!r.ok) throw Error(payload.detail || 'Request failed')
+  const text=await r.text()
+  let payload={}
+  try{payload=text?JSON.parse(text):{}}catch{payload={detail:text}}
+  if(!r.ok) throw Error(payload.detail || 'Request failed ('+r.status+')')
   return payload
 }
 function lock(value){
@@ -605,7 +608,22 @@ const savantPill='__SAVANT_PILL__'
 for(const el of [$('home-engine-pill'),$('home-savant-badge')]){
   el.classList.add(savantPill==='Needs setup'?'warn':'ok')
 }
+let hubCounts={projects:0,scans:0,hooks:0}
+function renderHubMetrics(){
+  const box=$('hub-metrics')
+  if(!box)return
+  box.replaceChildren()
+  for(const [val,label] of [[hubCounts.projects,hubCounts.projects===1?'project':'projects'],[hubCounts.hooks,hubCounts.hooks===1?'hook active':'hooks active'],[hubCounts.scans,hubCounts.scans===1?'recent scan':'recent scans']]){
+    const span=add(box,'span','')
+    add(span,'b',String(val))
+    span.append(label)
+  }
+}
 function openNewProject(){
+  $('project-error').hidden=true
+  $('project-error').textContent=''
+  $('project-create-btn').disabled=false
+  $('project-create-btn').textContent='Create project'
   $('project-name').value=''
   $('project-desc').value=''
   $('project-dialog').showModal()
@@ -644,6 +662,8 @@ async function refreshProjects(){
   }catch{
     projects=[]
   }
+  hubCounts.projects=projects.length
+  renderHubMetrics()
   renderSidebarProjects()
   if(!$('home-view').hidden)renderHomeProjects()
 }
@@ -663,12 +683,19 @@ function renderHomeProjects(){
     const row=add(box,'div','','home-row')
     const copy=add(row,'div','','home-row-copy')
     add(copy,'strong',project.name)
-    const srcSummary=project.sources.length?project.sources.map(s=>(modeNames[s.mode]||s.mode)+': '+s.label).join(' · '):'No sources added yet'
+    if(project.sources.length){
+      const badges=add(copy,'div','','source-badges')
+      for(const s of project.sources.slice(0,5)){
+        add(badges,'span',(modeNames[s.mode]||s.mode)+': '+s.label,'source-badge')
+      }
+      if(project.sources.length>5)add(badges,'span','+'+(project.sources.length-5)+' more','source-badge')
+    }else{
+      add(copy,'small','No sources added yet')
+    }
     const scanInfo=project.last_scan?(project.last_scan.finding_count===1?'1 finding':project.last_scan.finding_count+' findings')+' · '+(project.last_scan.usage?.prompt_tokens||project.last_scan.token_estimate).toLocaleString()+' tokens':'Not scanned yet'
-    add(copy,'small',srcSummary)
     add(copy,'small',scanInfo)
     const actions=add(row,'div','','home-row-actions')
-    add(actions,'button','+ Source').onclick=()=>setup('github',project.id)
+    add(actions,'button','+ Source').onclick=()=>setup('mixed',project.id)
     add(actions,'button',project.sources.length?'Open All':'Open').onclick=()=>openProject(project,'all')
   }
 }
@@ -676,6 +703,8 @@ async function renderHomeRecent(){
   const box=$('home-recent')
   try{
     const {scans}=await api('recent')
+    hubCounts.scans=scans.length
+    renderHubMetrics()
     box.replaceChildren()
     if(!scans.length){
       add(box,'small','No saved scans yet.')
@@ -715,27 +744,40 @@ async function renderHomeRecent(){
   }
 }
 async function renderHomeHooks(){
-  const box=$('home-hooks')
+  const box=$('home-hooks'), moreBox=$('home-more-hooks'), moreWrap=$('home-more-hooks-wrap')
   try{
     const {connections}=await api('connections')
+    hubCounts.hooks=connections.filter(c=>c.connected).length
+    renderHubMetrics()
     box.replaceChildren()
+    moreBox.replaceChildren()
     for(const item of connections){
+      const modes=item.id==='google'?['gmail','drive']:item.id==='github'?['github']:[]
+      if(!modes.length){
+        const b=add(moreBox,'button','')
+        add(b,'span','','hook-dot'+(item.connected?' on':''))
+        b.append(item.name)
+        b.onclick=()=>$('connections-open').click()
+        continue
+      }
       const row=add(box,'div','','home-row')
       const copy=add(row,'div','','home-row-copy')
-      const modes=item.id==='google'?['gmail','drive']:item.id==='github'?['github']:[]
-      const capability=item.id==='github'?'Repositories (up to 100 files)':item.id==='google'?'Drive folders & Gmail threads':'Account connection only'
+      const capability=item.id==='github'?'Repositories (up to 100 files)':'Drive folders & Gmail threads'
       const state=item.connected?'Connected':item.expired?'Session expired':item.configured?'Ready to sign in':item.id==='github'?'GitHub CLI or OAuth':'Setup required'
-      add(copy,'strong',item.name)
+      const title=add(copy,'strong','')
+      add(title,'span','','hook-dot'+(item.connected?' on':''))
+      title.append(item.name)
       add(copy,'small',capability+' · '+state)
       const actions=add(row,'div','','home-row-actions')
-      if(item.connected && modes.length){
+      if(item.connected){
         for(const mode of modes){
           add(actions,'button',mode==='github'?'Scan repo':mode==='drive'?'Scan Drive':'Scan Gmail').onclick=()=>setup(mode)
         }
       }else{
-        add(actions,'button',item.connected?'Manage':item.configured?'Sign in':'Connect').onclick=()=>$('connections-open').click()
+        add(actions,'button',item.configured?'Sign in':'Connect').onclick=()=>$('connections-open').click()
       }
     }
+    moreWrap.hidden=!moreBox.children.length
   }catch(e){
     box.replaceChildren()
     add(box,'small','Connectors unavailable: '+e.message)
@@ -1235,16 +1277,30 @@ for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>{if(b.clo
 $('setup').addEventListener('cancel',()=>{targetProjectId=null})
 $('project-form').onsubmit=async event=>{
   event.preventDefault()
+  const err=$('project-error'), btn=$('project-create-btn')
+  err.hidden=true
   const name=$('project-name').value.trim()
-  if(!name)return
-  const created=await api('projects',{name,description:$('project-desc').value.trim(),sources:[]})
-  $('project-dialog').close()
-  await refreshProjects()
-  await openProject(created.project,'all')
-  setup('github',created.project.id)
+  if(!name){$('project-name').focus();return}
+  btn.disabled=true
+  btn.textContent='Creating…'
+  try{
+    const created=await api('projects',{name,description:$('project-desc').value.trim(),sources:[]})
+    $('project-dialog').close()
+    await refreshProjects()
+    await openProject(created.project,'all')
+    setup('mixed',created.project.id)
+  }catch(e){
+    err.textContent=e.message||'Could not create project.'
+    err.hidden=false
+  }finally{
+    btn.disabled=false
+    btn.textContent='Create project'
+  }
 }
 $('setup-form').onsubmit=async event=>{
   event.preventDefault()
+  const err=$('setup-error'), btn=$('preview')
+  err.hidden=true
   const path=$('path').value.trim()
   const mode=$('mode').value
   if(targetProjectId){
@@ -1255,13 +1311,23 @@ $('setup-form').onsubmit=async event=>{
       if(!additions.some(s=>s.mode===mode&&s.path===path))additions.push({label,mode,path})
     }
     if(!additions.length){$('path').focus();return}
-    const nextSources=[...(target?.sources||[]),...additions]
-    const updated=await api('projects/'+targetProjectId,{sources:nextSources},'PUT')
-    targetProjectId=null
-    stagedSources=[]
-    $('setup').close()
-    await refreshProjects()
-    openProject(updated.project,'all')
+    btn.disabled=true
+    btn.textContent='Adding…'
+    try{
+      const nextSources=[...(target?.sources||[]),...additions]
+      const updated=await api('projects/'+targetProjectId,{sources:nextSources},'PUT')
+      targetProjectId=null
+      stagedSources=[]
+      $('setup').close()
+      await refreshProjects()
+      openProject(updated.project,'all')
+    }catch(e){
+      err.textContent=e.message||'Could not add source.'
+      err.hidden=false
+    }finally{
+      btn.disabled=false
+      updateSubmitLabel()
+    }
     return
   }
   if(!path){$('path').focus();return}
