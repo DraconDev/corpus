@@ -271,3 +271,26 @@ def test_mixed_counts_only_excluded_files(tmp_path):
     assert pack.ignored == ("node_modules/copy.eml",)
     assert "excluded" not in pack.prompt
     assert not pack_directory(tmp_path, "mail").prompt.count("excluded")
+
+
+def test_recent_scans_returns_latest_per_root_and_mode(tmp_path):
+    first_dir = tmp_path / "one"
+    second_dir = tmp_path / "two"
+    first_dir.mkdir()
+    second_dir.mkdir()
+    (first_dir / "a.txt").write_text("alpha")
+    (second_dir / "b.txt").write_text("beta")
+    pack_one = pack_directory(first_dir, "docs")
+    pack_two = pack_directory(second_dir, "repo")
+    finding = fixture_findings(pack_one)[0]
+
+    store = ScanStore(tmp_path / "recent.sqlite3")
+    store.save(pack_one, (), "docs")
+    latest_one = store.save(pack_one, (finding,), "docs")
+    latest_two = store.save(pack_two, (), "repo")
+
+    recent = store.recent_scans()
+    assert [(item["id"], item["mode"], item["finding_count"], item["document_count"]) for item in recent] == [
+        (latest_two.id, "repo", 0, 1),
+        (latest_one.id, "docs", 1, 1),
+    ]

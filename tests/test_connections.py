@@ -115,3 +115,20 @@ def test_local_input_change_requires_preview(client, tmp_path, route, monkeypatc
     note.write_text("new content")
     monkeypatch.setattr(app, "audit", lambda pack: pytest.fail("Unexpected analysis"))
     assert client.post(route, json=source | {"fingerprint": preview["fingerprint"]}).status_code == 409
+
+
+def test_home_view_and_recent_scans_endpoint(client, tmp_path):
+    html = client.get("/").text
+    assert 'id="home-open"' in html
+    assert 'id="home-view"' in html
+    assert 'id="home-hooks"' in html
+    assert 'id="home-recent"' in html
+
+    root = tmp_path / "sample"
+    root.mkdir()
+    (root / "notes.txt").write_text("alpha")
+    analyzed = client.post("/api/analyze", json={"path": str(root), "mode": "docs"}).json()
+    recent = client.get("/api/recent").json()["scans"]
+    assert len(recent) == 1
+    assert recent[0]["id"] == analyzed["scan_id"]
+    assert recent[0]["finding_count"] == len(analyzed["findings"])

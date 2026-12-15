@@ -28,6 +28,10 @@ Returns `queued`, `running`, `completed`, `failed`, or `cancelled`. Completed jo
 
 Requests cancellation. Queued jobs stop before analysis. Running jobs are marked cancelled when the worker returns and their results are not persisted.
 
+## `GET /api/recent`
+
+Returns the latest saved scan summary per scanned source and mode for the workspace home view.
+
 ## `POST /api/history`
 
 Returns persisted scan summaries for a path and mode.

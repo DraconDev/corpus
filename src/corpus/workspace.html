@@ -167,7 +167,7 @@ mark{background:#144743;color:#adfff5}
 .home-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .home-group{display:flex;flex-direction:column;gap:8px}
 .home-list{display:flex;flex-direction:column;gap:8px}
-.home-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #243039;border-radius:8px;background:#0c1318;text-align:left;width:100%;height:auto}
+.home-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:10px 12px;border:1px solid #243039;border-radius:8px;background:#0c1318;text-align:left;width:100%;height:auto}
 button.home-row{justify-content:space-between;font-weight:500}
 button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 .home-row-copy{min-width:0;display:grid;gap:2px}
@@ -302,7 +302,7 @@ async function api(path,data){
 }
 function lock(value){
   busy=value
-  for(const button of document.querySelectorAll('aside button,#local'))button.disabled=value
+  for(const button of document.querySelectorAll('aside button,#local,#home-open'))button.disabled=value
   $('analyze').title=$('notice').textContent
   $('analyze').disabled=value||!pack?.documents.length||'__SAVANT_PILL__'==='Needs setup'
 }
@@ -520,7 +520,8 @@ async function renderHomeRecent(){
       row.onclick=()=>{
         if(cloudModes[scan.mode]){
           setup(scan.mode)
-          $('path').value=scan.root.replace(new RegExp('^'+scan.mode+'://'),'')
+          const prefix=scan.mode+'://'
+          $('path').value=scan.root.startsWith(prefix)?scan.root.slice(prefix.length):scan.root
           return
         }
         samples.custom={path:scan.root,mode:scan.mode}
