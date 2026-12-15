@@ -122,12 +122,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def fetch(request, limit=8_000_000):
+def fetch(request, limit=8_000_000, timeout=30):
     cert = os.getenv("SSL_CERT_FILE") or "/etc/ssl/certs/ca-certificates.crt"
     context = ssl.create_default_context(cafile=cert if Path(cert).is_file() else None)
     opener = urllib.request.build_opener(NoRedirect(), urllib.request.HTTPSHandler(context=context))
     try:
-        with opener.open(request, timeout=30) as response:
+        with opener.open(request, timeout=timeout) as response:
             data = response.read(limit + 1)
     except urllib.error.HTTPError as exc:
         raise ValueError(f"Provider returned HTTP {exc.code}. Check access and sign in again.") from exc
