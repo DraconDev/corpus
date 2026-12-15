@@ -1,0 +1,459 @@
+use axum::body::Body;
+use axum::http::{header, Method, Request, StatusCode};
+use axum::routing::get;
+use axum::{Json, Router};
+use base64::Engine;
+use corpus::analysis::{analyze_with_savant, fixture_findings, parse_findings};
+use corpus::oauth::{authorize_url, find_provider, ConnectionStore};
+use corpus::packer::{combine_packs, pack_directory};
+use corpus::server::{router, AppState};
+use corpus::storage::{compare_documents, compare_findings, ProjectSource, ScanStore};
+use http_body_util::BodyExt;
+use serde_json::{json, Value};
+use std::collections::HashSet;
+use std::fs;
+use std::io::Write;
+use std::path::PathBuf;
+use std::sync::Mutex;
+use tower::ServiceExt;
+use zip::write::SimpleFileOptions;
+use zip::ZipWriter;
+
+static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+fn temp_dir(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("corpus-rust-test-{name}-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+async fn body_json(resp: axum::response::Response) -> Value {
+    let bytes = resp.into_body().collect().await.unwrap().to_bytes();
+    serde_json::from_slice(&bytes).unwrap()
+}
+
+fn make_state(dir: &std::path::Path) -> AppState {
+    let store = ScanStore::new(Some(dir.join("scans.sqlite3"))).unwrap();
+    let conns = ConnectionStore::new(Some(dir.join("connections.json")));
+    AppState::new(store, conns).unwrap()
+}
+
+fn req_get(uri: &str) -> Request<Body> {
+    Request::builder()
+        .method(Method::GET)
+        .uri(uri)
+        .header(header::HOST, "127.0.0.1:8787")
+        .header("x-corpus", "workspace")
+        .body(Body::empty())
+        .unwrap()
+}
+
+fn req_json(method: Method, uri: &str, payload: Value) -> Request<Body> {
+    Request::builder()
+        .method(method)
+        .uri(uri)
+        .header(header::HOST, "127.0.0.1:8787")
+        .header(header::ORIGIN, "http://127.0.0.1:8787")
+        .header(header::CONTENT_TYPE, "application/json")
+        .header("x-corpus", "workspace")
+        .body(Body::from(payload.to_string()))
+        .unwrap()
+}
+
+#[test]
+fn test_pack_directory_deterministic_and_excludes_artifacts() {
+    let dir = temp_dir("pack");
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::write(dir.join("src/main.py"), "print('ok')\n").unwrap();
+    fs::create_dir_all(dir.join("node_modules")).unwrap();
+    fs::write(dir.join("node_modules/junk.js"), "junk").unwrap();
+    fs::create_dir_all(dir.join(".pytest_cache")).unwrap();
+    fs::write(dir.join(".pytest_cache/cache.txt"), "cache").unwrap();
+    fs::create_dir_all(dir.join("pkg.egg-info")).unwrap();
+    fs::write(dir.join("pkg.egg-info/PKG-INFO"), "meta").unwrap();
+    fs::write(dir.join(".env"), "SECRET=x").unwrap();
+
+    let first = pack_directory(&dir.to_string_lossy(), "repo").unwrap();
+    let second = pack_directory(&dir.to_string_lossy(), "repo").unwrap();
+
+    assert_eq!(
+        first.documents.iter().map(|d| d.path.as_str()).collect::<Vec<_>>(),
+        vec!["src/main.py"]
+    );
+    assert_eq!(first.fingerprint, second.fingerprint);
+    assert_eq!(first.token_estimate, second.token_estimate);
+    assert!(first.ignored.contains(&"node_modules/junk.js".to_string()));
+    assert!(first.ignored.contains(&".pytest_cache/cache.txt".to_string()));
+    assert!(first.ignored.contains(&"pkg.egg-info/PKG-INFO".to_string()));
+    assert!(first.ignored.contains(&".env".to_string()));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[cfg(unix)]
+#[test]
+fn test_pack_rejects_symlinks() {
+    use std::os::unix::fs::symlink;
+    let dir = temp_dir("symlink");
+    let real_dir = dir.join("real");
+    let outside = dir.join("outside.txt");
+    fs::create_dir_all(&real_dir).unwrap();
+    fs::write(&outside, "secret").unwrap();
+    let link_file = real_dir.join("linked.txt");
+    symlink(&outside, &link_file).unwrap();
+
+    let res = pack_directory(&real_dir.to_string_lossy(), "repo").unwrap();
+    assert!(res.documents.is_empty());
+    assert_eq!(res.ignored, vec!["linked.txt".to_string()]);
+
+    let alias_dir = dir.join("alias");
+    symlink(&real_dir, &alias_dir).unwrap();
+    let err = pack_directory(&alias_dir.to_string_lossy(), "repo").unwrap_err();
+    assert!(err.contains("symlink"));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn test_mail_and_docs_and_combine_packs() {
+    let dir = temp_dir("formats");
+    let eml = "Message-ID: <one@example.test>\nSubject: Status\nFrom: a@example.test\n\n> old reply\nThe body.\n";
+    fs::write(dir.join("one.eml"), eml).unwrap();
+    fs::write(dir.join("copy.eml"), eml).unwrap();
+
+    let mail = pack_directory(&dir.to_string_lossy(), "mail").unwrap();
+    assert_eq!(mail.documents.len(), 1);
+    assert_eq!(mail.documents[0].source_type, "mail");
+    assert!(mail.documents[0].content.contains("Subject: Status"));
+    assert!(!mail.documents[0].content.contains("old reply"));
+
+    // Create DOCX, PPTX, ODT, RTF, and invalid PDF in a docs folder
+    let docs_dir = temp_dir("docs-formats");
+    fs::write(docs_dir.join("bad.pdf"), b"not a pdf").unwrap();
+    fs::write(docs_dir.join("notes.rtf"), r"{\rtf1\ansi Corpus report\par Second line}").unwrap();
+
+    {
+        let file = fs::File::create(docs_dir.join("notes.docx")).unwrap();
+        let mut zip = ZipWriter::new(file);
+        zip.start_file("word/document.xml", SimpleFileOptions::default()).unwrap();
+        zip.write_all(b"<w:document xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'><w:body><w:p><w:r><w:t>Exported text</w:t></w:r></w:p></w:body></w:document>").unwrap();
+        zip.finish().unwrap();
+    }
+    {
+        let file = fs::File::create(docs_dir.join("slides.pptx")).unwrap();
+        let mut zip = ZipWriter::new(file);
+        zip.start_file("ppt/slides/slide1.xml", SimpleFileOptions::default()).unwrap();
+        zip.write_all(b"<p:sld xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main'><p:cSld><a:t>Slide title</a:t></p:cSld></p:sld>").unwrap();
+        zip.finish().unwrap();
+    }
+    {
+        let file = fs::File::create(docs_dir.join("notes.odt")).unwrap();
+        let mut zip = ZipWriter::new(file);
+        zip.start_file("content.xml", SimpleFileOptions::default()).unwrap();
+        zip.write_all(b"<office:document-content xmlns:office='urn:oasis:names:tc:opendocument:xmlns:office:1.0' xmlns:text='urn:oasis:names:tc:opendocument:xmlns:text:1.0'><office:body><office:text><text:p>Open document text</text:p></office:text></office:body></office:document-content>").unwrap();
+        zip.finish().unwrap();
+    }
+
+    let docs = pack_directory(&docs_dir.to_string_lossy(), "docs").unwrap();
+    assert!(docs.ignored.contains(&"bad.pdf".to_string()));
+    let by_path: std::collections::HashMap<_, _> = docs.documents.iter().map(|d| (d.path.as_str(), d.content.as_str())).collect();
+    assert_eq!(by_path["notes.docx"], "Exported text");
+    assert_eq!(by_path["slides.pptx"], "Slide title");
+    assert_eq!(by_path["notes.odt"], "Open document text");
+    assert_eq!(by_path["notes.rtf"], "Corpus report\nSecond line");
+
+    let combined = combine_packs("project://1", &[("mail".into(), mail), ("docs".into(), docs)], "all");
+    assert_eq!(combined.root, "project://1");
+    assert!(combined.documents.iter().any(|d| d.path.starts_with("docs/")));
+    assert!(combined.documents.iter().any(|d| d.path.starts_with("mail/")));
+
+    let _ = fs::remove_dir_all(&dir);
+    let _ = fs::remove_dir_all(&docs_dir);
+}
+
+#[test]
+fn test_parse_findings_and_demo_fixture() {
+    let raw = r#"{"findings":[{"id":"f1","severity":"high","category":"drift","summary":"Docs disagree","explanation":"Values differ","paths":["README.md"],"evidence":["README.md:3"],"confidence":"high"}]}"#;
+    let parsed = parse_findings(raw, None).unwrap();
+    assert_eq!(parsed[0].paths, vec!["README.md".to_string()]);
+
+    let allowed: HashSet<String> = ["README.md".to_string()].into_iter().collect();
+    assert!(parse_findings(r#"{"findings":[{"id":"f1","severity":"high","category":"drift","summary":"s","explanation":"e","paths":["outside.txt"],"evidence":["x"],"confidence":"high"}]}"#, Some(&allowed)).is_err());
+
+    let demo_pack = pack_directory("demo", "docs").unwrap();
+    let demo_findings = fixture_findings(&demo_pack);
+    assert_eq!(demo_findings[0].id, "fixture-port-drift");
+}
+
+#[test]
+fn test_storage_scans_and_projects_and_comparisons() {
+    let dir = temp_dir("storage");
+    let pack = pack_directory("demo", "docs").unwrap();
+    let finding = fixture_findings(&pack);
+    let store = ScanStore::new(Some(dir.join("scans.sqlite3"))).unwrap();
+
+    let saved = store.save(&pack, &finding, "docs", None).unwrap();
+    let loaded = store.latest_for_root(&pack.root, "docs").unwrap().unwrap();
+    assert_eq!(loaded.id, saved.id);
+    assert_eq!(loaded.findings, finding);
+    assert_eq!(store.recent_scans(8).unwrap().len(), 1);
+
+    let comp_f = compare_findings(Some(&finding), &[]);
+    assert_eq!(comp_f["resolved"][0]["id"], "fixture-port-drift");
+    let comp_d = compare_documents(
+        Some(&[json!({"path": "a.txt", "sha256": "old"})]),
+        &[json!({"path": "a.txt", "sha256": "new"}), json!({"path": "b.txt", "sha256": "new"})],
+    );
+    assert_eq!(comp_d["added"], json!(["b.txt"]));
+    assert_eq!(comp_d["changed"], json!(["a.txt"]));
+
+    let proj = store
+        .create_project("Acme", "Desc", &[ProjectSource { id: "".into(), label: "".into(), mode: "docs".into(), path: "demo".into() }])
+        .unwrap();
+    assert_eq!(proj.name, "Acme");
+    assert_eq!(proj.sources.len(), 1);
+    assert!(store.delete_project(proj.id).unwrap());
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[tokio::test]
+async fn test_router_serves_html_projects_jobs_security_and_browsers() {
+    let _guard = ENV_LOCK.lock().unwrap();
+    std::env::set_var("CORPUS_ANALYZER", "fixture");
+    let dir = temp_dir("router");
+    let app = router(make_state(&dir));
+
+    // HTML home page
+    let home_resp = app.clone().oneshot(req_get("/")).await.unwrap();
+    assert_eq!(home_resp.status(), StatusCode::OK);
+    let html = String::from_utf8(home_resp.into_body().collect().await.unwrap().to_bytes().to_vec()).unwrap();
+    assert!(html.contains("id=\"home-open\""));
+    assert!(html.contains("id=\"home-projects\""));
+    assert!(!html.contains("A source is a collection of files"));
+
+    // Security middleware blocks untrusted host
+    let bad_host = Request::builder()
+        .method(Method::GET)
+        .uri("/api/recent")
+        .header(header::HOST, "evil.example:8787")
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(app.clone().oneshot(bad_host).await.unwrap().status(), StatusCode::FORBIDDEN);
+
+    // Local directory browse
+    let sub = dir.join("notes");
+    fs::create_dir_all(&sub).unwrap();
+    fs::write(sub.join("a.txt"), "hello 8080\n").unwrap();
+    fs::write(sub.join("b.txt"), "hello 8081\n").unwrap();
+    let browse = body_json(
+        app.clone()
+            .oneshot(req_get(&format!("/api/fs/browse?path={}", dir.display())))
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(browse["dirs"][0]["name"], "notes");
+
+    // Project create -> preview all -> analyze -> 409 on stale fingerprint -> history & report
+    let created = body_json(
+        app.clone()
+            .oneshot(req_json(
+                Method::POST,
+                "/api/projects",
+                json!({
+                    "name": "DemoProj",
+                    "sources": [{"label": "notes", "mode": "docs", "path": sub.to_string_lossy()}]
+                }),
+            ))
+            .await
+            .unwrap(),
+    )
+    .await;
+    let pid = created["project"]["id"].as_i64().unwrap();
+
+    let preview = body_json(
+        app.clone()
+            .oneshot(req_json(Method::POST, &format!("/api/projects/{pid}/preview"), json!({"source_id": "all"})))
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(preview["documents"].as_array().unwrap().len(), 2);
+
+    // Stale fingerprint returns 409
+    let stale = app
+        .clone()
+        .oneshot(req_json(
+            Method::POST,
+            "/api/analyze",
+            json!({"path": preview["snapshot"], "mode": "all", "fingerprint": "wrong"}),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(stale.status(), StatusCode::CONFLICT);
+
+    // Background job start + poll
+    let started = body_json(
+        app.clone()
+            .oneshot(req_json(
+                Method::POST,
+                "/api/analyze/start",
+                json!({"path": preview["snapshot"], "mode": "all", "fingerprint": preview["fingerprint"]}),
+            ))
+            .await
+            .unwrap(),
+    )
+    .await;
+    let job_id = started["job_id"].as_str().unwrap().to_string();
+    let mut final_job = Value::Null;
+    for _ in 0..40 {
+        let j = body_json(app.clone().oneshot(req_get(&format!("/api/analyze/{job_id}"))).await.unwrap()).await;
+        if j["status"] == "completed" {
+            final_job = j;
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert_eq!(final_job["status"], "completed");
+    let scan_id = final_job["result"]["scan_id"].as_i64().unwrap();
+
+    // History and report work via project:// URI
+    let hist = body_json(
+        app.clone()
+            .oneshot(req_json(Method::POST, "/api/history", json!({"path": format!("project://{pid}"), "mode": "all"})))
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(hist["history"][0]["id"], scan_id);
+
+    let rep = body_json(
+        app.clone()
+            .oneshot(req_json(Method::POST, "/api/report", json!({"path": format!("project://{pid}"), "mode": "all", "scan_id": scan_id})))
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(rep["scan_id"], scan_id);
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[tokio::test]
+async fn test_oauth_cloud_and_savant_http_mocks() {
+    let _guard = ENV_LOCK.lock().unwrap();
+    let dir = temp_dir("cloud-mock");
+    let state = make_state(&dir);
+
+    // Verify ConnectionStore permissions and corrupt store preservation
+    state.connections.save("github", &json!({"access_token": "gh-tok"})).unwrap();
+    state.connections.save("google", &json!({"access_token": "gg-tok"})).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(fs::metadata(&state.connections.path).unwrap().permissions().mode() & 0o777, 0o600);
+    }
+
+    // Verify GitHub App OAuth URL omits write repo scope
+    std::env::set_var("CORPUS_GITHUB_CLIENT_ID", "id");
+    std::env::set_var("CORPUS_GITHUB_CLIENT_SECRET", "sec");
+    let url = authorize_url(find_provider("github").unwrap(), "st").unwrap();
+    assert!(!url.contains("scope="));
+
+    // Mock GitHub, Google Drive, and Savant HTTP endpoints locally
+    let mock_router = Router::new()
+        .route("/user/repos", get(|| async {
+            Json(json!([
+                {"full_name": "acme/api", "private": false, "default_branch": "main"},
+                {"full_name": "acme/docs", "private": true, "default_branch": "main"}
+            ]))
+        }))
+        .route("/repos/acme/api", get(|| async { Json(json!({"default_branch": "main"})) }))
+        .route("/repos/acme/api/git/trees/main", get(|| async {
+            Json(json!({"tree": [{"type": "blob", "path": "main.py", "mode": "100644", "sha": "s1", "size": 15}]}))
+        }))
+        .route("/repos/acme/api/git/blobs/s1", get(|| async {
+            Json(json!({"content": base64::engine::general_purpose::STANDARD.encode("PORT = 8080\n")}))
+        }))
+        .route("/repos/acme/docs", get(|| async { Json(json!({"default_branch": "main"})) }))
+        .route("/repos/acme/docs/git/trees/main", get(|| async {
+            Json(json!({"tree": [{"type": "blob", "path": "README.md", "mode": "100644", "sha": "s2", "size": 15}]}))
+        }))
+        .route("/repos/acme/docs/git/blobs/s2", get(|| async {
+            Json(json!({"content": base64::engine::general_purpose::STANDARD.encode("PORT = 8081\n")}))
+        }))
+        .route("/drive/v3/files", get(|| async {
+            Json(json!({"files": [{"id": "f1", "name": "Specs"}]}))
+        }))
+        .route("/v1/chat/completions", axum::routing::post(|| async {
+            Json(json!({
+                "model": "subq-savant-1.4",
+                "usage": {"prompt_tokens": 42},
+                "choices": [{
+                    "message": {
+                        "content": json!({"findings": [{
+                            "id": "sav-1",
+                            "severity": "high",
+                            "category": "drift",
+                            "summary": "Port mismatch",
+                            "explanation": "8080 vs 8081",
+                            "paths": ["acme/api/main.py", "acme/docs/README.md"],
+                            "evidence": ["PORT = 8080"],
+                            "confidence": "high"
+                        }]}).to_string()
+                    }
+                }]
+            }))
+        }));
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let mock_handle = tokio::spawn(async move {
+        axum::serve(listener, mock_router).await.unwrap();
+    });
+
+    let base = format!("http://{addr}");
+    std::env::set_var("CORPUS_GITHUB_API", &base);
+    std::env::set_var("CORPUS_DRIVE_API", &base);
+    std::env::set_var("CORPUS_ANALYZER", "");
+    std::env::set_var("SUBQ_API_KEY", "test-key");
+    std::env::set_var("SUBQ_API_URL", format!("{base}/v1/chat/completions"));
+
+    let app = router(state.clone());
+    let repos = body_json(app.clone().oneshot(req_get("/api/github/repos")).await.unwrap()).await;
+    assert_eq!(repos["repos"].as_array().unwrap().len(), 2);
+
+    let folders = body_json(app.clone().oneshot(req_get("/api/drive/folders")).await.unwrap()).await;
+    assert_eq!(folders["folders"][0]["name"], "Specs");
+
+    // Entire GitHub (*) preview + Savant analyze
+    let preview = body_json(
+        app.clone()
+            .oneshot(req_json(Method::POST, "/api/cloud/preview", json!({"path": "*", "mode": "github"})))
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(preview["root"], "github://*");
+
+    let analyzed = body_json(
+        app.clone()
+            .oneshot(req_json(Method::POST, "/api/analyze", json!({"path": preview["snapshot"], "mode": "github"})))
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(analyzed["findings"][0]["id"], "sav-1");
+    assert_eq!(analyzed["usage"]["prompt_tokens"], 42);
+
+    // Unreadable connection store returns 503 and preserves bytes
+    fs::write(&state.connections.path, "{").unwrap();
+    assert_eq!(
+        app.clone().oneshot(req_get("/api/connections")).await.unwrap().status(),
+        StatusCode::SERVICE_UNAVAILABLE
+    );
+    assert_eq!(fs::read_to_string(&state.connections.path).unwrap(), "{");
+
+    mock_handle.abort();
+    let _ = fs::remove_dir_all(&dir);
+}
