@@ -7,3 +7,9 @@ publish = false
 [[bin]]
 name = "corpus-launcher"
 path = "src/main.rs"
+
+# Some environments define `cargo r` as an alias that targets the `eve`
+# binary. Keep that shorthand working alongside the explicit launcher name.
+[[bin]]
+name = "eve"
+path = "src/main.rs"
