@@ -204,15 +204,18 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 .danger:hover:enabled{background:#2d161b;border-color:#84414a}
 .picker-box{display:grid;gap:8px;margin:10px 0;padding:10px 12px;border:1px solid #26343d;border-radius:10px;background:#0c1318}
 .picker-box small{color:var(--muted)}
-#setup{width:min(660px,95%)}
-.source-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
-.source-tabs button{height:38px;font-size:12px;gap:7px;background:#0e161c;border-color:#29363f;color:#b8c7d0}
+#setup{width:min(660px,95%);padding:18px 20px;max-height:92dvh;overflow:auto}
+#setup .bar{margin-bottom:10px}
+#setup label{margin:10px 0;gap:6px}
+#setup .primary{margin-top:12px}
+.source-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.source-tabs button{height:36px;font-size:12px;gap:7px;background:#0e161c;border-color:#29363f;color:#b8c7d0}
 .source-tabs button.active{background:#122829;border-color:var(--teal);color:var(--teal-bright)}
 .source-tabs .dot{width:7px;height:7px;border-radius:50%;background:#475863;flex:none}
 .source-tabs .dot.on{background:var(--teal);box-shadow:0 0 8px #2dd4bf88}
 .picker-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .picker-path{font:12px ui-monospace,monospace;color:#b6c8d0;overflow-wrap:anywhere;flex:1;min-width:140px}
-.picker-list{display:flex;flex-direction:column;gap:4px;max-height:190px;overflow:auto;padding-right:2px}
+.picker-list{display:flex;flex-direction:column;gap:4px;max-height:140px;overflow:auto;padding-right:2px}
 .picker-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid #202c34;border-radius:7px;background:#10181f}
 .picker-item:hover{border-color:#354a54;background:#142028}
 .picker-item.selected{border-color:var(--teal);background:#112627}
@@ -349,7 +352,7 @@ button.home-row:hover:enabled{background:#142028;border-color:#3a5661}
 <label id="source-label-wrap" hidden>Label (optional)<input id="source-label" placeholder="e.g. Backend repo" autocomplete="off"></label>
 <div id="staged-wrap" class="picker-box" hidden><small>Queued to add</small><div class="staged-list" id="staged-list"></div></div>
 <small id="source-hint">Preview reads files locally. Documents mode extracts PDF, DOCX, PPTX, ODT and RTF. Mixed mode also includes EML and MBOX mail.</small>
-<button type="button" id="accounts" hidden>Manage accounts</button><button class="primary" id="preview">Preview files</button></form></dialog>
+<button class="primary" id="preview">Preview files</button></form></dialog>
 <dialog id="connections" aria-labelledby="connect-title">
 <div class="bar"><h2 id="connect-title">Connections</h2><button data-close>Close</button></div>
 <p id="connection-status">Local folders work without an account. Cloud connections use your provider's OAuth page.</p>
@@ -1002,11 +1005,13 @@ function renderGithubList(){
 $('github-filter').oninput=renderGithubList
 async function loadGithubPicker(){
   $('github-connect-btn').hidden=true
+  $('github-filter').hidden=true
   $('github-picker-status').textContent='Loading your GitHub repositories…'
   $('github-list').replaceChildren()
   try{
     const {repos}=await api('github/repos')
     cachedRepos=repos
+    $('github-filter').hidden=!repos.length
     $('github-picker-status').textContent=repos.length?'Click a repository to select it, or enter owner/repository below:':'No accessible repositories returned; enter owner/repository below.'
     renderGithubList()
   }catch{
@@ -1047,11 +1052,13 @@ function renderDriveList(){
 $('drive-filter').oninput=renderDriveList
 async function loadDrivePicker(){
   $('drive-connect-btn').hidden=true
+  $('drive-filter').hidden=true
   $('drive-picker-status').textContent='Loading your Google Drive folders…'
   $('drive-list').replaceChildren()
   try{
     const {folders}=await api('drive/folders')
     cachedFolders=folders
+    $('drive-filter').hidden=!folders.length
     $('drive-picker-status').textContent=folders.length?'Click a Drive folder to select it, or paste a Folder ID below:':'No Drive folders found; paste a Folder ID below.'
     renderDriveList()
   }catch{
@@ -1096,7 +1103,6 @@ function updateMode(){
   $('path').value=''
   $('source-label').value=''
   $('source-hint').textContent=config?config[2]:localHint
-  $('accounts').hidden=!config
   if(kind==='local')loadLocalBrowser(currentBrowsePath)
   if(kind==='github')loadGithubPicker()
   if(kind==='drive')loadDrivePicker()
@@ -1142,7 +1148,6 @@ function setup(mode,projectId=null){
 }
 $('new').onclick=()=>setup('mixed')
 $('connections-open').onclick=()=>$('connections').showModal()
-$('accounts').onclick=()=>{$('setup').close();$('connections-open').click()}
 $('local').onclick=()=>setup('mixed',targetProjectId)
 async function refreshConnections(){
   const list=$('provider-list')
