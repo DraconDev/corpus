@@ -218,30 +218,44 @@ button.home-row:hover:enabled{background:#101c24;border-color:#2d5a5c}
 .danger:hover:enabled{background:#2d161b;border-color:#84414a}
 .picker-box{display:grid;gap:8px;margin:10px 0;padding:10px 12px;border:1px solid #26343d;border-radius:10px;background:#0c1318}
 .picker-box small{color:var(--muted)}
-#setup{width:min(660px,95%);padding:18px 20px;max-height:92dvh;overflow:auto}
-#setup .bar{margin-bottom:10px}
-#setup label{margin:10px 0;gap:6px}
-#setup .primary{margin-top:12px}
-.source-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
-.source-tabs button{height:36px;font-size:12px;gap:7px;background:#0e161c;border-color:#29363f;color:#b8c7d0}
-.source-tabs button.active{background:#122829;border-color:var(--teal);color:var(--teal-bright)}
+#setup{width:min(1080px,94vw);height:min(760px,88dvh);padding:20px 24px;overflow:hidden}
+#setup-form{display:flex;flex-direction:column;height:100%;min-height:0;gap:12px}
+#setup .bar{margin-bottom:0;flex:none}
+#setup label{margin:0;gap:6px}
+#setup .primary{margin-top:auto}
+.source-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0;flex:none}
+.source-tabs button{height:40px;font-size:13px;gap:8px;background:#0b1218;border-color:#22303b;color:#b8c7d0}
+.source-tabs button.active{background:#10292a;border-color:var(--teal);color:var(--teal-bright);box-shadow:inset 0 1px 0 rgba(94,234,212,.14)}
 .source-tabs .dot{width:7px;height:7px;border-radius:50%;background:#475863;flex:none}
-.source-tabs .dot.on{background:var(--teal);box-shadow:0 0 8px #2dd4bf88}
-.picker-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.source-tabs .dot.on{background:var(--teal);box-shadow:0 0 8px #2dd4bfaa}
+.picker-layout{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;flex:1;min-height:0}
+.picker-main{display:flex;flex-direction:column;min-height:0;gap:10px}
+.picker-side{display:flex;flex-direction:column;min-height:0;gap:12px;padding:14px 16px;border:1px solid #1e2c36;border-radius:12px;background:#0a1016;overflow:auto}
+.picker-box{display:flex;flex-direction:column;gap:10px;margin:0;padding:14px;border:1px solid #1e2c36;border-radius:12px;background:#0a1016;flex:1;min-height:0}
+.picker-box small{color:var(--muted)}
+.picker-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex:none}
 .picker-path{font:12px ui-monospace,monospace;color:#b6c8d0;overflow-wrap:anywhere;flex:1;min-width:140px}
-.picker-list{display:flex;flex-direction:column;gap:4px;max-height:140px;overflow:auto;padding-right:2px}
-.picker-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid #202c34;border-radius:7px;background:#10181f}
-.picker-item:hover{border-color:#354a54;background:#142028}
-.picker-item.selected{border-color:var(--teal);background:#112627}
-.picker-item-main{display:flex;align-items:center;gap:8px;min-width:0;flex:1;background:none;border:0;height:auto;padding:0;justify-content:flex-start;text-align:left;font-weight:500;color:#dce7ec}
+.picker-list{display:flex;flex-direction:column;gap:5px;flex:1;min-height:180px;overflow:auto;padding-right:4px}
+.picker-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border:1px solid #1c2832;border-radius:8px;background:#0e161e;flex:none}
+.picker-item:hover{border-color:#2e4a54;background:#121e27}
+.picker-item.selected{border-color:var(--teal);background:#102527}
+.picker-item-main{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1;background:none;border:0;height:auto;padding:0;text-align:left;font-weight:500;color:#dce7ec}
+.picker-item-row{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
 .picker-item-main:hover:enabled{background:none;border-color:transparent;color:white}
 .picker-item-main span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .picker-item-actions{display:flex;gap:6px;flex:none}
-.picker-item-actions button,.picker-toolbar button{height:28px;padding:0 10px;font-size:12px}
-.staged-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.picker-item-actions button,.picker-toolbar button{height:29px;padding:0 11px;font-size:12px}
+.all-github-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 13px;border:1px solid #214e4d;border-radius:10px;background:linear-gradient(125deg,#0f2225,#0b141a);flex:none}
+.all-github-card strong{color:var(--teal-bright);font-size:13px;display:block;text-transform:none}
+.all-github-card small{display:block;margin-top:2px}
+.context-note{padding:11px 12px;border-radius:9px;border:1px solid #1d393b;background:#0c181d;font-size:12px;color:#a9c4c9;line-height:1.5}
+.context-note b{color:var(--teal-bright)}
+.staged-box{display:flex;flex-direction:column;gap:8px;flex:1;min-height:90px;overflow:auto;padding:10px 12px;border:1px solid #1b2732;border-radius:10px;background:#080d12}
+.staged-list{display:flex;gap:6px;flex-wrap:wrap;align-content:flex-start}
 .path-row{display:flex;gap:8px;align-items:center}
 .path-row input{flex:1}
 .path-row button{height:37px;flex:none}
+@media(max-width:840px){#setup{height:92dvh;overflow:auto}#setup-form{height:auto}.picker-layout{grid-template-columns:1fr}.picker-list{max-height:240px}}
 @media(max-width:650px){.source-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:960px){.home-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.home-samples-grid{grid-template-columns:1fr}}
@@ -357,6 +371,8 @@ button.home-row:hover:enabled{background:#101c24;border-color:#2d5a5c}
 <button type="button" data-kind="drive"><span class="dot" id="tab-dot-drive"></span>Google Drive</button>
 <button type="button" data-kind="gmail"><span class="dot" id="tab-dot-gmail"></span>Gmail</button>
 </div>
+<div class="picker-layout">
+<div class="picker-main">
 <div id="panel-local" class="picker-box">
 <div class="mode-chips" id="local-mode-chips"><button type="button" data-local-mode="mixed">Mixed folder</button><button type="button" data-local-mode="repo">Repository</button><button type="button" data-local-mode="docs">Documents</button><button type="button" data-local-mode="mail">Mail export</button></div>
 <div class="mode-chips" id="fs-bookmarks"></div>
@@ -364,25 +380,36 @@ button.home-row:hover:enabled{background:#101c24;border-color:#2d5a5c}
 <div class="picker-list" id="fs-dirs"></div>
 </div>
 <div id="panel-github" class="picker-box" hidden>
-<div class="picker-toolbar"><input id="github-filter" type="search" placeholder="Filter GitHub repositories…" aria-label="Filter GitHub repositories" style="flex:1;height:32px"><button type="button" id="github-connect-btn" hidden>Connect GitHub</button></div>
+<div class="all-github-card" id="github-all-card">
+<div><strong>Entire GitHub account (*)</strong><small>Packs accessible repositories in one pass up to Savant's ~4M context budget.</small></div>
+<div class="picker-item-actions"><button type="button" id="github-select-all">Use all (*)</button><button type="button" id="github-queue-all" hidden>+ Queue all repos</button></div>
+</div>
+<div class="picker-toolbar"><input id="github-filter" type="search" placeholder="Filter GitHub repositories…" aria-label="Filter GitHub repositories" style="flex:1;height:33px"><button type="button" id="github-connect-btn" hidden>Connect GitHub</button></div>
 <small id="github-picker-status">Loading your GitHub repositories…</small>
 <div class="picker-list" id="github-list"></div>
 </div>
 <div id="panel-drive" class="picker-box" hidden>
-<div class="picker-toolbar"><input id="drive-filter" type="search" placeholder="Filter Drive folders…" aria-label="Filter Drive folders" style="flex:1;height:32px"><button type="button" id="drive-connect-btn" hidden>Connect Google</button></div>
+<div class="picker-toolbar"><input id="drive-filter" type="search" placeholder="Filter Drive folders…" aria-label="Filter Drive folders" style="flex:1;height:33px"><button type="button" id="drive-connect-btn" hidden>Connect Google</button></div>
 <small id="drive-picker-status">Loading your Drive folders…</small>
 <div class="picker-list" id="drive-list"></div>
 </div>
 <div id="panel-gmail" class="picker-box" hidden>
 <div class="picker-toolbar"><small id="gmail-picker-status">Pick a search preset or enter a Gmail query below.</small><button type="button" id="gmail-connect-btn" hidden>Connect Google</button></div>
-<div class="mode-chips" id="gmail-presets"><button type="button" data-q="newer_than:30d">Last 30 days</button><button type="button" data-q="is:unread newer_than:14d">Unread (14d)</button><button type="button" data-q="in:inbox newer_than:7d">Inbox (7d)</button></div>
+<div class="mode-chips" id="gmail-presets"><button type="button" data-q="newer_than:30d">Last 30 days</button><button type="button" data-q="is:unread newer_than:14d">Unread (14d)</button><button type="button" data-q="in:inbox newer_than:7d">Inbox (7d)</button><button type="button" data-q="from:me newer_than:30d">Sent (30d)</button></div>
+<small>Supports standard Gmail operators like <code>from:</code>, <code>subject:</code>, <code>label:</code>, and <code>newer_than:</code>.</small>
 </div>
+</div>
+<div class="picker-side">
 <label><span id="path-label">Source directory</span><div class="path-row"><input id="path" placeholder="/path/to/folder" autocomplete="off"><button type="button" id="stage-current" hidden>+ Queue</button></div></label>
 <label id="source-label-wrap" hidden>Label (optional)<input id="source-label" placeholder="e.g. Backend repo" autocomplete="off"></label>
-<div id="staged-wrap" class="picker-box" hidden><small>Queued to add</small><div class="staged-list" id="staged-list"></div></div>
-<div id="setup-error" class="form-error" hidden></div>
 <small id="source-hint">Preview reads files locally. Documents mode extracts PDF, DOCX, PPTX, ODT and RTF. Mixed mode also includes EML and MBOX mail.</small>
-<button type="submit" class="primary" id="preview">Preview files</button></form></dialog>
+<div class="context-note"><b>Savant 4M context · single pass</b><br>Corpus packs selected files whole with no chunking. If entire GitHub (<code>*</code>) exceeds ~3.5M tokens, trailing files are listed under ignored.</div>
+<div id="staged-wrap" class="staged-box" hidden><small id="staged-heading">Queued to add</small><div class="staged-list" id="staged-list"></div></div>
+<div id="setup-error" class="form-error" hidden></div>
+<button type="submit" class="primary" id="preview">Preview files</button>
+</div>
+</div>
+</form></dialog>
 <dialog id="connections" aria-labelledby="connect-title">
 <div class="bar"><h2 id="connect-title">Connections</h2><button data-close>Close</button></div>
 <p id="connection-status">Local folders work without an account. Cloud connections use your provider's OAuth page.</p>
@@ -876,9 +903,9 @@ async function openProject(project,sourceId='all'){
     $('subtitle').textContent=sourceId==='all'?'Combined view across all sources attached to this project.':'Focused view on '+currentSource.label+'. Switch to All sources to audit everything together.'
     $('report-source').textContent=activeProject.name+(sourceId==='all'?' · All':' · '+currentSource.label)
     $('stats').replaceChildren()
-    for(const [value,label] of [[data.documents.length,'files'],[data.token_estimate,'est. tokens'],[data.ignored.length,'ignored']]){
+    for(const [value,label] of [[data.documents.length,'files'],[data.token_estimate,'est. tokens'],[Math.min(100,Math.round(data.token_estimate/40000*10)/10)+'%','of 4M context'],[data.ignored.length,'ignored']]){
       const span=add($('stats'),'span','')
-      add(span,'b',value.toLocaleString())
+      add(span,'b',typeof value==='number'?value.toLocaleString():value)
       span.append(label)
     }
     $('total').textContent=data.documents.length
@@ -923,9 +950,9 @@ async function preview(id){
     $('report-source').textContent=$('title').textContent
     $('location').textContent=data.root
     $('stats').replaceChildren()
-    for(const [value,label] of [[data.documents.length,'files'],[data.token_estimate,'est. tokens'],[data.ignored.length,'ignored']]){
+    for(const [value,label] of [[data.documents.length,'files'],[data.token_estimate,'est. tokens'],[Math.min(100,Math.round(data.token_estimate/40000*10)/10)+'%','of 4M context'],[data.ignored.length,'ignored']]){
       const span=add($('stats'),'span','')
-      add(span,'b',value.toLocaleString())
+      add(span,'b',typeof value==='number'?value.toLocaleString():value)
       span.append(label)
     }
     $('total').textContent=data.documents.length
@@ -946,7 +973,7 @@ async function preview(id){
 }
 for(const id of ['ops','mega','demo','atlas','custom'])$(id).onclick=()=>preview(id)
 const cloudModes={
-  github:['GitHub repository','owner/repository','Up to 100 eligible files on the default branch.'],
+  github:['GitHub repository','owner/repository or *','Up to 400 eligible files per repository, or * for your entire GitHub account within Savant’s 4M context budget.'],
   gmail:['Gmail search','from:team@example.com newer_than:30d','Up to 50 matching messages.'],
   drive:['Google Drive folder','Folder ID from the Drive URL','Google Docs and text files among the first 50 direct children.']
 }
@@ -967,8 +994,12 @@ function updateSubmitLabel(){
 }
 function renderStaged(){
   const wrap=$('staged-wrap'), box=$('staged-list')
-  wrap.hidden=!targetProjectId||!stagedSources.length
+  wrap.hidden=!targetProjectId
+  $('staged-heading').textContent=stagedSources.length?'Queued to add ('+stagedSources.length+')':'Queue (optional)'
   box.replaceChildren()
+  if(!stagedSources.length){
+    add(box,'small','Click + Queue on folders or repositories to add multiple sources at once.')
+  }
   stagedSources.forEach((item,idx)=>{
     const chip=add(box,'div','','scope-chip active')
     add(chip,'span',(modeNames[item.mode]||item.mode)+': '+item.label)
@@ -1025,8 +1056,9 @@ async function loadLocalBrowser(path=''){
       const row=add(dirs,'div','','picker-item'+($('path').value===dir.path?' selected':''))
       const main=add(row,'button','','picker-item-main')
       main.type='button'
-      main.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3z"/></svg>'
-      add(main,'span',dir.name)
+      const line=add(main,'div','','picker-item-row')
+      line.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3z"/></svg>'
+      add(line,'span',dir.name)
       main.onclick=()=>loadLocalBrowser(dir.path)
       const actions=add(row,'div','','picker-item-actions')
       const pick=add(actions,'button',targetProjectId?'+ Queue':'Use')
@@ -1049,7 +1081,12 @@ function renderGithubList(){
   const q=$('github-filter').value.toLowerCase().trim()
   const list=$('github-list')
   list.replaceChildren()
-  const visible=cachedRepos.filter(r=>!q||r.full_name.toLowerCase().includes(q))
+  const visible=cachedRepos.filter(r=>!q||r.full_name.toLowerCase().includes(q)||(r.description||'').toLowerCase().includes(q))
+  $('github-queue-all').hidden=!targetProjectId||!visible.length
+  $('github-queue-all').textContent='+ Queue '+visible.length+' repos'
+  $('github-queue-all').onclick=()=>{
+    for(const repo of visible)stageSource('github',repo.full_name,repo.full_name)
+  }
   if(!visible.length){
     add(list,'small',cachedRepos.length?'No matching repositories.':'')
     return
@@ -1058,8 +1095,10 @@ function renderGithubList(){
     const row=add(list,'div','','picker-item'+($('path').value===repo.full_name?' selected':''))
     const main=add(row,'button','','picker-item-main')
     main.type='button'
-    add(main,'span',repo.full_name)
-    add(row,'small',repo.private?'private':'public')
+    const line=add(main,'div','','picker-item-row')
+    add(line,'span',repo.full_name)
+    add(line,'small',repo.private?'private':'public')
+    if(repo.description)add(main,'small',repo.description)
     main.onclick=()=>{
       $('path').value=repo.full_name
       if(targetProjectId)$('source-label').value=repo.full_name
@@ -1074,20 +1113,33 @@ function renderGithubList(){
     }
   }
 }
+$('github-select-all').onclick=()=>{
+  $('mode').value='github'
+  if(targetProjectId){
+    stageSource('github','*','All GitHub repos')
+    return
+  }
+  $('path').value='*'
+  updateSubmitLabel()
+}
 $('github-filter').oninput=renderGithubList
 async function loadGithubPicker(){
   $('github-connect-btn').hidden=true
   $('github-filter').hidden=true
+  $('github-queue-all').hidden=true
+  $('github-select-all').textContent=targetProjectId?'+ Queue all (*)':'Use all (*)'
   $('github-picker-status').textContent='Loading your GitHub repositories…'
   $('github-list').replaceChildren()
   try{
     const {repos}=await api('github/repos')
     cachedRepos=repos
+    $('github-all-card').hidden=false
     $('github-filter').hidden=!repos.length
-    $('github-picker-status').textContent=repos.length?'Click a repository to select it, or enter owner/repository below:':'No accessible repositories returned; enter owner/repository below.'
+    $('github-picker-status').textContent=repos.length?repos.length+' accessible repositories · click one to select, or queue all above:':'No accessible repositories returned; enter owner/repository below.'
     renderGithubList()
   }catch{
     cachedRepos=[]
+    $('github-all-card').hidden=true
     $('github-picker-status').textContent='GitHub is not connected. Connect to browse repositories, or enter owner/repository below.'
     $('github-connect-btn').hidden=false
   }
