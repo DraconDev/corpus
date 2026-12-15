@@ -819,7 +819,7 @@ function renderProjectBar(){
     }
   }
 }
-$('project-add-source').onclick=()=>{if(activeProject)setup('github',activeProject.id)}
+$('project-add-source').onclick=()=>{if(activeProject)setup('mixed',activeProject.id)}
 $('project-delete').onclick=async()=>{
   if(!activeProject||busy)return
   await api('projects/'+activeProject.id,undefined,'DELETE')
@@ -1206,6 +1206,9 @@ $('stage-current').onclick=()=>{
 function setup(mode,projectId=null){
   targetProjectId=projectId
   stagedSources=[]
+  $('setup-error').hidden=true
+  $('setup-error').textContent=''
+  $('preview').disabled=false
   const target=projectId?projects.find(p=>p.id===projectId):null
   $('setup-title').textContent=target?'Add sources to '+target.name:'Quick scan'
   $('setup-subtitle').textContent=target?'Browse local folders, GitHub repos, Google Drive, or Gmail and queue one or more sources.':'Preview a folder or connected source without creating a project.'
