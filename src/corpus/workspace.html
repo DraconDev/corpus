@@ -161,21 +161,18 @@ mark{background:#144743;color:#adfff5}
 #accounts{margin-top:12px}
 #workspace-view{display:flex;flex-direction:column;gap:16px;flex:1;min-height:0}
 #home-view{display:flex;flex-direction:column;gap:16px}
-.home-hero{padding:22px 24px;background:radial-gradient(520px 200px at 0% 0%,rgba(45,212,191,.14),transparent 70%),linear-gradient(135deg,#101a21 0%,#0b1218 58%,#0d1b20 100%);border-color:#20363f}
-.home-hero-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.home-hero h1{font-size:clamp(24px,2.2vw,32px);letter-spacing:-.03em;margin:8px 0 6px}
-.home-hero-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px}
-.home-actions{display:flex;gap:10px;flex-wrap:wrap}
-.hub-metrics{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.hub-metrics b{color:#eef5f7;font-size:14px;margin-right:5px}
-.home-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.hub-strip{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 22px;border:1px solid #20363f;border-radius:14px;background:radial-gradient(520px 200px at 0% 0%,rgba(45,212,191,.14),transparent 70%),linear-gradient(135deg,#101a21 0%,#0b1218 58%,#0d1b20 100%)}
+.hub-strip-copy{min-width:0;max-width:66ch;display:grid;gap:6px}
+.hub-strip-copy h1{font-size:clamp(22px,2vw,28px);letter-spacing:-.03em;margin:0}
+.hub-strip-copy p{margin:0}
+.hub-strip-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.home-actions{display:flex;gap:8px;flex-wrap:wrap}
+.home-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}
 .home-col{display:flex;flex-direction:column;gap:16px;min-width:0}
-.home-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 10px 28px #00000024}
+.home-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 10px 28px #00000024}
 .home-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .home-card-head button{height:30px;padding:0 11px;font-size:12px}
-.home-group{display:flex;flex-direction:column;gap:8px}
 .home-list{display:flex;flex-direction:column;gap:8px}
-.home-samples-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .home-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 12px;border:1px solid #1b2833;border-radius:10px;background:#0a1016;text-align:left;width:100%;height:auto;transition:border-color .16s,background .16s}
 .home-row.engine-row{border-color:#1f4847;background:linear-gradient(120deg,#0c171b,#0a1218)}
 button.home-row{justify-content:space-between;font-weight:500}
@@ -192,8 +189,12 @@ button.home-row:hover:enabled{background:#101c24;border-color:#2d5a5c}
 .source-badge{font-size:11px;padding:2px 7px;border-radius:6px;background:#131f27;border:1px solid #22323e;color:#b7cbd4}
 .hook-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4a5d68;margin-right:7px}
 .hook-dot.on{background:var(--teal);box-shadow:0 0 8px #2dd4bfaa}
-.compact-hooks{display:flex;gap:6px;flex-wrap:wrap}
-.compact-hooks button{height:30px;padding:0 10px;font-size:12px;background:#0a1117;border-color:#1c2934;color:#9eb0bb}
+aside .sidebar-more{margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+aside .sidebar-more summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:6px 10px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;cursor:pointer}
+aside .sidebar-more summary::after{content:'▸';font-size:11px;transition:transform .15s}
+aside .sidebar-more[open] summary::after{transform:rotate(90deg)}
+aside .sidebar-more summary::-webkit-details-marker{display:none}
+aside .sidebar-more #sources{margin-top:4px}
 .form-error{padding:9px 12px;border-radius:8px;background:#2b1418;border:1px solid #6b2e37;color:#ffb4bd;font-size:12px;margin:8px 0}
 .mode-chips{display:flex;gap:8px;flex-wrap:wrap}
 .mode-chips button{height:31px;padding:0 11px;font-size:12px}
@@ -257,8 +258,8 @@ button.home-row:hover:enabled{background:#101c24;border-color:#2d5a5c}
 .path-row button{height:37px;flex:none}
 @media(max-width:840px){#setup{height:92dvh;overflow:auto}#setup-form{height:auto}.picker-layout{grid-template-columns:1fr}.picker-list{max-height:240px}}
 @media(max-width:650px){.source-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:960px){.home-grid{grid-template-columns:1fr}}
-@media(max-width:650px){.home-samples-grid{grid-template-columns:1fr}}
+@media(max-width:960px){.home-grid{grid-template-columns:1fr}.hub-strip-right{align-items:flex-start}}
+@media(max-width:800px){aside .sidebar-more{width:100%;margin-top:4px}}
 </style>
 <body>
 <header>
@@ -270,48 +271,53 @@ button.home-row:hover:enabled{background:#101c24;border-color:#2d5a5c}
 <button id="new-project"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>New project</button>
 <button id="new">Quick scan</button>
 <nav aria-label="Projects" id="projects-nav"><div class="eyebrow">Projects</div><div id="project-list"></div></nav>
-<nav aria-label="Benchmarks" id="sources"><div class="eyebrow">Benchmarks</div>
+<details class="sidebar-more"><summary>Samples</summary>
+<nav aria-label="Samples" id="sources">
 <button id="ops" hidden><svg viewBox="0 0 24 24"><path d="M4 20V8m8 12V3m8 17v-8"/></svg>Settlement audit</button>
 <button id="mega" hidden><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Atlas work graph</button>
 <button id="atlas" hidden><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Atlas knowledge</button>
 <button id="demo"><svg viewBox="0 0 24 24"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Demo files</button>
 <button id="custom" hidden>Local source</button>
 </nav>
+</details>
 <nav aria-label="Reports" id="reports" hidden><div class="eyebrow">Reports</div>
 <div id="report-source"></div><div id="history"></div></nav>
 </aside>
 <section>
 <div id="home-view">
-<div class="hero home-hero">
-<div class="home-hero-head"><div class="eyebrow">Whole-corpus workspace · __ENGINE__</div><span class="pill" id="home-engine-pill">__SAVANT_STATUS__</span></div>
-<h1>One-pass audits across every source</h1>
-<p id="home-subtitle">Group GitHub repositories, Google Drive folders, Gmail threads, and local directories into projects, then scan individual sources or All together in one Savant pass.</p>
-<div class="home-hero-foot">
-<div class="home-actions"><button class="primary" id="home-new-project">+ New project</button><button id="home-scan">Quick scan</button><button id="home-connect">Connections</button></div>
-<div class="hub-metrics" id="hub-metrics"></div>
+<div class="hub-strip">
+<div class="hub-strip-copy">
+<div class="eyebrow">Connected workspace · __ENGINE__</div>
+<h1>Scan connected sources</h1>
+<p id="home-subtitle">Connect your accounts and folders to scan everything in one pass, or create a project to limit what is selected.</p>
+</div>
+<div class="hub-strip-right">
+<span class="pill" id="home-engine-pill">__SAVANT_STATUS__</span>
+<div class="home-actions">
+<button class="primary" id="home-scan-all" hidden>Scan all GitHub (*)</button>
+<button id="home-scan">Quick scan</button>
+<button id="home-new-project">+ New project</button>
+<button id="home-connect">Connections</button>
+</div>
 </div>
 </div>
 <div class="home-grid">
 <div class="home-col">
 <div class="home-card">
-<div class="home-card-head"><div><h2>Projects</h2><small>Multi-source workspaces combining GitHub, Drive, Gmail, and local files</small></div><button id="home-refresh-projects">Refresh</button></div>
-<div class="home-list" id="home-projects"></div>
-</div>
-<div class="home-card">
-<div class="home-card-head"><div><h2>Recent scans</h2><small>Latest saved audits across projects and local folders</small></div></div>
-<div class="home-list" id="home-recent"></div>
+<div class="home-card-head"><div><h2>Connected sources</h2><small>Scan a connected account or local folder directly</small></div><button id="home-refresh-hooks">Refresh</button></div>
+<div class="home-row engine-row"><div class="home-row-copy"><strong>__ENGINE__</strong><small>__SAVANT_STATUS__</small></div><span class="pill" id="home-savant-badge">__SAVANT_PILL__</span></div>
+<div class="home-list" id="home-hooks"></div>
+<div class="home-row"><div class="home-row-copy"><strong><span class="hook-dot on"></span>Local folders</strong><small>Repositories, mail exports, and documents on disk</small></div><div class="home-row-actions"><button id="home-browse-local">Browse folders</button></div></div>
 </div>
 </div>
 <div class="home-col">
 <div class="home-card">
-<div class="home-card-head"><div><h2>Connected hooks</h2><small>Analysis engine and source providers</small></div><button id="home-refresh-hooks">Refresh</button></div>
-<div class="home-row engine-row"><div class="home-row-copy"><strong>__ENGINE__</strong><small>__SAVANT_STATUS__</small></div><span class="pill" id="home-savant-badge">__SAVANT_PILL__</span></div>
-<div class="home-group"><div class="eyebrow">Active connectors</div><div class="home-list" id="home-hooks"></div></div>
-<div class="home-group" id="home-more-hooks-wrap" hidden><div class="eyebrow">Account-only integrations</div><div class="compact-hooks" id="home-more-hooks"></div></div>
+<div class="home-card-head"><div><h2>Projects</h2><small>Saved source selections limiting what is scanned</small></div><button id="home-refresh-projects">Refresh</button></div>
+<div class="home-list" id="home-projects"></div>
 </div>
 <div class="home-card">
-<div class="home-card-head"><div><h2>Benchmarks</h2><small>Built-in datasets ready to inspect</small></div></div>
-<div class="home-samples-grid" id="home-samples"></div>
+<div class="home-card-head"><div><h2>Recent scans</h2><small>Latest saved audits across projects and sources</small></div></div>
+<div class="home-list" id="home-recent"></div>
 </div>
 </div>
 </div>
@@ -621,30 +627,18 @@ function setView(mode){
   }
 }
 const modeNames={all:'All sources',github:'GitHub',drive:'Drive',gmail:'Gmail',mixed:'Mixed folder',docs:'Documents',repo:'Repository',mail:'Mail export'}
-const sampleCatalog=[
-  {id:'ops',show:ops,title:'Atlas settlement audit',meta:'Documents · 390-file benchmark'},
-  {id:'mega',show:mega,title:'Atlas work graph',meta:'Documents · Cross-linked graph'},
-  {id:'atlas',show:atlas,title:'Atlas knowledge base',meta:'Documents · 100 handbooks'},
-  {id:'demo',show:true,title:'Demo files',meta:'Documents · Port-drift sample'}
-]
 $('home-new-project').onclick=()=>openNewProject()
 $('new-project').onclick=()=>openNewProject()
 $('home-scan').onclick=()=>setup('mixed')
+$('home-browse-local').onclick=()=>setup('mixed')
 $('home-connect').onclick=()=>$('connections-open').click()
+$('home-scan-all').onclick=()=>{
+  samples.custom={path:'*',mode:'github'}
+  preview('custom')
+}
 const savantPill='__SAVANT_PILL__'
 for(const el of [$('home-engine-pill'),$('home-savant-badge')]){
-  el.classList.add(savantPill==='Needs setup'?'warn':'ok')
-}
-let hubCounts={projects:0,scans:0,hooks:0}
-function renderHubMetrics(){
-  const box=$('hub-metrics')
-  if(!box)return
-  box.replaceChildren()
-  for(const [val,label] of [[hubCounts.projects,hubCounts.projects===1?'project':'projects'],[hubCounts.hooks,hubCounts.hooks===1?'hook active':'hooks active'],[hubCounts.scans,hubCounts.scans===1?'recent scan':'recent scans']]){
-    const span=add(box,'span','')
-    add(span,'b',String(val))
-    span.append(label)
-  }
+  if(el)el.classList.add(savantPill==='Needs setup'?'warn':'ok')
 }
 function openNewProject(){
   $('project-error').hidden=true
@@ -670,18 +664,6 @@ function renderSidebarProjects(){
     btn.onclick=()=>openProject(project,'all')
   }
 }
-function renderHomeSamples(){
-  const box=$('home-samples')
-  box.replaceChildren()
-  for(const item of sampleCatalog){
-    if(!item.show)continue
-    const row=add(box,'button','','home-row')
-    const copy=add(row,'div','','home-row-copy')
-    add(copy,'strong',item.title)
-    add(copy,'small',item.meta)
-    row.onclick=()=>preview(item.id)
-  }
-}
 async function refreshProjects(){
   try{
     const data=await api('projects')
@@ -689,8 +671,6 @@ async function refreshProjects(){
   }catch{
     projects=[]
   }
-  hubCounts.projects=projects.length
-  renderHubMetrics()
   renderSidebarProjects()
   if(!$('home-view').hidden)renderHomeProjects()
 }
@@ -701,9 +681,9 @@ function renderHomeProjects(){
     const card=add(box,'div','','home-row')
     const copy=add(card,'div','','home-row-copy')
     add(copy,'strong','No projects yet')
-    add(copy,'small','Create a project to combine GitHub repos, Google Drive, Gmail, and local folders.')
+    add(copy,'small','Create a project when you want to limit a scan to specific repos, folders, or mailboxes.')
     const actions=add(card,'div','','home-row-actions')
-    add(actions,'button','+ Create project','primary').onclick=openNewProject
+    add(actions,'button','+ New project','primary').onclick=openNewProject
     return
   }
   for(const project of projects){
@@ -717,27 +697,25 @@ function renderHomeProjects(){
       }
       if(project.sources.length>5)add(badges,'span','+'+(project.sources.length-5)+' more','source-badge')
     }else{
-      add(copy,'small','No sources added yet')
+      add(copy,'small','No sources selected yet')
     }
     const scanInfo=project.last_scan?(project.last_scan.finding_count===1?'1 finding':project.last_scan.finding_count+' findings')+' · '+(project.last_scan.usage?.prompt_tokens||project.last_scan.token_estimate).toLocaleString()+' tokens':'Not scanned yet'
     add(copy,'small',scanInfo)
     const actions=add(row,'div','','home-row-actions')
     add(actions,'button','+ Source').onclick=()=>setup('mixed',project.id)
-    add(actions,'button',project.sources.length?'Open All':'Open').onclick=()=>openProject(project,'all')
+    add(actions,'button','Open').onclick=()=>openProject(project,'all')
   }
 }
 async function renderHomeRecent(){
   const box=$('home-recent')
   try{
     const {scans}=await api('recent')
-    hubCounts.scans=scans.length
-    renderHubMetrics()
     box.replaceChildren()
     if(!scans.length){
       add(box,'small','No saved scans yet.')
       return
     }
-    for(const scan of scans.slice(0,3)){
+    for(const scan of scans.slice(0,4)){
       const row=add(box,'button','','home-row')
       const copy=add(row,'div','','home-row-copy')
       let name=scan.root.split(/[\\/]/).filter(Boolean).pop()||scan.root
@@ -771,25 +749,18 @@ async function renderHomeRecent(){
   }
 }
 async function renderHomeHooks(){
-  const box=$('home-hooks'), moreBox=$('home-more-hooks'), moreWrap=$('home-more-hooks-wrap')
+  const box=$('home-hooks')
   try{
     const {connections}=await api('connections')
-    hubCounts.hooks=connections.filter(c=>c.connected).length
-    renderHubMetrics()
+    const gh=connections.find(c=>c.id==='github')
+    $('home-scan-all').hidden=!(gh&&gh.connected)
     box.replaceChildren()
-    moreBox.replaceChildren()
     for(const item of connections){
-      const modes=item.id==='google'?['gmail','drive']:item.id==='github'?['github']:[]
-      if(!modes.length){
-        const b=add(moreBox,'button','')
-        add(b,'span','','hook-dot'+(item.connected?' on':''))
-        b.append(item.name)
-        b.onclick=()=>$('connections-open').click()
-        continue
-      }
+      const modes=item.id==='google'?['drive','gmail']:item.id==='github'?['github']:[]
+      if(!modes.length)continue
       const row=add(box,'div','','home-row')
       const copy=add(row,'div','','home-row-copy')
-      const capability=item.id==='github'?'Repositories (up to 400 files or *)':'Drive folders & Gmail threads'
+      const capability=item.id==='github'?'All repositories (*), or pick specific repos':'Drive folders & Gmail threads'
       const state=item.connected?'Connected':item.expired?'Session expired':item.configured?'Ready to sign in':item.id==='github'?'GitHub CLI or OAuth':'Setup required'
       const title=add(copy,'strong','')
       add(title,'span','','hook-dot'+(item.connected?' on':''))
@@ -797,22 +768,29 @@ async function renderHomeHooks(){
       add(copy,'small',capability+' · '+state)
       const actions=add(row,'div','','home-row-actions')
       if(item.connected){
-        for(const mode of modes){
-          add(actions,'button',mode==='github'?'Scan repo':mode==='drive'?'Scan Drive':'Scan Gmail').onclick=()=>setup(mode)
+        if(item.id==='github'){
+          add(actions,'button','Scan all (*)').onclick=()=>{
+            samples.custom={path:'*',mode:'github'}
+            preview('custom')
+          }
+          add(actions,'button','Pick repos').onclick=()=>setup('github')
+        }else{
+          for(const mode of modes){
+            add(actions,'button',mode==='drive'?'Scan Drive':'Scan Gmail').onclick=()=>setup(mode)
+          }
         }
       }else{
         add(actions,'button',item.configured?'Sign in':'Connect').onclick=()=>$('connections-open').click()
       }
     }
-    moreWrap.hidden=!moreBox.children.length
   }catch(e){
+    $('home-scan-all').hidden=true
     box.replaceChildren()
     add(box,'small','Connectors unavailable: '+e.message)
   }
 }
 async function showHome(){
   setView('home')
-  renderHomeSamples()
   await refreshProjects()
   renderHomeRecent()
   renderHomeHooks()
