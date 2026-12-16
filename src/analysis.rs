@@ -148,8 +148,8 @@ pub fn parse_findings(
         let id = obj
             .get("id")
             .map(|v| match v {
-                Value::String(s) => Some(s.clone()),
-                other => Some(other.to_string()),
+                Value::String(s) => s.clone(),
+                other => other.to_string(),
             })
             .unwrap_or_else(|| format!("finding-{index}"));
         if id.trim().is_empty() || !ids.insert(id.clone()) {

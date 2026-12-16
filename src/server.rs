@@ -278,7 +278,7 @@ fn report_data(saved: &ScanRecord, previous: Option<&ScanRecord>) -> Value {
                 {
                     baseline = json!({
                         "usage": trial_usage.unwrap(),
-                        "count": trial_findings.as_ref().map_or(0, Vec::len),
+                        "count": trial_findings.as_ref().map_or(0, |items| items.len()),
                     });
                 }
             }
