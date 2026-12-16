@@ -10,18 +10,31 @@ use walkdir::WalkDir;
 use zip::ZipArchive;
 
 pub const DEFAULT_IGNORED_DIRS: &[&str] = &[
-    ".git", ".venv", "node_modules", "dist", "build", "target", "__pycache__",
-    ".cache", ".next", ".svelte-kit", ".turbo", ".pytest_cache", ".dracon", ".eve-chat", "coverage",
+    ".git",
+    ".venv",
+    "node_modules",
+    "dist",
+    "build",
+    "target",
+    "__pycache__",
+    ".cache",
+    ".next",
+    ".svelte-kit",
+    ".turbo",
+    ".pytest_cache",
+    ".dracon",
+    ".eve-chat",
+    "coverage",
 ];
 
 pub const DEFAULT_IGNORED_SUFFIXES: &[&str] = &[
-    ".7z", ".a", ".avi", ".bin", ".bmp", ".class", ".db", ".dll", ".dylib",
-    ".exe", ".gif", ".gz", ".ico", ".jar", ".jpeg", ".jpg", ".lock", ".mov",
-    ".mp3", ".mp4", ".o", ".pdf", ".png", ".pyc", ".so", ".sqlite", ".tar",
-    ".tgz", ".tif", ".tiff", ".wasm", ".wav", ".webp", ".zip",
+    ".7z", ".a", ".avi", ".bin", ".bmp", ".class", ".db", ".dll", ".dylib", ".exe", ".gif", ".gz",
+    ".ico", ".jar", ".jpeg", ".jpg", ".lock", ".mov", ".mp3", ".mp4", ".o", ".pdf", ".png", ".pyc",
+    ".so", ".sqlite", ".tar", ".tgz", ".tif", ".tiff", ".wasm", ".wav", ".webp", ".zip",
 ];
 
-pub const DEFAULT_IGNORED_NAMES: &[&str] = &[".env", ".env.local", ".env.production", "credentials.json"];
+pub const DEFAULT_IGNORED_NAMES: &[&str] =
+    &[".env", ".env.local", ".env.production", "credentials.json"];
 pub const MAIL_SUFFIXES: &[&str] = &[".eml", ".mbox", ".mailbox"];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -70,9 +83,27 @@ pub fn is_text_file(path: &Path) -> bool {
         .unwrap_or_default();
     if matches!(
         ext.as_str(),
-        ".md" | ".rst" | ".toml" | ".yaml" | ".yml" | ".json" | ".xml"
-            | ".ts" | ".tsx" | ".js" | ".jsx" | ".py" | ".go" | ".rs"
-            | ".java" | ".rb" | ".sh" | ".sql" | ".html" | ".css" | ".txt"
+        ".md"
+            | ".rst"
+            | ".toml"
+            | ".yaml"
+            | ".yml"
+            | ".json"
+            | ".xml"
+            | ".ts"
+            | ".tsx"
+            | ".js"
+            | ".jsx"
+            | ".py"
+            | ".go"
+            | ".rs"
+            | ".java"
+            | ".rb"
+            | ".sh"
+            | ".sql"
+            | ".html"
+            | ".css"
+            | ".txt"
     ) {
         return true;
     }
@@ -126,14 +157,18 @@ fn extract_pdf(path: &Path) -> Result<String, String> {
 fn extract_docx(path: &Path) -> Result<String, String> {
     let file = fs::File::open(path).map_err(|e| e.to_string())?;
     let mut archive = ZipArchive::new(file).map_err(|e| e.to_string())?;
-    let mut entry = archive.by_name("word/document.xml").map_err(|e| e.to_string())?;
+    let mut entry = archive
+        .by_name("word/document.xml")
+        .map_err(|e| e.to_string())?;
     let mut xml = String::new();
     entry.read_to_string(&mut xml).map_err(|e| e.to_string())?;
     let doc = roxmltree::Document::parse(&xml).map_err(|e| e.to_string())?;
     let mut paragraphs = Vec::new();
     for node in doc.descendants() {
-        if node.has_tag_name(("http://schemas.openxmlformats.org/wordprocessingml/2006/main", "p"))
-            || node.tag_name().name() == "p"
+        if node.has_tag_name((
+            "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+            "p",
+        )) || node.tag_name().name() == "p"
         {
             let mut text = String::new();
             for child in node.descendants() {
@@ -207,7 +242,10 @@ fn extract_odt(path: &Path) -> Result<String, String> {
 fn extract_rtf(path: &Path) -> Result<String, String> {
     let bytes = fs::read(path).map_err(|e| e.to_string())?;
     let mut raw: String = bytes.iter().map(|&b| b as char).collect();
-    raw = raw.replace("\\par ", "\n").replace("\\par", "\n").replace("\\line ", "\n");
+    raw = raw
+        .replace("\\par ", "\n")
+        .replace("\\par", "\n")
+        .replace("\\line ", "\n");
     let mut out = String::with_capacity(raw.len());
     let chars: Vec<char> = raw.chars().collect();
     let mut i = 0;
@@ -307,7 +345,10 @@ fn parse_rfc822(raw_bytes: &[u8]) -> (HashMap<String, String>, String) {
                     continue;
                 }
                 let (p_head, p_body) = parse_rfc822(trimmed.as_bytes());
-                let p_ct = p_head.get("content-type").map(|s| s.to_ascii_lowercase()).unwrap_or_default();
+                let p_ct = p_head
+                    .get("content-type")
+                    .map(|s| s.to_ascii_lowercase())
+                    .unwrap_or_default();
                 if p_ct.is_empty() || p_ct.contains("text/plain") {
                     plain = Some(p_body);
                     break;
@@ -418,7 +459,10 @@ fn mail_documents(root_path: &Path, mixed: bool) -> (Vec<Document>, Vec<String>)
         let mut parsed_msgs: Vec<(String, String)> = Vec::new();
         if ext == ".eml" {
             let (headers, body) = parse_rfc822(&raw);
-            let msg_id = headers.get("message-id").cloned().unwrap_or_else(|| relative.clone());
+            let msg_id = headers
+                .get("message-id")
+                .cloned()
+                .unwrap_or_else(|| relative.clone());
             let formatted = format!(
                 "Subject: {}\nFrom: {}\nDate: {}\n\n{}",
                 headers.get("subject").map(String::as_str).unwrap_or(""),
@@ -490,8 +534,7 @@ pub fn pack_directory(root: &str, mode: &str) -> Result<PackResult, String> {
         return Err(format!("Unknown scan mode: {mode}"));
     }
     let requested = expand_tilde(root);
-    let meta = fs::symlink_metadata(&requested)
-        .map_err(|_| format!("Not a directory: {root}"))?;
+    let meta = fs::symlink_metadata(&requested).map_err(|_| format!("Not a directory: {root}"))?;
     if meta.file_type().is_symlink() {
         return Err(format!("Scan root must not be a symlink: {root}"));
     }
@@ -631,7 +674,11 @@ pub fn combine_packs(root: &str, labeled_packs: &[(String, PackResult)], mode: &
             }
         }
         let clean = clean.trim_matches('-').to_string();
-        let clean = if clean.is_empty() { "source".to_string() } else { clean };
+        let clean = if clean.is_empty() {
+            "source".to_string()
+        } else {
+            clean
+        };
         let mut prefix = clean.clone();
         let mut count = 2usize;
         while !used_prefixes.insert(prefix.clone()) {
@@ -656,7 +703,12 @@ pub fn combine_packs(root: &str, labeled_packs: &[(String, PackResult)], mode: &
     build_result(root, documents, ignored, mode)
 }
 
-pub fn build_result(root_label: &str, documents: Vec<Document>, ignored: Vec<String>, mode: &str) -> PackResult {
+pub fn build_result(
+    root_label: &str,
+    documents: Vec<Document>,
+    ignored: Vec<String>,
+    mode: &str,
+) -> PackResult {
     let body = documents
         .iter()
         .map(|doc| format!("===== FILE: {} =====\n{}", doc.path, doc.content))

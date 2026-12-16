@@ -61,9 +61,12 @@ impl ScanStore {
     pub fn new(database_path: Option<PathBuf>) -> Result<Self, String> {
         let path = database_path.unwrap_or_else(default_database_path);
         if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).map_err(|e| format!("Failed to create DB directory: {e}"))?;
+            fs::create_dir_all(parent)
+                .map_err(|e| format!("Failed to create DB directory: {e}"))?;
         }
-        let store = Self { database_path: path };
+        let store = Self {
+            database_path: path,
+        };
         let conn = store.connect()?;
         conn.execute_batch(
             "CREATE TABLE IF NOT EXISTS scans (
@@ -96,8 +99,11 @@ impl ScanStore {
                 .map_err(|e| e.to_string())?;
         }
         if !cols.contains("mode") {
-            conn.execute("ALTER TABLE scans ADD COLUMN mode TEXT NOT NULL DEFAULT 'repo'", [])
-                .map_err(|e| e.to_string())?;
+            conn.execute(
+                "ALTER TABLE scans ADD COLUMN mode TEXT NOT NULL DEFAULT 'repo'",
+                [],
+            )
+            .map_err(|e| e.to_string())?;
         }
 
         conn.execute_batch(
@@ -287,7 +293,11 @@ impl ScanStore {
         for item in sources {
             let mode = item.mode.trim();
             let path = item.path.trim();
-            if !matches!(mode, "repo" | "docs" | "mail" | "mixed" | "github" | "drive" | "gmail") || path.is_empty() {
+            if !matches!(
+                mode,
+                "repo" | "docs" | "mail" | "mixed" | "github" | "drive" | "gmail"
+            ) || path.is_empty()
+            {
                 return Err("Each project source needs a valid mode and path.".to_string());
             }
             let label = item.label.trim();
@@ -309,7 +319,9 @@ impl ScanStore {
                 hex::encode(bytes)
             };
             if id == "all" || !used_ids.insert(id.clone()) {
-                return Err(format!("Source IDs must be unique and cannot be 'all' (duplicate: {id})."));
+                return Err(format!(
+                    "Source IDs must be unique and cannot be 'all' (duplicate: {id})."
+                ));
             }
             normalized.push(ProjectSource {
                 id,
@@ -342,7 +354,8 @@ impl ScanStore {
             .map_err(|e| e.to_string())?;
         let mut projects = Vec::with_capacity(rows.len());
         for (id, name, description, sources_json, created_at, updated_at) in rows {
-            let sources: Vec<ProjectSource> = serde_json::from_str(&sources_json).unwrap_or_default();
+            let sources: Vec<ProjectSource> =
+                serde_json::from_str(&sources_json).unwrap_or_default();
             let latest = self.latest_for_root(&format!("project://{id}"), "all")?;
             let last_scan = latest.map(|rec| {
                 json!({
@@ -389,7 +402,8 @@ impl ScanStore {
         match row {
             None => Ok(None),
             Some((id, name, description, sources_json, created_at, updated_at)) => {
-                let sources: Vec<ProjectSource> = serde_json::from_str(&sources_json).unwrap_or_default();
+                let sources: Vec<ProjectSource> =
+                    serde_json::from_str(&sources_json).unwrap_or_default();
                 let latest = self.latest_for_root(&format!("project://{id}"), "all")?;
                 let last_scan = latest.map(|rec| {
                     json!({
@@ -435,7 +449,8 @@ impl ScanStore {
         )
         .map_err(|e| e.to_string())?;
         let id = conn.last_insert_rowid();
-        self.get_project(id)?.ok_or_else(|| "Failed to load created project".to_string())
+        self.get_project(id)?
+            .ok_or_else(|| "Failed to load created project".to_string())
     }
 
     pub fn update_project(

@@ -35,7 +35,9 @@ pub struct DriveFolder {
 }
 
 fn encode_segment(s: &str) -> String {
-    url::form_urlencoded::byte_serialize(s.as_bytes()).collect::<String>().replace('+', "%20")
+    url::form_urlencoded::byte_serialize(s.as_bytes())
+        .collect::<String>()
+        .replace('+', "%20")
 }
 
 fn is_valid_github_slug(selection: &str) -> bool {
@@ -48,7 +50,9 @@ fn is_valid_github_slug(selection: &str) -> bool {
     if owner.is_empty() || repo.is_empty() || repo == "." || repo == ".." {
         return false;
     }
-    owner.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+    owner
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
         && repo
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-' || c == '.')
@@ -61,12 +65,21 @@ fn is_valid_drive_id(selection: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
-fn write_snapshot_file(root: &Path, total: &mut usize, name: &str, data: &[u8]) -> Result<(), String> {
+fn write_snapshot_file(
+    root: &Path,
+    total: &mut usize,
+    name: &str,
+    data: &[u8],
+) -> Result<(), String> {
     *total += data.len();
     if *total > 32_000_000 {
         return Err("Selection exceeds 32 MB. Choose a smaller source.".to_string());
     }
-    if name.contains('\\') || name.split('/').any(|part| part.is_empty() || part == "." || part == "..") {
+    if name.contains('\\')
+        || name
+            .split('/')
+            .any(|part| part.is_empty() || part == "." || part == "..")
+    {
         return Err("Unsupported provider filename.".to_string());
     }
     let path = root.join(name);
@@ -167,7 +180,10 @@ async fn pack_github_repo(
     used_bytes: &mut usize,
     ignore_truncated: bool,
 ) -> Result<Vec<String>, String> {
-    let api = format!("{}/repos/{selection}", github_api_base().trim_end_matches('/'));
+    let api = format!(
+        "{}/repos/{selection}",
+        github_api_base().trim_end_matches('/')
+    );
     let meta = get_json(client, token, &api, &[]).await?;
     let branch = meta
         .get("default_branch")
@@ -184,7 +200,11 @@ async fn pack_github_repo(
 
     let mut skipped = Vec::new();
     let mut count = 0usize;
-    let items = tree.get("tree").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let items = tree
+        .get("tree")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
     for item in items {
         if !eligible_github_blob(&item) {
             continue;
@@ -202,7 +222,10 @@ async fn pack_github_repo(
         let sha = item.get("sha").and_then(|v| v.as_str()).unwrap_or("");
         let blob_url = format!("{api}/git/blobs/{}", encode_segment(sha));
         let payload = get_json(client, token, &blob_url, &[]).await?;
-        let content_b64 = payload.get("content").and_then(|v| v.as_str()).unwrap_or("");
+        let content_b64 = payload
+            .get("content")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         let raw = decode_b64_standard(content_b64)?;
         if *used_bytes + raw.len() > budget_bytes && *used_bytes > 0 {
             skipped.push(format!("{prefix}{path_str} (context budget)"));
@@ -239,9 +262,22 @@ pub async fn snapshot(
 
     let local_mode = match mode {
         "gmail" => {
-            let api = format!("{}/gmail/v1/users/me/messages", gmail_api_base().trim_end_matches('/'));
-            let page = get_json(client, token, &api, &[("q", selection), ("maxResults", "50")]).await?;
-            let msgs = page.get("messages").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+            let api = format!(
+                "{}/gmail/v1/users/me/messages",
+                gmail_api_base().trim_end_matches('/')
+            );
+            let page = get_json(
+                client,
+                token,
+                &api,
+                &[("q", selection), ("maxResults", "50")],
+            )
+            .await?;
+            let msgs = page
+                .get("messages")
+                .and_then(|v| v.as_array())
+                .cloned()
+                .unwrap_or_default();
             for item in msgs {
                 let Some(mid) = item.get("id").and_then(|v| v.as_str()) else {
                     continue;
@@ -250,7 +286,12 @@ pub async fn snapshot(
                 let payload = get_json(client, token, &msg_url, &[("format", "raw")]).await?;
                 let raw_str = payload.get("raw").and_then(|v| v.as_str()).unwrap_or("");
                 let raw_bytes = decode_b64_urlsafe(raw_str)?;
-                write_snapshot_file(&temp_dir, &mut total_written, &format!("{mid}.eml"), &raw_bytes)?;
+                write_snapshot_file(
+                    &temp_dir,
+                    &mut total_written,
+                    &format!("{mid}.eml"),
+                    &raw_bytes,
+                )?;
             }
             "mail"
         }
@@ -272,7 +313,11 @@ pub async fn snapshot(
                 ],
             )
             .await?;
-            let files = page.get("files").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+            let files = page
+                .get("files")
+                .and_then(|v| v.as_array())
+                .cloned()
+                .unwrap_or_default();
             for item in files {
                 let kind = item.get("mimeType").and_then(|v| v.as_str()).unwrap_or("");
                 let fid = item.get("id").and_then(|v| v.as_str()).unwrap_or("");
@@ -280,14 +325,30 @@ pub async fn snapshot(
                 let url = format!("{api}/{}", encode_segment(fid));
                 let safe_name = format!("{fid}-{}", fname.replace('/', "_"));
                 if kind == "application/vnd.google-apps.document" {
-                    let bytes = get_bytes(client, token, &format!("{url}/export"), &[("mimeType", "text/plain")]).await?;
-                    write_snapshot_file(&temp_dir, &mut total_written, &format!("{safe_name}.txt"), &bytes)?;
+                    let bytes = get_bytes(
+                        client,
+                        token,
+                        &format!("{url}/export"),
+                        &[("mimeType", "text/plain")],
+                    )
+                    .await?;
+                    write_snapshot_file(
+                        &temp_dir,
+                        &mut total_written,
+                        &format!("{safe_name}.txt"),
+                        &bytes,
+                    )?;
                 } else if kind.starts_with("text/")
                     || matches!(kind, "application/json" | "application/xml")
                 {
                     if !DEFAULT_IGNORED_NAMES.contains(&fname) && !fname.starts_with(".env") {
                         let bytes = get_bytes(client, token, &url, &[("alt", "media")]).await?;
-                        write_snapshot_file(&temp_dir, &mut total_written, &format!("{safe_name}.txt"), &bytes)?;
+                        write_snapshot_file(
+                            &temp_dir,
+                            &mut total_written,
+                            &format!("{safe_name}.txt"),
+                            &bytes,
+                        )?;
                     }
                 }
             }
@@ -383,7 +444,10 @@ pub async fn list_github_repos(
             let full_name = repo.get("full_name")?.as_str()?.to_string();
             Some(RepoSummary {
                 full_name,
-                private: repo.get("private").and_then(|v| v.as_bool()).unwrap_or(false),
+                private: repo
+                    .get("private")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false),
                 default_branch: repo
                     .get("default_branch")
                     .and_then(|v| v.as_str())
@@ -409,7 +473,10 @@ pub async fn list_drive_folders(
         token,
         &api,
         &[
-            ("q", "mimeType='application/vnd.google-apps.folder' and trashed=false"),
+            (
+                "q",
+                "mimeType='application/vnd.google-apps.folder' and trashed=false",
+            ),
             ("pageSize", "30"),
             ("fields", "files(id,name)"),
             ("orderBy", "modifiedTime desc"),
@@ -417,7 +484,11 @@ pub async fn list_drive_folders(
     )
     .await?;
 
-    let files = raw.get("files").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let files = raw
+        .get("files")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
     Ok(files
         .into_iter()
         .filter_map(|item| {

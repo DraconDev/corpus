@@ -29,14 +29,23 @@ fn json_content(response: &Value) -> Result<&str, String> {
         .ok_or_else(|| "Savant response did not contain text content".to_string())
 }
 
-pub fn parse_findings(content: &str, allowed_paths: Option<&HashSet<String>>) -> Result<Vec<Finding>, String> {
+pub fn parse_findings(
+    content: &str,
+    allowed_paths: Option<&HashSet<String>>,
+) -> Result<Vec<Finding>, String> {
     let mut cleaned = content.trim().to_string();
     if cleaned.starts_with("```") {
         if let Some((_, rest)) = cleaned.split_once('\n') {
-            cleaned = rest.rsplit_once("```").map(|(a, _)| a).unwrap_or(rest).trim().to_string();
+            cleaned = rest
+                .rsplit_once("```")
+                .map(|(a, _)| a)
+                .unwrap_or(rest)
+                .trim()
+                .to_string();
         }
     }
-    let payload: Value = serde_json::from_str(&cleaned).map_err(|e| format!("Invalid JSON findings: {e}"))?;
+    let payload: Value =
+        serde_json::from_str(&cleaned).map_err(|e| format!("Invalid JSON findings: {e}"))?;
     let raw_findings = payload
         .get("findings")
         .and_then(|v| v.as_array())
@@ -48,15 +57,27 @@ pub fn parse_findings(content: &str, allowed_paths: Option<&HashSet<String>>) ->
         let obj = item
             .as_object()
             .ok_or_else(|| format!("Finding {index} is not an object"))?;
-        for req in ["severity", "category", "summary", "explanation", "paths", "evidence", "confidence"] {
+        for req in [
+            "severity",
+            "category",
+            "summary",
+            "explanation",
+            "paths",
+            "evidence",
+            "confidence",
+        ] {
             if !obj.contains_key(req) {
                 return Err(format!("Finding {index} is missing required fields"));
             }
         }
-        let paths_val = obj["paths"].as_array().ok_or_else(|| format!("Finding {index} has invalid paths"))?;
+        let paths_val = obj["paths"]
+            .as_array()
+            .ok_or_else(|| format!("Finding {index} has invalid paths"))?;
         let mut paths = Vec::with_capacity(paths_val.len());
         for p in paths_val {
-            let s = p.as_str().ok_or_else(|| format!("Finding {index} has invalid paths"))?;
+            let s = p
+                .as_str()
+                .ok_or_else(|| format!("Finding {index} has invalid paths"))?;
             paths.push(s.to_string());
         }
         if paths.is_empty() {
@@ -64,13 +85,19 @@ pub fn parse_findings(content: &str, allowed_paths: Option<&HashSet<String>>) ->
         }
         if let Some(allowed) = allowed_paths {
             if paths.iter().any(|p| !allowed.contains(p)) {
-                return Err(format!("Finding {index} cites a path outside the scanned corpus"));
+                return Err(format!(
+                    "Finding {index} cites a path outside the scanned corpus"
+                ));
             }
         }
-        let ev_val = obj["evidence"].as_array().ok_or_else(|| format!("Finding {index} has invalid evidence"))?;
+        let ev_val = obj["evidence"]
+            .as_array()
+            .ok_or_else(|| format!("Finding {index} has invalid evidence"))?;
         let mut evidence = Vec::with_capacity(ev_val.len());
         for e in ev_val {
-            let s = e.as_str().ok_or_else(|| format!("Finding {index} has invalid evidence"))?;
+            let s = e
+                .as_str()
+                .ok_or_else(|| format!("Finding {index} has invalid evidence"))?;
             evidence.push(s.to_string());
         }
         if evidence.is_empty() {
@@ -200,7 +227,11 @@ pub async fn analyze_with_savant(
     let status = resp.status();
     if !status.is_success() {
         let detail = resp.text().await.unwrap_or_default();
-        return Err(format!("Savant request failed with HTTP {}: {}", status.as_u16(), detail));
+        return Err(format!(
+            "Savant request failed with HTTP {}: {}",
+            status.as_u16(),
+            detail
+        ));
     }
 
     let payload: Value = resp
@@ -239,7 +270,12 @@ pub fn parse_ask_answer(
     let mut cleaned = content.trim().to_string();
     if cleaned.starts_with("```") {
         if let Some((_, rest)) = cleaned.split_once('\n') {
-            cleaned = rest.rsplit_once("```").map(|(a, _)| a).unwrap_or(rest).trim().to_string();
+            cleaned = rest
+                .rsplit_once("```")
+                .map(|(a, _)| a)
+                .unwrap_or(rest)
+                .trim()
+                .to_string();
         }
     }
     if let Ok(payload) = serde_json::from_str::<Value>(&cleaned) {
@@ -249,7 +285,9 @@ pub fn parse_ask_answer(
                 if let Some(arr) = obj.get("paths").and_then(|v| v.as_array()) {
                     for p in arr {
                         if let Some(s) = p.as_str() {
-                            if allowed_paths.is_none_or(|a| a.contains(s)) && !paths.iter().any(|x| x == s) {
+                            if allowed_paths.is_none_or(|a| a.contains(s))
+                                && !paths.iter().any(|x| x == s)
+                            {
                                 paths.push(s.to_string());
                             }
                         }
@@ -291,7 +329,26 @@ pub fn fixture_ask_answer(pack: &PackResult, question: &str) -> (String, Vec<Str
     let terms: Vec<String> = question
         .to_lowercase()
         .split(|c: char| !c.is_alphanumeric() && c != '_' && c != '-')
-        .filter(|w| w.len() >= 3 && !matches!(*w, "what" | "where" | "when" | "which" | "with" | "this" | "that" | "from" | "have" | "does" | "about" | "across" | "these" | "those"))
+        .filter(|w| {
+            w.len() >= 3
+                && !matches!(
+                    *w,
+                    "what"
+                        | "where"
+                        | "when"
+                        | "which"
+                        | "with"
+                        | "this"
+                        | "that"
+                        | "from"
+                        | "have"
+                        | "does"
+                        | "about"
+                        | "across"
+                        | "these"
+                        | "those"
+                )
+        })
         .map(str::to_string)
         .collect();
 
@@ -318,7 +375,13 @@ pub fn fixture_ask_answer(pack: &PackResult, question: &str) -> (String, Vec<Str
                     !line.trim().is_empty() && terms.iter().any(|t| ll.contains(t))
                 })
                 .or_else(|| doc.content.lines().find(|l| !l.trim().is_empty()))
-                .map(|l| format!("{}: {}", doc.path, l.trim().chars().take(160).collect::<String>()));
+                .map(|l| {
+                    format!(
+                        "{}: {}",
+                        doc.path,
+                        l.trim().chars().take(160).collect::<String>()
+                    )
+                });
             (score, doc, snippet)
         })
         .collect();
@@ -366,7 +429,11 @@ pub async fn ask_with_savant(
     ];
     let recent_start = history.len().saturating_sub(12);
     for msg in &history[recent_start..] {
-        let role = if msg.role == "assistant" { "assistant" } else { "user" };
+        let role = if msg.role == "assistant" {
+            "assistant"
+        } else {
+            "user"
+        };
         let content = msg.content.trim();
         if !content.is_empty() {
             messages.push(json!({"role": role, "content": content}));
@@ -396,7 +463,11 @@ pub async fn ask_with_savant(
     let status = resp.status();
     if !status.is_success() {
         let detail = resp.text().await.unwrap_or_default();
-        return Err(format!("Savant request failed with HTTP {}: {}", status.as_u16(), detail));
+        return Err(format!(
+            "Savant request failed with HTTP {}: {}",
+            status.as_u16(),
+            detail
+        ));
     }
 
     let payload: Value = resp

@@ -112,11 +112,15 @@ impl ConnectionStore {
             Ok(s) => s,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Map::new()),
             Err(_) => {
-                return Err("Cannot read the local connection store. Check its permissions and JSON.".to_string())
+                return Err(
+                    "Cannot read the local connection store. Check its permissions and JSON."
+                        .to_string(),
+                )
             }
         };
-        let parsed: Value = serde_json::from_str(&raw)
-            .map_err(|_| "Cannot read the local connection store. Check its permissions and JSON.".to_string())?;
+        let parsed: Value = serde_json::from_str(&raw).map_err(|_| {
+            "Cannot read the local connection store. Check its permissions and JSON.".to_string()
+        })?;
         let obj = parsed
             .as_object()
             .ok_or_else(|| "Invalid local connection store. Check its format.".to_string())?;
@@ -164,7 +168,8 @@ impl ConnectionStore {
             #[cfg(not(unix))]
             let mut file = fs::File::create(&tmp_path).map_err(|e| e.to_string())?;
 
-            let data = serde_json::to_vec(&Value::Object(saved.clone())).map_err(|e| e.to_string())?;
+            let data =
+                serde_json::to_vec(&Value::Object(saved.clone())).map_err(|e| e.to_string())?;
             file.write_all(&data).map_err(|e| e.to_string())?;
         }
         fs::rename(&tmp_path, &self.path).map_err(|e| e.to_string())?;
@@ -178,7 +183,9 @@ impl ConnectionStore {
         let mut out = Vec::with_capacity(PROVIDERS.len());
         for p in PROVIDERS {
             let info = saved.get(p.id).and_then(|v| v.as_object());
-            let expires_at = info.and_then(|m| m.get("expires_at")).and_then(|v| v.as_f64());
+            let expires_at = info
+                .and_then(|m| m.get("expires_at"))
+                .and_then(|v| v.as_f64());
             let expired = expires_at.is_some_and(|t| t <= now);
             let has_token = info
                 .and_then(|m| m.get("access_token"))
@@ -227,7 +234,10 @@ impl ConnectionStore {
             .and_then(|v| v.as_str())
             .ok_or_else(|| "No access token returned.".to_string())?;
         let mut entry = Map::new();
-        entry.insert("access_token".to_string(), Value::String(access_token.to_string()));
+        entry.insert(
+            "access_token".to_string(),
+            Value::String(access_token.to_string()),
+        );
         entry.insert("connected_at".to_string(), json!(now_secs() as i64));
         if let Some(exp) = token.get("expires_in").and_then(|v| v.as_i64()) {
             entry.insert("expires_at".to_string(), json!(now_secs() + exp as f64));
@@ -245,8 +255,12 @@ impl ConnectionStore {
 }
 
 pub fn authorize_url(provider: &Provider, state: &str) -> Result<String, String> {
-    let client_id = std::env::var(provider.client_id_env).ok().filter(|s| !s.is_empty());
-    let client_secret = std::env::var(provider.client_secret_env).ok().filter(|s| !s.is_empty());
+    let client_id = std::env::var(provider.client_id_env)
+        .ok()
+        .filter(|s| !s.is_empty());
+    let client_secret = std::env::var(provider.client_secret_env)
+        .ok()
+        .filter(|s| !s.is_empty());
     let (Some(client_id), Some(_)) = (client_id, client_secret) else {
         return Err(format!(
             "{} OAuth is not configured. Set {} and {}.",
@@ -286,7 +300,11 @@ pub fn http_client() -> Result<reqwest::Client, String> {
         .map_err(|e| format!("HTTP client build failed: {e}"))
 }
 
-pub async fn fetch_limited(_client: &reqwest::Client, req: reqwest::RequestBuilder, limit: usize) -> Result<Vec<u8>, String> {
+pub async fn fetch_limited(
+    _client: &reqwest::Client,
+    req: reqwest::RequestBuilder,
+    limit: usize,
+) -> Result<Vec<u8>, String> {
     let resp = req
         .send()
         .await
@@ -308,11 +326,22 @@ pub async fn fetch_limited(_client: &reqwest::Client, req: reqwest::RequestBuild
     Ok(bytes.to_vec())
 }
 
-pub async fn exchange_code(client: &reqwest::Client, provider: &Provider, code: &str) -> Result<Value, String> {
-    let client_id = std::env::var(provider.client_id_env).ok().filter(|s| !s.is_empty());
-    let client_secret = std::env::var(provider.client_secret_env).ok().filter(|s| !s.is_empty());
+pub async fn exchange_code(
+    client: &reqwest::Client,
+    provider: &Provider,
+    code: &str,
+) -> Result<Value, String> {
+    let client_id = std::env::var(provider.client_id_env)
+        .ok()
+        .filter(|s| !s.is_empty());
+    let client_secret = std::env::var(provider.client_secret_env)
+        .ok()
+        .filter(|s| !s.is_empty());
     let (Some(client_id), Some(client_secret)) = (client_id, client_secret) else {
-        return Err(format!("{} OAuth credentials are not configured", provider.name));
+        return Err(format!(
+            "{} OAuth credentials are not configured",
+            provider.name
+        ));
     };
     let cb = redirect_uri(provider.id);
     let req = client
@@ -326,8 +355,13 @@ pub async fn exchange_code(client: &reqwest::Client, provider: &Provider, code: 
             ("grant_type", "authorization_code"),
         ]);
     let data = fetch_limited(client, req, 8_000_000).await?;
-    let payload: Value = serde_json::from_slice(&data).map_err(|_| "Invalid token response.".to_string())?;
-    if payload.get("access_token").and_then(|v| v.as_str()).is_none() {
+    let payload: Value =
+        serde_json::from_slice(&data).map_err(|_| "Invalid token response.".to_string())?;
+    if payload
+        .get("access_token")
+        .and_then(|v| v.as_str())
+        .is_none()
+    {
         return Err("No access token returned.".to_string());
     }
     if provider.id == "google" {

@@ -32,7 +32,10 @@ async fn body_json(resp: axum::response::Response) -> Value {
     let status = resp.status();
     let bytes = resp.into_body().collect().await.unwrap().to_bytes();
     serde_json::from_slice(&bytes).unwrap_or_else(|e| {
-        panic!("Expected JSON (status {status}): {e}: {}", String::from_utf8_lossy(&bytes))
+        panic!(
+            "Expected JSON (status {status}): {e}: {}",
+            String::from_utf8_lossy(&bytes)
+        )
     })
 }
 
@@ -81,13 +84,19 @@ fn test_pack_directory_deterministic_and_excludes_artifacts() {
     let second = pack_directory(&dir.to_string_lossy(), "repo").unwrap();
 
     assert_eq!(
-        first.documents.iter().map(|d| d.path.as_str()).collect::<Vec<_>>(),
+        first
+            .documents
+            .iter()
+            .map(|d| d.path.as_str())
+            .collect::<Vec<_>>(),
         vec!["src/main.py"]
     );
     assert_eq!(first.fingerprint, second.fingerprint);
     assert_eq!(first.token_estimate, second.token_estimate);
     assert!(first.ignored.contains(&"node_modules/junk.js".to_string()));
-    assert!(first.ignored.contains(&".pytest_cache/cache.txt".to_string()));
+    assert!(first
+        .ignored
+        .contains(&".pytest_cache/cache.txt".to_string()));
     assert!(first.ignored.contains(&"pkg.egg-info/PKG-INFO".to_string()));
     assert!(first.ignored.contains(&".env".to_string()));
     let _ = fs::remove_dir_all(&dir);
@@ -132,51 +141,80 @@ fn test_mail_and_docs_and_combine_packs() {
     // Create DOCX, PPTX, ODT, RTF, and invalid PDF in a docs folder
     let docs_dir = temp_dir("docs-formats");
     fs::write(docs_dir.join("bad.pdf"), b"not a pdf").unwrap();
-    fs::write(docs_dir.join("notes.rtf"), r"{\rtf1\ansi Corpus report\par Second line}").unwrap();
+    fs::write(
+        docs_dir.join("notes.rtf"),
+        r"{\rtf1\ansi Corpus report\par Second line}",
+    )
+    .unwrap();
 
     {
         let file = fs::File::create(docs_dir.join("notes.docx")).unwrap();
         let mut zip = ZipWriter::new(file);
-        zip.start_file("word/document.xml", SimpleFileOptions::default()).unwrap();
+        zip.start_file("word/document.xml", SimpleFileOptions::default())
+            .unwrap();
         zip.write_all(b"<w:document xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'><w:body><w:p><w:r><w:t>Exported text</w:t></w:r></w:p></w:body></w:document>").unwrap();
         zip.finish().unwrap();
     }
     {
         let file = fs::File::create(docs_dir.join("slides.pptx")).unwrap();
         let mut zip = ZipWriter::new(file);
-        zip.start_file("ppt/slides/slide1.xml", SimpleFileOptions::default()).unwrap();
+        zip.start_file("ppt/slides/slide1.xml", SimpleFileOptions::default())
+            .unwrap();
         zip.write_all(b"<p:sld xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main'><p:cSld><a:t>Slide title</a:t></p:cSld></p:sld>").unwrap();
         zip.finish().unwrap();
     }
     {
         let file = fs::File::create(docs_dir.join("notes.odt")).unwrap();
         let mut zip = ZipWriter::new(file);
-        zip.start_file("content.xml", SimpleFileOptions::default()).unwrap();
+        zip.start_file("content.xml", SimpleFileOptions::default())
+            .unwrap();
         zip.write_all(b"<office:document-content xmlns:office='urn:oasis:names:tc:opendocument:xmlns:office:1.0' xmlns:text='urn:oasis:names:tc:opendocument:xmlns:text:1.0'><office:body><office:text><text:p>Open document text</text:p></office:text></office:body></office:document-content>").unwrap();
         zip.finish().unwrap();
     }
 
     let docs = pack_directory(&docs_dir.to_string_lossy(), "docs").unwrap();
     assert!(docs.ignored.contains(&"bad.pdf".to_string()));
-    let by_path: std::collections::HashMap<_, _> = docs.documents.iter().map(|d| (d.path.as_str(), d.content.as_str())).collect();
+    let by_path: std::collections::HashMap<_, _> = docs
+        .documents
+        .iter()
+        .map(|d| (d.path.as_str(), d.content.as_str()))
+        .collect();
     assert_eq!(by_path["notes.docx"], "Exported text");
     assert_eq!(by_path["slides.pptx"], "Slide title");
     assert_eq!(by_path["notes.odt"], "Open document text");
     assert_eq!(by_path["notes.rtf"], "Corpus report\nSecond line");
 
-    let combined = combine_packs("project://1", &[("mail".into(), mail), ("docs".into(), docs)], "all");
+    let combined = combine_packs(
+        "project://1",
+        &[("mail".into(), mail), ("docs".into(), docs)],
+        "all",
+    );
     assert_eq!(combined.root, "project://1");
-    assert!(combined.documents.iter().any(|d| d.path.starts_with("docs/")));
-    assert!(combined.documents.iter().any(|d| d.path.starts_with("mail/")));
+    assert!(combined
+        .documents
+        .iter()
+        .any(|d| d.path.starts_with("docs/")));
+    assert!(combined
+        .documents
+        .iter()
+        .any(|d| d.path.starts_with("mail/")));
 
     let first = pack_directory(&docs_dir.to_string_lossy(), "docs").unwrap();
     let second = pack_directory(&docs_dir.to_string_lossy(), "docs").unwrap();
     let collision = combine_packs(
         "project://collision",
-        &[("x".into(), first.clone()), ("x".into(), second.clone()), ("x-2".into(), first)],
+        &[
+            ("x".into(), first.clone()),
+            ("x".into(), second.clone()),
+            ("x-2".into(), first),
+        ],
         "all",
     );
-    let paths: Vec<_> = collision.documents.iter().map(|d| d.path.as_str()).collect();
+    let paths: Vec<_> = collision
+        .documents
+        .iter()
+        .map(|d| d.path.as_str())
+        .collect();
     let unique: HashSet<_> = paths.iter().copied().collect();
     assert_eq!(paths.len(), unique.len());
 
@@ -215,13 +253,25 @@ fn test_storage_scans_and_projects_and_comparisons() {
     assert_eq!(comp_f["resolved"][0]["id"], "fixture-port-drift");
     let comp_d = compare_documents(
         Some(&[json!({"path": "a.txt", "sha256": "old"})]),
-        &[json!({"path": "a.txt", "sha256": "new"}), json!({"path": "b.txt", "sha256": "new"})],
+        &[
+            json!({"path": "a.txt", "sha256": "new"}),
+            json!({"path": "b.txt", "sha256": "new"}),
+        ],
     );
     assert_eq!(comp_d["added"], json!(["b.txt"]));
     assert_eq!(comp_d["changed"], json!(["a.txt"]));
 
     let proj = store
-        .create_project("Acme", "Desc", &[ProjectSource { id: "".into(), label: "".into(), mode: "docs".into(), path: "demo".into() }])
+        .create_project(
+            "Acme",
+            "Desc",
+            &[ProjectSource {
+                id: "".into(),
+                label: "".into(),
+                mode: "docs".into(),
+                path: "demo".into(),
+            }],
+        )
         .unwrap();
     assert_eq!(proj.name, "Acme");
     assert_eq!(proj.sources.len(), 1);
@@ -240,7 +290,16 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
     // HTML home page
     let home_resp = app.clone().oneshot(req_get("/")).await.unwrap();
     assert_eq!(home_resp.status(), StatusCode::OK);
-    let html = String::from_utf8(home_resp.into_body().collect().await.unwrap().to_bytes().to_vec()).unwrap();
+    let html = String::from_utf8(
+        home_resp
+            .into_body()
+            .collect()
+            .await
+            .unwrap()
+            .to_bytes()
+            .to_vec(),
+    )
+    .unwrap();
     assert!(html.contains("id=\"home-open\""));
     assert!(html.contains("id=\"home-projects\""));
     assert!(html.contains("id=\"home-ask-form\""));
@@ -256,7 +315,10 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
         .header(header::HOST, "evil.example:8787")
         .body(Body::empty())
         .unwrap();
-    assert_eq!(app.clone().oneshot(bad_host).await.unwrap().status(), StatusCode::FORBIDDEN);
+    assert_eq!(
+        app.clone().oneshot(bad_host).await.unwrap().status(),
+        StatusCode::FORBIDDEN
+    );
 
     // Local directory browse
     let sub = dir.join("notes");
@@ -291,7 +353,11 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
 
     let preview = body_json(
         app.clone()
-            .oneshot(req_json(Method::POST, &format!("/api/projects/{pid}/preview"), json!({"source_id": "all"})))
+            .oneshot(req_json(
+                Method::POST,
+                &format!("/api/projects/{pid}/preview"),
+                json!({"source_id": "all"}),
+            ))
             .await
             .unwrap(),
     )
@@ -325,7 +391,13 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
     let job_id = started["job_id"].as_str().unwrap().to_string();
     let mut final_job = Value::Null;
     for _ in 0..40 {
-        let j = body_json(app.clone().oneshot(req_get(&format!("/api/analyze/{job_id}"))).await.unwrap()).await;
+        let j = body_json(
+            app.clone()
+                .oneshot(req_get(&format!("/api/analyze/{job_id}")))
+                .await
+                .unwrap(),
+        )
+        .await;
         if j["status"] == "completed" {
             final_job = j;
             break;
@@ -338,7 +410,11 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
     // History and report work via project:// URI
     let hist = body_json(
         app.clone()
-            .oneshot(req_json(Method::POST, "/api/history", json!({"path": format!("project://{pid}"), "mode": "all"})))
+            .oneshot(req_json(
+                Method::POST,
+                "/api/history",
+                json!({"path": format!("project://{pid}"), "mode": "all"}),
+            ))
             .await
             .unwrap(),
     )
@@ -347,7 +423,11 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
 
     let rep = body_json(
         app.clone()
-            .oneshot(req_json(Method::POST, "/api/report", json!({"path": format!("project://{pid}"), "mode": "all", "scan_id": scan_id})))
+            .oneshot(req_json(
+                Method::POST,
+                "/api/report",
+                json!({"path": format!("project://{pid}"), "mode": "all", "scan_id": scan_id}),
+            ))
             .await
             .unwrap(),
     )
@@ -357,7 +437,11 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
     // Ask endpoint works in fixture mode with grounded citations and rejects empty/stale requests
     let empty_q = app
         .clone()
-        .oneshot(req_json(Method::POST, "/api/ask", json!({"path": format!("project://{pid}"), "mode": "all", "question": "   "})))
+        .oneshot(req_json(
+            Method::POST,
+            "/api/ask",
+            json!({"path": format!("project://{pid}"), "mode": "all", "question": "   "}),
+        ))
         .await
         .unwrap();
     assert_eq!(empty_q.status(), StatusCode::BAD_REQUEST);
@@ -385,7 +469,10 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
             .unwrap(),
     )
     .await;
-    assert!(asked["answer"].as_str().unwrap().contains("Offline fixture response"));
+    assert!(asked["answer"]
+        .as_str()
+        .unwrap()
+        .contains("Offline fixture response"));
     assert!(!asked["paths"].as_array().unwrap().is_empty());
     assert!(!asked["citations"].as_array().unwrap().is_empty());
 
@@ -414,12 +501,25 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
     let state = make_state(&dir);
 
     // Verify ConnectionStore permissions and corrupt store preservation
-    state.connections.save("github", &json!({"access_token": "gh-tok"})).unwrap();
-    state.connections.save("google", &json!({"access_token": "gg-tok"})).unwrap();
+    state
+        .connections
+        .save("github", &json!({"access_token": "gh-tok"}))
+        .unwrap();
+    state
+        .connections
+        .save("google", &json!({"access_token": "gg-tok"}))
+        .unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        assert_eq!(fs::metadata(&state.connections.path).unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(
+            fs::metadata(&state.connections.path)
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777,
+            0o600
+        );
     }
 
     // Verify GitHub App OAuth URL omits write repo scope
@@ -504,16 +604,32 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
     std::env::set_var("SUBQ_API_URL", format!("{base}/v1/chat/completions"));
 
     let app = router(state.clone());
-    let repos = body_json(app.clone().oneshot(req_get("/api/github/repos")).await.unwrap()).await;
+    let repos = body_json(
+        app.clone()
+            .oneshot(req_get("/api/github/repos"))
+            .await
+            .unwrap(),
+    )
+    .await;
     assert_eq!(repos["repos"].as_array().unwrap().len(), 2);
 
-    let folders = body_json(app.clone().oneshot(req_get("/api/drive/folders")).await.unwrap()).await;
+    let folders = body_json(
+        app.clone()
+            .oneshot(req_get("/api/drive/folders"))
+            .await
+            .unwrap(),
+    )
+    .await;
     assert_eq!(folders["folders"][0]["name"], "Specs");
 
     // Entire GitHub (*) preview + Savant analyze
     let preview = body_json(
         app.clone()
-            .oneshot(req_json(Method::POST, "/api/cloud/preview", json!({"path": "*", "mode": "github"})))
+            .oneshot(req_json(
+                Method::POST,
+                "/api/cloud/preview",
+                json!({"path": "*", "mode": "github"}),
+            ))
             .await
             .unwrap(),
     )
@@ -522,7 +638,11 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
 
     let analyzed = body_json(
         app.clone()
-            .oneshot(req_json(Method::POST, "/api/analyze", json!({"path": preview["snapshot"], "mode": "github"})))
+            .oneshot(req_json(
+                Method::POST,
+                "/api/analyze",
+                json!({"path": preview["snapshot"], "mode": "github"}),
+            ))
             .await
             .unwrap(),
     )
@@ -545,14 +665,21 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
             .unwrap(),
     )
     .await;
-    assert_eq!(asked["answer"], "acme/api uses 8080 while acme/docs says 8081.");
+    assert_eq!(
+        asked["answer"],
+        "acme/api uses 8080 while acme/docs says 8081."
+    );
     assert_eq!(asked["paths"], json!(["acme/api/main.py"]));
     assert_eq!(asked["usage"]["prompt_tokens"], 55);
 
     // Unreadable connection store returns 503 and preserves bytes
     fs::write(&state.connections.path, "{").unwrap();
     assert_eq!(
-        app.clone().oneshot(req_get("/api/connections")).await.unwrap().status(),
+        app.clone()
+            .oneshot(req_get("/api/connections"))
+            .await
+            .unwrap()
+            .status(),
         StatusCode::SERVICE_UNAVAILABLE
     );
     assert_eq!(fs::read_to_string(&state.connections.path).unwrap(), "{");

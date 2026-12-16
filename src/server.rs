@@ -53,7 +53,12 @@ impl AppState {
         while snaps.len() >= 8 {
             snaps.remove(0);
         }
-        snaps.push((key.clone(), mode.to_string(), Instant::now() + Duration::from_secs(1800), pack));
+        snaps.push((
+            key.clone(),
+            mode.to_string(),
+            Instant::now() + Duration::from_secs(1800),
+            pack,
+        ));
         key
     }
 
@@ -131,7 +136,11 @@ async fn local_access(req: Request<Body>, next: Next) -> Response {
             return StatusCode::FORBIDDEN.into_response();
         }
         if *req.method() != Method::GET {
-            if let Some(origin_val) = req.headers().get(header::ORIGIN).and_then(|v| v.to_str().ok()) {
+            if let Some(origin_val) = req
+                .headers()
+                .get(header::ORIGIN)
+                .and_then(|v| v.to_str().ok())
+            {
                 let valid = origin_val == format!("http://{host}")
                     || origin_val == format!("https://{host}")
                     || (!public_url.is_empty() && origin_val == public_url);
@@ -144,7 +153,10 @@ async fn local_access(req: Request<Body>, next: Next) -> Response {
 
     let mut response = next.run(req).await;
     let headers = response.headers_mut();
-    headers.insert(header::REFERRER_POLICY, HeaderValue::from_static("no-referrer"));
+    headers.insert(
+        header::REFERRER_POLICY,
+        HeaderValue::from_static("no-referrer"),
+    );
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
     headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
     response
@@ -179,19 +191,26 @@ fn reviewed_pack(state: &AppState, req: &PreviewRequest) -> Result<PackResult, A
         }
     }
     if pack.documents.is_empty() {
-        return Err(ApiError::bad("The selected source contains no readable documents."));
+        return Err(ApiError::bad(
+            "The selected source contains no readable documents.",
+        ));
     }
     Ok(pack)
 }
 
-async fn audit_pack(pack: &PackResult) -> Result<(Option<Value>, Vec<crate::analysis::Finding>), String> {
+async fn audit_pack(
+    pack: &PackResult,
+) -> Result<(Option<Value>, Vec<crate::analysis::Finding>), String> {
     let is_ops = fs::canonicalize(&pack.root).ok()
         == fs::canonicalize("generated/atlas-operations").ok()
         && fs::canonicalize("generated/atlas-operations").is_ok();
     let scoped = is_ops && std::env::var("CORPUS_ANALYZER").ok().as_deref() != Some("fixture");
     let mut usage = Map::new();
     if scoped {
-        usage.insert("scope".to_string(), Value::String("Settlement review".to_string()));
+        usage.insert(
+            "scope".to_string(),
+            Value::String("Settlement review".to_string()),
+        );
     }
     let focus = if scoped { FOCUS } else { "" };
     let findings = analyze_with_savant(pack, &mut usage, focus).await?;
@@ -221,12 +240,24 @@ fn report_data(saved: &ScanRecord, previous: Option<&ScanRecord>) -> Value {
     if is_settlement {
         if let Ok(raw) = fs::read_to_string("generated/trial/overview.json") {
             if let Ok(trial) = serde_json::from_str::<Value>(&raw) {
-                let saved_model = saved.usage.as_ref().and_then(|u| u.get("model")).and_then(|v| v.as_str());
-                let saved_tokens = saved.usage.as_ref().and_then(|u| u.get("prompt_tokens")).and_then(|v| v.as_u64());
+                let saved_model = saved
+                    .usage
+                    .as_ref()
+                    .and_then(|u| u.get("model"))
+                    .and_then(|v| v.as_str());
+                let saved_tokens = saved
+                    .usage
+                    .as_ref()
+                    .and_then(|u| u.get("prompt_tokens"))
+                    .and_then(|v| v.as_u64());
                 let trial_fp = trial.get("source_fingerprint").and_then(|v| v.as_str());
                 let trial_usage = trial.get("usage");
-                let trial_model = trial_usage.and_then(|u| u.get("model")).and_then(|v| v.as_str());
-                let trial_tokens = trial_usage.and_then(|u| u.get("prompt_tokens")).and_then(|v| v.as_u64());
+                let trial_model = trial_usage
+                    .and_then(|u| u.get("model"))
+                    .and_then(|v| v.as_str());
+                let trial_tokens = trial_usage
+                    .and_then(|u| u.get("prompt_tokens"))
+                    .and_then(|v| v.as_u64());
                 let trial_findings = trial.get("findings").and_then(|v| v.as_array());
                 if trial_fp == Some(saved.fingerprint.as_str())
                     && trial_model.is_some()
@@ -259,7 +290,11 @@ fn report_data(saved: &ScanRecord, previous: Option<&ScanRecord>) -> Value {
 async fn index() -> Html<String> {
     let offline = std::env::var("CORPUS_ANALYZER").ok().as_deref() == Some("fixture");
     let has_key = std::env::var("SUBQ_API_KEY").is_ok_and(|s| !s.trim().is_empty());
-    let analyzer = if offline { "Offline fixture" } else { "SubQ Savant" };
+    let analyzer = if offline {
+        "Offline fixture"
+    } else {
+        "SubQ Savant"
+    };
     let savant_status = if offline {
         "Demo mode · no login"
     } else if has_key {
@@ -308,7 +343,10 @@ async fn index() -> Html<String> {
 }
 
 async fn connection_status(State(state): State<AppState>) -> Result<Json<Value>, ApiError> {
-    let statuses = state.connections.statuses().map_err(ApiError::unavailable)?;
+    let statuses = state
+        .connections
+        .statuses()
+        .map_err(ApiError::unavailable)?;
     Ok(Json(json!({"connections": statuses})))
 }
 
@@ -317,7 +355,8 @@ async fn connection_start(
     AxumPath(provider_id): AxumPath<String>,
     headers: HeaderMap,
 ) -> Result<Response, ApiError> {
-    let provider = find_provider(&provider_id).ok_or_else(|| ApiError::not_found("Unknown connection"))?;
+    let provider =
+        find_provider(&provider_id).ok_or_else(|| ApiError::not_found("Unknown connection"))?;
     if headers.get("x-corpus").and_then(|v| v.to_str().ok()) != Some("workspace") {
         return Err(ApiError::forbidden("Start from the workspace"));
     }
@@ -332,7 +371,11 @@ async fn connection_start(
         map.retain(|_, (_, exp, _)| *exp > now);
         map.insert(
             oauth_state,
-            (provider_id.clone(), now + Duration::from_secs(600), browser.clone()),
+            (
+                provider_id.clone(),
+                now + Duration::from_secs(600),
+                browser.clone(),
+            ),
         );
     }
     let cookie = format!(
@@ -363,11 +406,15 @@ async fn connection_github_cli(
             }
         })?;
     if !output.status.success() {
-        return Err(ApiError::bad("No active GitHub CLI login. Run `gh auth login` first."));
+        return Err(ApiError::bad(
+            "No active GitHub CLI login. Run `gh auth login` first.",
+        ));
     }
     let token = String::from_utf8_lossy(&output.stdout).trim().to_string();
     if token.is_empty() || token.chars().any(char::is_whitespace) {
-        return Err(ApiError::bad("No active GitHub CLI login. Run `gh auth login` first."));
+        return Err(ApiError::bad(
+            "No active GitHub CLI login. Run `gh auth login` first.",
+        ));
     }
     state
         .connections
@@ -428,9 +475,9 @@ async fn connection_callback(
     {
         let mut map = state.oauth_states.lock().unwrap();
         let now = Instant::now();
-        let valid = map
-            .get(&q.state)
-            .is_some_and(|(p, exp, b)| p == &provider_id && *exp > now && Some(b.clone()) == cookie_state);
+        let valid = map.get(&q.state).is_some_and(|(p, exp, b)| {
+            p == &provider_id && *exp > now && Some(b.clone()) == cookie_state
+        });
         if !valid {
             return Err(ApiError::bad(
                 "Sign-in expired or invalid. Start again from Connections.",
@@ -443,7 +490,9 @@ async fn connection_callback(
     if !q.code.is_empty() && q.error.is_empty() {
         if let Some(provider) = find_provider(&provider_id) {
             match exchange_code(&state.http, provider, &q.code).await {
-                Ok(tok) if state.connections.save(&provider_id, &tok).is_ok() => outcome = "connected",
+                Ok(tok) if state.connections.save(&provider_id, &tok).is_ok() => {
+                    outcome = "connected"
+                }
                 _ => outcome = "failed",
             }
         }
@@ -485,17 +534,20 @@ async fn browse_folders(Query(q): Query<BrowseQuery>) -> Result<Json<Value>, Api
     } else {
         expand_tilde(q.path.trim())
     };
-    let meta = fs::symlink_metadata(&raw).map_err(|_| ApiError::bad(format!("Not a directory: {}", raw.display())))?;
+    let meta = fs::symlink_metadata(&raw)
+        .map_err(|_| ApiError::bad(format!("Not a directory: {}", raw.display())))?;
     if meta.file_type().is_symlink() {
         return Err(ApiError::bad("Folder must not be a symlink"));
     }
-    let target = fs::canonicalize(&raw).map_err(|_| ApiError::bad(format!("Not a directory: {}", raw.display())))?;
+    let target = fs::canonicalize(&raw)
+        .map_err(|_| ApiError::bad(format!("Not a directory: {}", raw.display())))?;
     if !target.is_dir() {
         return Err(ApiError::bad(format!("Not a directory: {}", raw.display())));
     }
 
     let mut entries = Vec::new();
-    let read_dir = fs::read_dir(&target).map_err(|e| ApiError::bad(format!("Cannot read directory: {e}")))?;
+    let read_dir =
+        fs::read_dir(&target).map_err(|e| ApiError::bad(format!("Cannot read directory: {e}")))?;
     for entry in read_dir.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
         if name.starts_with('.') {
@@ -530,7 +582,9 @@ async fn browse_folders(Query(q): Query<BrowseQuery>) -> Result<Json<Value>, Api
     let mut seen = HashSet::new();
     let mut bookmarks = Vec::new();
     for (label, cand) in candidates {
-        let Ok(meta) = fs::symlink_metadata(&cand) else { continue };
+        let Ok(meta) = fs::symlink_metadata(&cand) else {
+            continue;
+        };
         if meta.file_type().is_symlink() {
             continue;
         }
@@ -611,7 +665,10 @@ async fn project_delete(
     State(state): State<AppState>,
     AxumPath(project_id): AxumPath<i64>,
 ) -> Result<Json<Value>, ApiError> {
-    let deleted = state.store.delete_project(project_id).map_err(ApiError::bad)?;
+    let deleted = state
+        .store
+        .delete_project(project_id)
+        .map_err(ApiError::bad)?;
     if !deleted {
         return Err(ApiError::not_found("Unknown project"));
     }
@@ -648,7 +705,9 @@ async fn project_preview(
         .map_err(ApiError::bad)?
         .ok_or_else(|| ApiError::not_found("Unknown project"))?;
     if project.sources.is_empty() {
-        return Err(ApiError::bad("Add at least one source to this project first."));
+        return Err(ApiError::bad(
+            "Add at least one source to this project first.",
+        ));
     }
     if req.source_id != "all" {
         let matched = project
@@ -665,7 +724,10 @@ async fn project_preview(
             let snap = state.cache_snapshot(&matched.mode, pack);
             obj.insert("snapshot".to_string(), Value::String(snap));
         }
-        obj.insert("project".to_string(), serde_json::to_value(&project).unwrap());
+        obj.insert(
+            "project".to_string(),
+            serde_json::to_value(&project).unwrap(),
+        );
         obj.insert("source_id".to_string(), Value::String(matched.id.clone()));
         obj.insert("mode".to_string(), Value::String(matched.mode.clone()));
         return Ok(Json(val));
@@ -683,7 +745,10 @@ async fn project_preview(
     let snap = state.cache_snapshot("all", combined);
     let obj = val.as_object_mut().unwrap();
     obj.insert("snapshot".to_string(), Value::String(snap));
-    obj.insert("project".to_string(), serde_json::to_value(&project).unwrap());
+    obj.insert(
+        "project".to_string(),
+        serde_json::to_value(&project).unwrap(),
+    );
     obj.insert("source_id".to_string(), Value::String("all".to_string()));
     obj.insert("mode".to_string(), Value::String("all".to_string()));
     Ok(Json(val))
@@ -716,7 +781,9 @@ async fn preview(
     Json(req): Json<PreviewRequest>,
 ) -> Result<Json<Value>, ApiError> {
     let pack = load_pack(&state, &req.path, &req.mode).map_err(ApiError::bad)?;
-    Ok(Json(serde_json::to_value(pack).map_err(|e| ApiError::bad(e.to_string()))?))
+    Ok(Json(
+        serde_json::to_value(pack).map_err(|e| ApiError::bad(e.to_string()))?,
+    ))
 }
 
 async fn analyze(
@@ -763,9 +830,10 @@ async fn ask(
         },
     )?;
     let mut usage = Map::new();
-    let (answer, paths, citations) = ask_with_savant(&pack, &req.question, &req.history, &mut usage)
-        .await
-        .map_err(ApiError::bad_gateway)?;
+    let (answer, paths, citations) =
+        ask_with_savant(&pack, &req.question, &req.history, &mut usage)
+            .await
+            .map_err(ApiError::bad_gateway)?;
     let usage_val = if usage.is_empty() {
         Value::Null
     } else {
@@ -791,7 +859,9 @@ async fn start_analysis(
         let pack = load_pack(&st, &req.path, &req.mode)?;
         if let Some(expected) = &req.fingerprint {
             if &pack.fingerprint != expected {
-                return Err("Input changed after preview. Preview again before analyzing.".to_string());
+                return Err(
+                    "Input changed after preview. Preview again before analyzing.".to_string(),
+                );
             }
         }
         let previous = st.store.latest_for_root(&pack.root, &req.mode)?;
@@ -905,7 +975,10 @@ pub fn router(state: AppState) -> Router {
         .route("/api/drive/folders", get(drive_folders))
         .route("/api/fs/browse", get(browse_folders))
         .route("/api/projects", get(projects_list).post(project_create))
-        .route("/api/projects/{project_id}", put(project_update).delete(project_delete))
+        .route(
+            "/api/projects/{project_id}",
+            put(project_update).delete(project_delete),
+        )
         .route("/api/projects/{project_id}/preview", post(project_preview))
         .route("/api/cloud/preview", post(cloud_preview))
         .route("/api/preview", post(preview))
@@ -922,7 +995,9 @@ pub fn router(state: AppState) -> Router {
 }
 
 fn load_default_subq_key() {
-    let missing = std::env::var("SUBQ_API_KEY").map(|s| s.trim().is_empty()).unwrap_or(true);
+    let missing = std::env::var("SUBQ_API_KEY")
+        .map(|s| s.trim().is_empty())
+        .unwrap_or(true);
     if missing {
         let key_path = expand_tilde("~/.config/subq/key");
         if let Ok(key) = fs::read_to_string(key_path) {
