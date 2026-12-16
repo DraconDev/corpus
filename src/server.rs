@@ -440,7 +440,9 @@ async fn disconnect(
     {
         let mut snaps = state.snapshots.lock().unwrap();
         snaps.retain(|(_, modes, _, _)| {
-            !modes.iter().any(|mode| provider_for_mode(mode) == Some(provider_id.as_str()))
+            !modes
+                .iter()
+                .any(|mode| provider_for_mode(mode) == Some(provider_id.as_str()))
         });
     }
     Ok(Json(json!({"disconnected": true})))
@@ -744,7 +746,7 @@ async fn project_preview(
     }
     let combined = combine_packs(&format!("project://{project_id}"), &labeled, "all");
     let mut val = serde_json::to_value(&combined).map_err(|e| ApiError::bad(e.to_string()))?;
-    let mut modes = project
+    let mut modes: Vec<String> = project
         .sources
         .iter()
         .map(|source| source.mode.clone())
