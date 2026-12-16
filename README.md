@@ -24,6 +24,14 @@ The repeatable browser and terminal demonstration steps are in [DEMO.md](DEMO.md
 
 The local endpoint contract is in [API.md](API.md).
 
+## Plan projects and scans
+
+In the Rust workspace, choose **Plan** and a target on Overview. Try “Create project Release and scan it for conflicting deadlines” or “Scan project Release for stale configuration.” To combine sources, give the exact paths, for example “Create project Review from local folders demo and src and scan it for port mismatches.”
+
+**Review** sends your typed request to the configured Savant endpoint. Include only details you want to share. Corpus resolves project names locally and uses the selected target when the request omits sources. Check the proposed paths and edit the project name or audit focus before applying. Creating a project saves it locally, even if loading the preview later fails. **Run audit** sends the previewed files and focus to Savant in a separate request. Both requests may incur usage charges.
+
+Switch to **Ask** for a direct answer using the selected corpus. Ask sends the file contents with your question. The offline demo uses a limited local planner for the example prompts and simulated findings.
+
 ## Product direction
 
 The long-term workflow is recurring audits. Connect a source, choose what to include, run a baseline, and let later audits compare the corpus against that baseline. Corpus places new contradictions, drift, risks, and unresolved commitments into a report queue for people to work through.

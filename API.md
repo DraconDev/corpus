@@ -14,9 +14,13 @@ Request body
 
 The response lists included documents, ignored paths, the estimated token count, and the corpus fingerprint. Previewing never calls Savant and never writes to the selected source.
 
+## `POST /api/plan` (Rust)
+
+Send `{"prompt":"Create project Release and scan it for drift"}` with up to 2,000 characters. Returns a proposal with `action` (`create`, `scan`, `create_scan`, or `clarify`), `name`, `sources`, `focus` and `question`. Only the prompt and planning instructions go to Savant. No source is read or project saved by this endpoint. Empty sources refer to the selected target, or to the named existing project for a scan. The client resolves these locally and requests review before applying the plan.
+
 ## `POST /api/analyze/start`
 
-Starts a background analysis job and returns its `job_id`.
+Starts a background analysis job and returns its `job_id`. Rust accepts an optional `focus` of up to 500 characters on this endpoint and `POST /api/analyze`. A custom focus overrides the default settlement scope and is saved as `usage.audit_focus`. When the scope changes, `comparison.scope_changed` is true and finding comparisons are omitted from the UI.
 
 The job packs the selected corpus, sends one request through the Savant adapter, validates cited findings, persists the scan, and computes comparison data against the prior scan for the same path and mode.
 
