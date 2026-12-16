@@ -1,4 +1,4 @@
-use crate::analysis::{analyze_with_savant, FOCUS};
+use crate::analysis::{analyze_with_savant, ask_with_savant, AskMessage, FOCUS};
 use crate::cloud::{list_drive_folders, list_github_repos, provider_for_mode, snapshot};
 use crate::jobs::JobManager;
 use crate::oauth::{authorize_url, exchange_code, find_provider, http_client, ConnectionStore};
@@ -733,6 +733,51 @@ async fn analyze(
     Ok(Json(report_data(&saved, previous.as_ref())))
 }
 
+#[derive(Deserialize)]
+struct AskRequest {
+    path: String,
+    #[serde(default = "default_repo_mode")]
+    mode: String,
+    fingerprint: Option<String>,
+    question: String,
+    #[serde(default)]
+    history: Vec<AskMessage>,
+}
+
+async fn ask(
+    State(state): State<AppState>,
+    Json(req): Json<AskRequest>,
+) -> Result<Json<Value>, ApiError> {
+    if req.question.trim().is_empty() {
+        return Err(ApiError::bad("Enter a question to ask about this corpus."));
+    }
+    let pack = reviewed_pack(
+        &state,
+        &PreviewRequest {
+            path: req.path,
+            mode: req.mode,
+            fingerprint: req.fingerprint,
+        },
+    )?;
+    let mut usage = Map::new();
+    let (answer, paths, citations) = ask_with_savant(&pack, &req.question, &req.history, &mut usage)
+        .await
+        .map_err(ApiError::bad_gateway)?;
+    let usage_val = if usage.is_empty() {
+        Value::Null
+    } else {
+        Value::Object(usage)
+    };
+    Ok(Json(json!({
+        "answer": answer,
+        "paths": paths,
+        "citations": citations,
+        "usage": usage_val,
+        "fingerprint": pack.fingerprint,
+        "token_estimate": pack.token_estimate,
+    })))
+}
+
 async fn start_analysis(
     State(state): State<AppState>,
     Json(req): Json<PreviewRequest>,
@@ -862,6 +907,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/cloud/preview", post(cloud_preview))
         .route("/api/preview", post(preview))
         .route("/api/analyze", post(analyze))
+        .route("/api/ask", post(ask))
         .route("/api/analyze/start", post(start_analysis))
         .route("/api/analyze/{job_id}", get(analysis_status))
         .route("/api/analyze/{job_id}/cancel", post(cancel_analysis))
