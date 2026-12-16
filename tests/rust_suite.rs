@@ -14,12 +14,13 @@ use std::collections::HashSet;
 use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
+use std::sync::LazyLock;
 use tokio::sync::Mutex;
 use tower::ServiceExt;
 use zip::write::SimpleFileOptions;
 use zip::ZipWriter;
 
-static ENV_LOCK: Mutex<()> = Mutex::new(());
+static ENV_LOCK: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
 
 fn temp_dir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("corpus-rust-test-{name}-{}", std::process::id()));
