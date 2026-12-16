@@ -808,6 +808,7 @@ async function refreshProjects(){
   }
   renderSidebarProjects()
   if(!$('home-view').hidden)renderHomeProjects()
+  renderHomeAskTargets()
 }
 function renderHomeProjects(){
   const box=$('home-projects')
@@ -883,12 +884,64 @@ async function renderHomeRecent(){
     add(box,'small','Recent scans unavailable: '+e.message)
   }
 }
+function renderHomeAskTargets(){
+  const sel=$('home-ask-target')
+  if(!sel)return
+  const prev=sel.value
+  sel.replaceChildren()
+  const gh=homeConnections.find(c=>c.id==='github')
+  if(gh&&gh.connected){
+    const opt=add(sel,'option','All GitHub (*)')
+    opt.value='github:*'
+  }
+  for(const p of projects){
+    if(!p.sources.length)continue
+    const opt=add(sel,'option','Project: '+p.name+' ('+p.sources.length+' sources)')
+    opt.value='project:'+p.id
+  }
+  if(homeLocal.current){
+    const leaf=homeLocal.current.split(/[\\/]/).filter(Boolean).pop()||homeLocal.current
+    const opt=add(sel,'option','Local folder: '+leaf)
+    opt.value='local:'+homeLocal.current
+  }
+  const demoOpt=add(sel,'option','Demo files')
+  demoOpt.value='sample:demo'
+  if([...sel.options].some(o=>o.value===prev))sel.value=prev
+}
+async function renderHomeLocal(){
+  const pathEl=$('home-local-path'), sub=$('home-local-items')
+  if(!pathEl||!sub)return
+  try{
+    const data=await api('fs/browse')
+    homeLocal=data
+    pathEl.textContent=data.current
+    sub.replaceChildren()
+    const currentBtn=add(sub,'button',data.current.split(/[\\/]/).filter(Boolean).pop()||data.current,'hook-chip')
+    currentBtn.title=data.current
+    currentBtn.onclick=()=>{samples.custom={path:data.current,mode:'mixed'};preview('custom')}
+    for(const dir of (data.dirs||[]).slice(0,6)){
+      const btn=add(sub,'button',dir.name,'hook-chip')
+      btn.title=dir.path
+      btn.onclick=()=>{samples.custom={path:dir.path,mode:'mixed'};preview('custom')}
+    }
+    if((data.dirs||[]).length>6){
+      const more=add(sub,'button','+'+(data.dirs.length-6)+' more','hook-chip muted')
+      more.onclick=()=>setup('mixed')
+    }
+    sub.hidden=false
+    renderHomeAskTargets()
+  }catch{
+    sub.hidden=true
+  }
+}
 async function renderHomeHooks(){
   const box=$('home-hooks')
   try{
     const {connections}=await api('connections')
+    homeConnections=connections
     const gh=connections.find(c=>c.id==='github')
     $('home-scan-all').hidden=!(gh&&gh.connected)
+    renderHomeAskTargets()
     box.replaceChildren()
     for(const item of connections){
       const modes=item.id==='google'?['drive','gmail']:item.id==='github'?['github']:[]
@@ -900,8 +953,10 @@ async function renderHomeHooks(){
       const title=add(copy,'strong','')
       add(title,'span','','hook-dot'+(item.connected?' on':''))
       title.append(item.name)
-      add(copy,'small',capability+' · '+state)
+      const subcopy=add(copy,'small',capability+' · '+state)
       const actions=add(row,'div','','home-row-actions')
+      const sublist=add(row,'div','','home-sublist')
+      sublist.hidden=true
       if(item.connected){
         if(item.id==='github'){
           add(actions,'button','Scan all (*)').onclick=()=>{
@@ -909,29 +964,82 @@ async function renderHomeHooks(){
             preview('custom')
           }
           add(actions,'button','Pick repos').onclick=()=>setup('github')
+          api('github/repos').then(({repos})=>{
+            cachedRepos=repos
+            subcopy.textContent='Connected · '+repos.length+' repositories accessible'
+            sublist.replaceChildren()
+            for(const repo of repos.slice(0,8)){
+              const chip=add(sublist,'button',repo.full_name,'hook-chip')
+              chip.title=repo.description||repo.full_name
+              chip.onclick=()=>{samples.custom={path:repo.full_name,mode:'github'};preview('custom')}
+            }
+            if(repos.length>8){
+              const more=add(sublist,'button','+'+(repos.length-8)+' more','hook-chip muted')
+              more.onclick=()=>setup('github')
+            }
+            sublist.hidden=!sublist.children.length
+          }).catch(()=>{})
         }else{
           for(const mode of modes){
             add(actions,'button',mode==='drive'?'Scan Drive':'Scan Gmail').onclick=()=>setup(mode)
           }
+          api('drive/folders').then(({folders})=>{
+            cachedFolders=folders
+            subcopy.textContent='Connected · '+folders.length+' Drive folders + Gmail'
+            sublist.replaceChildren()
+            for(const folder of folders.slice(0,6)){
+              const chip=add(sublist,'button',folder.name,'hook-chip')
+              chip.onclick=()=>{samples.custom={path:folder.id,mode:'drive'};preview('custom')}
+            }
+            if(folders.length>6){
+              const more=add(sublist,'button','+'+(folders.length-6)+' more','hook-chip muted')
+              more.onclick=()=>setup('drive')
+            }
+            sublist.hidden=!sublist.children.length
+          }).catch(()=>{})
         }
       }else{
         add(actions,'button',item.configured?'Sign in':'Connect').onclick=()=>$('connections-open').click()
       }
     }
   }catch(e){
+    homeConnections=[]
     $('home-scan-all').hidden=true
     box.replaceChildren()
     add(box,'small','Connectors unavailable: '+e.message)
   }
+}
+$('home-ask-form').onsubmit=async e=>{
+  e.preventDefault()
+  const q=$('home-ask-input').value.trim()
+  if(!q||busy)return
+  const target=$('home-ask-target').value
+  $('home-ask-input').value=''
+  let ok=false
+  if(target.startsWith('project:')){
+    const pid=Number(target.slice('project:'.length))
+    const proj=projects.find(p=>p.id===pid)
+    if(proj)ok=await openProject(proj,'all')
+  }else if(target==='github:*'){
+    samples.custom={path:'*',mode:'github'}
+    ok=await preview('custom')
+  }else if(target.startsWith('local:')){
+    samples.custom={path:target.slice('local:'.length),mode:'mixed'}
+    ok=await preview('custom')
+  }else if(target==='sample:demo'){
+    ok=await preview('demo')
+  }
+  if(ok)await askCorpus(q)
 }
 async function showHome(){
   setView('home')
   await refreshProjects()
   renderHomeRecent()
   renderHomeHooks()
+  renderHomeLocal()
 }
 $('home-open').onclick=showHome
-$('home-refresh-hooks').onclick=renderHomeHooks
+$('home-refresh-hooks').onclick=()=>{renderHomeHooks();renderHomeLocal()}
 $('home-refresh-projects').onclick=refreshProjects
 $('connections').addEventListener('close',()=>{if(!$('home-view').hidden)renderHomeHooks()})
 function renderProjectBar(){
@@ -1032,10 +1140,12 @@ async function openProject(project,sourceId='all'){
     box.textContent='Select Run audit to analyze this corpus.'
     $('history').replaceChildren()
     list()
+    resetAsk()
     tab(false)
-    status(!data.documents.length?'No readable files found in the selected sources.':savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'Ready to audit.')
+    status(!data.documents.length?'No readable files found in the selected sources.':savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'Ready to audit or ask.')
     await historyFor(true)
-  }catch(e){status(e.message,true)}finally{lock(false)}
+    return Boolean(data.documents.length)
+  }catch(e){status(e.message,true);return false}finally{lock(false)}
 }
 async function preview(id){
   if(busy)return
@@ -1079,10 +1189,12 @@ async function preview(id){
     box.textContent='Select Run audit to generate a report for this source.'
     $('history').replaceChildren()
     list()
+    resetAsk()
     tab(false)
-    status(!data.documents.length?'No readable files in this mode.':savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'Ready to audit.')
+    status(!data.documents.length?'No readable files in this mode.':savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'Ready to audit or ask.')
     await historyFor(true)
-  }catch(e){status(e.message,true)}finally{lock(false)}
+    return Boolean(data.documents.length)
+  }catch(e){status(e.message,true);return false}finally{lock(false)}
 }
 for(const id of ['ops','mega','demo','atlas','custom'])$(id).onclick=()=>preview(id)
 const cloudModes={
