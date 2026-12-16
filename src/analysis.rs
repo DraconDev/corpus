@@ -4,6 +4,22 @@ use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::time::Duration;
 
+const DEFAULT_CONTEXT_LIMIT: usize = 4_000_000;
+const AUDIT_OUTPUT_BUDGET: usize = 16_000;
+const ASK_OUTPUT_BUDGET: usize = 8_000;
+
+fn context_limit() -> usize {
+    std::env::var("CORPUS_CONTEXT_LIMIT")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .filter(|value| *value > 0)
+        .unwrap_or(DEFAULT_CONTEXT_LIMIT)
+}
+
+fn char_token_estimate(value: &str) -> usize {
+    ((value.chars().count() + 3) / 4).max(1)
+}
+
 pub const FOCUS: &str = "\nReview only the four settlements listed in 00-review.md. For each, join the named\naccount through its routing entry to the dated delivery ledger and compare the exact\nsample's elapsed seconds with its signed deadline including grace. Do not infer an\nindividual value from aggregates. Return one high severity finding per proven missed\ndeadline, using the account name as id. Include the actual and permitted seconds\nin the summary. Cite the contract, routing file and ledger by exact path and quote\ntheir relevant lines. If evidence is missing, omit that finding. No other findings.\n";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -201,6 +217,16 @@ pub async fn analyze_with_savant(
         .unwrap_or_else(|_| "https://api.subq.ai/v1/chat/completions".to_string());
     let model = std::env::var("SUBQ_MODEL").unwrap_or_else(|_| "subq-savant-1.4".to_string());
     let instruction = "Return JSON only in this shape: {\"findings\":[{\"id\":\"...\",\"severity\":\"low|medium|high|critical\",\"category\":\"...\",\"summary\":\"...\",\"explanation\":\"...\",\"paths\":[\"...\"],\"evidence\":[\"short exact excerpts or line references\"],\"confidence\":\"low|medium|high\"}]}";
+    let estimated_prompt_tokens = char_token_estimate(pack.prompt)
+        + char_token_estimate(instruction)
+        + char_token_estimate(focus);
+    if estimated_prompt_tokens + AUDIT_OUTPUT_BUDGET > context_limit() {
+        return Err(format!(
+            "Corpus is estimated at {estimated_prompt_tokens} prompt tokens plus {AUDIT_OUTPUT_BUDGET} output tokens, exceeding the configured context limit of {}.",
+            context_limit()
+        ));
+    }
+    usage.insert("estimated_prompt_tokens".to_string(), json!(estimated_prompt_tokens));
 
     let body = json!({
         "model": model,
@@ -440,6 +466,19 @@ pub async fn ask_with_savant(
         }
     }
     messages.push(json!({"role": "user", "content": clean_q}));
+
+    let estimated_prompt_tokens: usize = messages
+        .iter()
+        .filter_map(|message| message.get("content").and_then(Value::as_str))
+        .map(char_token_estimate)
+        .sum();
+    if estimated_prompt_tokens + ASK_OUTPUT_BUDGET > context_limit() {
+        return Err(format!(
+            "Corpus and conversation are estimated at {estimated_prompt_tokens} prompt tokens plus {ASK_OUTPUT_BUDGET} output tokens, exceeding the configured context limit of {}.",
+            context_limit()
+        ));
+    }
+    usage.insert("estimated_prompt_tokens".to_string(), json!(estimated_prompt_tokens));
 
     let body = json!({
         "model": model,
