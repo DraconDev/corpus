@@ -225,3 +225,199 @@ pub async fn analyze_with_savant(
     let content = json_content(&payload)?;
     parse_findings(content, Some(&allowed))
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AskMessage {
+    pub role: String,
+    pub content: String,
+}
+
+pub fn parse_ask_answer(
+    content: &str,
+    allowed_paths: Option<&HashSet<String>>,
+) -> Result<(String, Vec<String>, Vec<String>), String> {
+    let mut cleaned = content.trim().to_string();
+    if cleaned.starts_with("```") {
+        if let Some((_, rest)) = cleaned.split_once('\n') {
+            cleaned = rest.rsplit_once("```").map(|(a, _)| a).unwrap_or(rest).trim().to_string();
+        }
+    }
+    if let Ok(payload) = serde_json::from_str::<Value>(&cleaned) {
+        if let Some(obj) = payload.as_object() {
+            if let Some(answer) = obj.get("answer").and_then(|v| v.as_str()) {
+                let mut paths = Vec::new();
+                if let Some(arr) = obj.get("paths").and_then(|v| v.as_array()) {
+                    for p in arr {
+                        if let Some(s) = p.as_str() {
+                            if allowed_paths.is_none_or(|a| a.contains(s)) && !paths.iter().any(|x| x == s) {
+                                paths.push(s.to_string());
+                            }
+                        }
+                    }
+                }
+                let mut citations = Vec::new();
+                if let Some(arr) = obj.get("citations").and_then(|v| v.as_array()) {
+                    for c in arr {
+                        if let Some(s) = c.as_str() {
+                            citations.push(s.to_string());
+                        }
+                    }
+                }
+                return Ok((answer.to_string(), paths, citations));
+            }
+        }
+    }
+    let mut paths = Vec::new();
+    if let Some(allowed) = allowed_paths {
+        for p in allowed {
+            if cleaned.contains(p.as_str()) {
+                paths.push(p.clone());
+            }
+        }
+        paths.sort();
+        paths.truncate(12);
+    }
+    Ok((cleaned, paths, Vec::new()))
+}
+
+pub fn fixture_ask_answer(pack: &PackResult, question: &str) -> (String, Vec<String>, Vec<String>) {
+    if pack.documents.is_empty() {
+        return (
+            "No documents are loaded in this corpus.".to_string(),
+            Vec::new(),
+            Vec::new(),
+        );
+    }
+    let terms: Vec<String> = question
+        .to_lowercase()
+        .split(|c: char| !c.is_alphanumeric() && c != '_' && c != '-')
+        .filter(|w| w.len() >= 3 && !matches!(*w, "what" | "where" | "when" | "which" | "with" | "this" | "that" | "from" | "have" | "does" | "about" | "across" | "these" | "those"))
+        .map(str::to_string)
+        .collect();
+
+    let mut scored: Vec<(usize, &crate::packer::Document, Option<String>)> = pack
+        .documents
+        .iter()
+        .map(|doc| {
+            let path_l = doc.path.to_lowercase();
+            let content_l = doc.content.to_lowercase();
+            let mut score = 0usize;
+            for t in &terms {
+                if path_l.contains(t) {
+                    score += 3;
+                }
+                if content_l.contains(t) {
+                    score += 1;
+                }
+            }
+            let snippet = doc
+                .content
+                .lines()
+                .find(|line| {
+                    let ll = line.to_lowercase();
+                    !line.trim().is_empty() && terms.iter().any(|t| ll.contains(t))
+                })
+                .or_else(|| doc.content.lines().find(|l| !l.trim().is_empty()))
+                .map(|l| format!("{}: {}", doc.path, l.trim().chars().take(160).collect::<String>()));
+            (score, doc, snippet)
+        })
+        .collect();
+
+    scored.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.path.cmp(&b.1.path)));
+    let top: Vec<_> = scored.into_iter().take(4).collect();
+    let paths: Vec<String> = top.iter().map(|(_, d, _)| d.path.clone()).collect();
+    let citations: Vec<String> = top.iter().filter_map(|(_, _, s)| s.clone()).collect();
+    let answer = format!(
+        "Offline fixture response across {} loaded file(s) ({} est. tokens) for \"{}\". Most relevant files: {}.",
+        pack.documents.len(),
+        pack.token_estimate,
+        question.trim(),
+        paths.join(", ")
+    );
+    (answer, paths, citations)
+}
+
+pub async fn ask_with_savant(
+    pack: &PackResult,
+    question: &str,
+    history: &[AskMessage],
+    usage: &mut serde_json::Map<String, Value>,
+) -> Result<(String, Vec<String>, Vec<String>), String> {
+    let clean_q = question.trim();
+    if clean_q.is_empty() {
+        return Err("Enter a question to ask about this corpus.".to_string());
+    }
+    if std::env::var("CORPUS_ANALYZER").ok().as_deref() == Some("fixture") {
+        return Ok(fixture_ask_answer(pack, clean_q));
+    }
+    let api_key = std::env::var("SUBQ_API_KEY")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .ok_or_else(|| "SUBQ_API_KEY is not configured".to_string())?;
+    let endpoint = std::env::var("SUBQ_API_URL")
+        .unwrap_or_else(|_| "https://api.subq.ai/v1/chat/completions".to_string());
+    let model = std::env::var("SUBQ_MODEL").unwrap_or_else(|_| "subq-savant-1.4".to_string());
+
+    let instruction = "Answer the user's question using only the complete corpus provided. Be direct and specific, and cite exact file paths and short quotes. Return JSON in this shape: {\"answer\":\"...\",\"paths\":[\"exact/path\"],\"citations\":[\"exact/path: short quote\"]}";
+    let mut messages = vec![
+        json!({"role": "system", "content": instruction}),
+        json!({"role": "user", "content": format!("Here is the complete corpus for reference:\n\n{}", pack.prompt)}),
+        json!({"role": "assistant", "content": "I have read the complete corpus. Ask any question about it."}),
+    ];
+    let recent_start = history.len().saturating_sub(12);
+    for msg in &history[recent_start..] {
+        let role = if msg.role == "assistant" { "assistant" } else { "user" };
+        let content = msg.content.trim();
+        if !content.is_empty() {
+            messages.push(json!({"role": role, "content": content}));
+        }
+    }
+    messages.push(json!({"role": "user", "content": clean_q}));
+
+    let body = json!({
+        "model": model,
+        "messages": messages,
+        "max_tokens": 8000
+    });
+
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(900))
+        .build()
+        .map_err(|e| format!("Failed to build HTTP client: {e}"))?;
+
+    let resp = client
+        .post(&endpoint)
+        .bearer_auth(&api_key)
+        .json(&body)
+        .send()
+        .await
+        .map_err(|e| format!("Savant request failed: {e}"))?;
+
+    let status = resp.status();
+    if !status.is_success() {
+        let detail = resp.text().await.unwrap_or_default();
+        return Err(format!("Savant request failed with HTTP {}: {}", status.as_u16(), detail));
+    }
+
+    let payload: Value = resp
+        .json()
+        .await
+        .map_err(|e| format!("Invalid Savant JSON response: {e}"))?;
+
+    let used_model = payload
+        .get("model")
+        .and_then(|v| v.as_str())
+        .unwrap_or(&model)
+        .to_string();
+    let prompt_tokens = payload
+        .get("usage")
+        .and_then(|u| u.get("prompt_tokens"))
+        .cloned()
+        .unwrap_or(Value::Null);
+    usage.insert("model".to_string(), Value::String(used_model));
+    usage.insert("prompt_tokens".to_string(), prompt_tokens);
+
+    let allowed: HashSet<String> = pack.documents.iter().map(|d| d.path.clone()).collect();
+    let content = json_content(&payload)?;
+    parse_ask_answer(content, Some(&allowed))
+}
