@@ -14,7 +14,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
-use std::sync::Mutex;
+use tokio::sync::Mutex;
 use tower::ServiceExt;
 use zip::write::SimpleFileOptions;
 use zip::ZipWriter;
@@ -282,7 +282,7 @@ fn test_storage_scans_and_projects_and_comparisons() {
 
 #[tokio::test]
 async fn test_router_serves_html_projects_jobs_security_and_browsers() {
-    let _guard = ENV_LOCK.lock().unwrap();
+    let _guard = ENV_LOCK.lock().await;
     std::env::set_var("CORPUS_ANALYZER", "fixture");
     let dir = temp_dir("router");
     let app = router(make_state(&dir));
@@ -496,7 +496,7 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
 
 #[tokio::test]
 async fn test_oauth_cloud_and_savant_http_mocks() {
-    let _guard = ENV_LOCK.lock().unwrap();
+    let _guard = ENV_LOCK.lock().await;
     let dir = temp_dir("cloud-mock");
     let state = make_state(&dir);
 
