@@ -14,7 +14,7 @@ This review treats the Rust launcher and shared browser workspace as the primary
 | `cargo fmt --all -- --check` | Differences in analysis, cloud, oauth, packer, server, storage and rust_suite. |
 | `cargo clippy --all-targets --locked --offline -- -D warnings` | Failed with 9 library diagnostics. Further targets may report more. |
 | `uv lock --check --offline` | Passed. |
-| `.venv/bin/python -m pytest -q` | PYRESULT |
+| `.venv/bin/python -m pytest -q` | 40 passed with the analyzer unset, one Starlette TestClient deprecation warning. With CORPUS_ANALYZER=fixture, 39 passed and one mock adapter test failed. |
 | Workspace inline script through `node --check` | Parsed successfully. This checks syntax only. |
 
 ### Reproduced against the Rust service
@@ -70,3 +70,56 @@ Each checkbox is an independent outcome. P0 protects the integrity of the next s
 - [ ] **C6 · P1 · M** Make Recent open the selected scan ID in `renderHomeRecent` instead of reopening setup or repreviewing current contents. Preserve a separate rescan action. Depends on C5.
 - [ ] **C7 · P1 · M** Define project deletion behavior in `delete_project` and the workspace. Confirm the project name and retained scan count, allow cancellation and keep retained reports accessible. Test that a removed project cannot leave a broken Recent action.
 - [ ] **C8 · P1 · L** Add scan retention controls and a storage usage view. Show what text is retained, allow individual deletion and preview bulk removal. Verify unrelated projects survive and document how comparisons handle a removed predecessor.
+
+## D · Packing, memory and jobs
+
+- [ ] **D1 · P1 · S** Return a dedicated preview response without `PackResult.prompt` from local, project and cloud routes. Repeat the size measurement above and compare the mock provider body byte for byte.
+- [ ] **D2 · P1 · M** Prune ignored directories before descending in both walks in `packer.rs`. Mixed mode walks twice and mail-only mode reads unrelated files before checking the suffix. Classify entries once. Test that a large ignored subtree is never visited and unrelated files are never opened as mail.
+- [ ] **D3 · P1 · M** Set configurable limits for individual files, extracted text and total packed bytes. Check limits while reading Office archives and mail. Surface the exact skipped file and reason. Test boundary sizes and partial extraction.
+- [ ] **D4 · P1 · M** Move synchronous packing and SQLite work off async request workers in `server.rs`. Bound concurrent work across previews, Ask and both analysis routes. Test that status and cancellation stay responsive during slow packing.
+- [ ] **D5 · P1 · M** Reduce repeated packing. A local preview, history lookup, start check and queued worker can each read the same tree. Resolve history from stored identity and preserve the final fingerprint check. Instrument directory reads and test an edit during queueing.
+- [ ] **D6 · P1 · M** Bound queued and completed jobs in `jobs.rs`. Define expiry, a clear queue-full response and a way to recover saved results after expiry. Stress with many short jobs and confirm active jobs survive cleanup.
+- [ ] **D7 · P1 · M** Make cancellation and saving mutually consistent. The worker checks cancellation before save and the manager checks again after save. Add a committing state or equivalent synchronization. Test cancellation before dispatch, during the provider call and during save. Explain when provider usage may still occur.
+- [ ] **D8 · P1 · M** Put byte and time limits on the snapshot cache in `server.rs`. Expired entries are currently removed on lookup or capacity eviction. Share immutable packs instead of cloning large strings under the mutex. Test expiry without a follow-up lookup.
+- [ ] **D9 · P2 · M** Add a repeatable performance harness for small demo, many files and large mixed projects. Record peak memory, time to preview, response bytes, status latency and database growth over ten rescans. Keep measured baselines with the test setup.
+
+## E · Providers, coverage and local data
+
+- [ ] **E1 · P1 · M** Return structured coverage per source from `cloud.rs` and `packer.rs`. Distinguish unsupported types, exclusions, traversal errors, empty extraction, provider failure, pagination and budget stops. Show a searchable list in preview and saved reports. Test partial GitHub, Drive and Gmail responses.
+- [ ] **E2 · P1 · M** Make GitHub selection limits visible in the picker. Rust currently takes up to 40 repositories, 150 files per repository in aggregate mode or 400 for a single repository, with a shared 14,000,000-byte budget and 512,000-byte file cutoff. Test each boundary and show omitted counts where known.
+- [ ] **E3 · P1 · M** Handle Google continuation tokens in `cloud.rs::snapshot`. Allow bounded continuation or explicit acceptance of a partial page. A 51-item mock must visibly distinguish the first 50 from a complete scan.
+- [ ] **E4 · P1 · M** Namespace cloud history by provider account as well as selection. The current root is derived from mode and selection alone. Run identical Gmail queries under two mock accounts and verify independent histories and comparisons.
+- [ ] **E5 · P1 · M** Provide per-project exclusions and preview deselection. Apply them consistently to local files, exported documents and provider inputs. Show the updated fingerprint and verify excluded sample text is absent from the mock request and saved scan.
+- [ ] **E6 · P1 · M** Add an explicit local data policy. Keep loopback as the normal launch mode, explain storage locations and offer OS credential storage or session-only connections. Test migration, failed writes and disconnect using disposable stores. Keep existing saved tokens intact if migration fails.
+- [ ] **E7 · P2 · M** Share provider request handling between audit and Ask in `analysis.rs`. Limit response sizes, surface actionable timeout and rate-limit messages, and preserve usage on invalid output. Test interrupted requests without silently resubmitting chargeable work.
+
+## F · Test coverage and maintenance
+
+- [ ] **F1 · P0 · S** Add a locked Rust test job to `.github/workflows/test.yml`, which currently runs Python only. Keep the Python job and use the lockfile in CI. Confirm both run on pushes and pull requests.
+- [ ] **F2 · P1 · S** Make a formatting-only change for the seven files above. Require `cargo fmt --all -- --check` in CI once clean.
+- [ ] **F3 · P1 · M** Resolve the nine strict Clippy diagnostics. Start with the ten-argument GitHub helper and two complex state types. Then address option handling, nested conditions, ceiling division, checked unwrap and sorting. Run all targets again before enforcing the check.
+- [ ] **F4 · P1 · S** Isolate analyzer configuration in `tests/test_packer.py::test_savant_adapter_sends_chat_request_and_validates_response`. Clear inherited fixture mode and set the expected model locally. Run with the variable both set and unset. Ensure the mock receives exactly one request.
+- [ ] **F5 · P1 · M** Add browser integration tests against a disposable fixture server. Exercise project creation, preview, Ask, scan, cancellation, finding navigation, history and a failed switch. Fail on uncaught exceptions and unexpected network requests.
+- [ ] **F6 · P1 · M** Define the Python service support boundary. It serves the shared workspace but lacks Rust's `/api/ask` route. Gate unavailable controls by service capability or implement parity. Test each visible action against each supported backend.
+- [ ] **F7 · P2 · M** Add golden extraction tests for numeric PPTX slide order, multipart mail, encoded headers, quoted replies, non-ASCII text and corrupt documents. `extract_pptx` sorts filenames lexically. Confirm slide 2 precedes slide 10.
+- [ ] **F8 · P2 · S** Replace report-critical Python assertions in `scripts/settlement_report.py` with explicit errors. Test mismatched fingerprints and inconsistent receipt totals under normal Python and `python -O`. Neither run should overwrite a valid report.
+- [ ] **F9 · P2 · S** Resolve the Python TestClient deprecation warning in the locked dev environment. Verify both the CI Python version and the local interpreter still pass all tests.
+
+## G · Workspace, documentation and next features
+
+- [ ] **G1 · P1 · S** Document Ask, synchronous analysis, fingerprint conflicts, cancellation timing, snapshot expiry and error responses in [API.md](API.md). Include a fixture example covering preview through report retrieval.
+- [ ] **G2 · P1 · S** Align [README.md](README.md) and [DEMO.md](DEMO.md) with the Rust launcher. Use an explicit binary for clean Cargo installs, separate Python prerequisites, describe Home on startup and correct the old 100-file and four-snapshot claims. The Rust cache currently holds eight entries for up to 30 minutes.
+- [ ] **G3 · P1 · M** Replace the endless one-second polling loop in `workspace.html` with recoverable job tracking. Preserve the job ID across refresh, back off on transient errors and offer a status retry without starting a new scan.
+- [ ] **G4 · P2 · M** Extract shared preview rendering from `openProject` and `preview`. Keep one implementation of file counts, token labels, context meter, history and reset behavior. Compare project and direct previews of the same folder.
+- [ ] **G5 · P2 · M** Test keyboard-only navigation, dialog focus return, status announcements, long paths and narrow screens. Complete the demo at 360 px width and 200% zoom with all scan, cancel and evidence actions reachable.
+- [ ] **G6 · P2 · M** Make the settlement demo reproducible from a fresh checkout without paid calls. Provide a tiny deterministic example and expected output, clearly distinguish synthetic fixtures from measured runs and keep the full generation process optional.
+- [ ] **G7 · P2 · S** Reconcile [PLAN.md](PLAN.md) and the README checklist with shipped functionality. Move contest logistics to a historical section. Keep manual rescans and planned scheduling clearly differentiated.
+- [ ] **G8 · P2 · L** After A6–A7, B5–B6, C4–C8 and D6–D7, pilot opt-in scheduled scans. Start with local folders, skip unchanged inputs, set usage limits, record skipped runs and provide pause controls. Test restart and overlapping schedules with a fake clock.
+
+## Suggested first pull requests
+
+1. Add the locked Rust CI job and isolate the Python adapter test (F1, F4).
+2. Cover source collisions and empty submissions with failing tests, then fix them (A1, A2, A5).
+3. Add the failed-switch browser case and combined snapshot invalidation tests (A3, A4, F5).
+4. Isolate fixture history and enforce request budgets (A6, A7).
+5. Land the remaining small, measured wins independently (C1, D1). Keep formatting changes separate from functional reviews.
