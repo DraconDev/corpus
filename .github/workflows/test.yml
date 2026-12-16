@@ -17,3 +17,5 @@ jobs:
           python-version: "3.12"
       - run: uv sync --dev
       - run: uv run pytest -q
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - run: cargo test --locked

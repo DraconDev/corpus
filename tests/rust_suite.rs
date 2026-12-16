@@ -169,6 +169,17 @@ fn test_mail_and_docs_and_combine_packs() {
     assert!(combined.documents.iter().any(|d| d.path.starts_with("docs/")));
     assert!(combined.documents.iter().any(|d| d.path.starts_with("mail/")));
 
+    let first = pack_directory(&docs_dir.to_string_lossy(), "docs").unwrap();
+    let second = pack_directory(&docs_dir.to_string_lossy(), "docs").unwrap();
+    let collision = combine_packs(
+        "project://collision",
+        &[("x".into(), first.clone()), ("x".into(), second.clone()), ("x-2".into(), first)],
+        "all",
+    );
+    let paths: Vec<_> = collision.documents.iter().map(|d| d.path.as_str()).collect();
+    let unique: HashSet<_> = paths.iter().copied().collect();
+    assert_eq!(paths.len(), unique.len());
+
     let _ = fs::remove_dir_all(&dir);
     let _ = fs::remove_dir_all(&docs_dir);
 }

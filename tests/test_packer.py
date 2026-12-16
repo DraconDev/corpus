@@ -206,6 +206,7 @@ def test_mixed_mode_combines_documents_and_mail_exports(tmp_path):
 
 
 def test_savant_adapter_sends_chat_request_and_validates_response(tmp_path, monkeypatch):
+    monkeypatch.delenv("CORPUS_ANALYZER", raising=False)
     received: dict[str, object] = {}
     response_content = json.dumps({"findings": [{
         "id": "remote-1", "severity": "medium", "category": "drift",

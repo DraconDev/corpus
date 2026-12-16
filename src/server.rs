@@ -178,6 +178,9 @@ fn reviewed_pack(state: &AppState, req: &PreviewRequest) -> Result<PackResult, A
             ));
         }
     }
+    if pack.documents.is_empty() {
+        return Err(ApiError::bad("The selected source contains no readable documents."));
+    }
     Ok(pack)
 }
 
