@@ -725,7 +725,7 @@ pub fn build_result(
         .collect::<Vec<_>>()
         .join("\n");
     let fingerprint = sha256_hex(fp_input.as_bytes());
-    let token_estimate = ((prompt.chars().count() + 3) / 4).max(1);
+    let token_estimate = prompt.chars().count().div_ceil(4).max(1);
     PackResult {
         root: root_label.to_string(),
         documents,

@@ -23,6 +23,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 const WORKSPACE_HTML: &str = include_str!("corpus/workspace.html");
+type SnapshotCache = Vec<(String, Vec<String>, Instant, PackResult)>;
+type OAuthStateCache = HashMap<String, (String, Instant, String)>;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -30,8 +32,8 @@ pub struct AppState {
     pub connections: Arc<ConnectionStore>,
     pub jobs: JobManager,
     pub http: reqwest::Client,
-    pub snapshots: Arc<Mutex<Vec<(String, Vec<String>, Instant, PackResult)>>>,
-    pub oauth_states: Arc<Mutex<HashMap<String, (String, Instant, String)>>>,
+    pub snapshots: Arc<Mutex<SnapshotCache>>,
+    pub oauth_states: Arc<Mutex<OAuthStateCache>>,
 }
 
 impl AppState {
@@ -276,7 +278,7 @@ fn report_data(saved: &ScanRecord, previous: Option<&ScanRecord>) -> Value {
                 {
                     baseline = json!({
                         "usage": trial_usage.unwrap(),
-                        "count": trial_findings.unwrap().len(),
+                        "count": trial_findings.as_ref().map_or(0, Vec::len),
                     });
                 }
             }
@@ -573,7 +575,7 @@ async fn browse_folders(Query(q): Query<BrowseQuery>) -> Result<Json<Value>, Api
         }
         entries.push((name, entry.path().to_string_lossy().into_owned()));
     }
-    entries.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
+    entries.sort_by_key(|a| a.0.to_lowercase());
     entries.truncate(80);
     let dirs: Vec<Value> = entries
         .into_iter()

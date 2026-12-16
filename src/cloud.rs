@@ -168,6 +168,7 @@ fn gmail_api_base() -> String {
         .unwrap_or_else(|| "https://gmail.googleapis.com".to_string())
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn pack_github_repo(
     client: &reqwest::Client,
     token: &str,
@@ -338,18 +339,18 @@ pub async fn snapshot(
                         &format!("{safe_name}.txt"),
                         &bytes,
                     )?;
-                } else if kind.starts_with("text/")
-                    || matches!(kind, "application/json" | "application/xml")
+                } else if (kind.starts_with("text/")
+                    || matches!(kind, "application/json" | "application/xml"))
+                    && !DEFAULT_IGNORED_NAMES.contains(&fname)
+                    && !fname.starts_with(".env")
                 {
-                    if !DEFAULT_IGNORED_NAMES.contains(&fname) && !fname.starts_with(".env") {
-                        let bytes = get_bytes(client, token, &url, &[("alt", "media")]).await?;
-                        write_snapshot_file(
-                            &temp_dir,
-                            &mut total_written,
-                            &format!("{safe_name}.txt"),
-                            &bytes,
-                        )?;
-                    }
+                    let bytes = get_bytes(client, token, &url, &[("alt", "media")]).await?;
+                    write_snapshot_file(
+                        &temp_dir,
+                        &mut total_written,
+                        &format!("{safe_name}.txt"),
+                        &bytes,
+                    )?;
                 }
             }
             "docs"

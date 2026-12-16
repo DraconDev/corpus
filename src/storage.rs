@@ -146,7 +146,7 @@ impl ScanStore {
                     Box::new(e),
                 )
             })?
-            .and_then(|v| if v == Value::Null { None } else { Some(v) });
+            .filter(|v| *v != Value::Null);
         let tok: i64 = row.get("token_estimate")?;
         Ok(ScanRecord {
             id: row.get("id")?,

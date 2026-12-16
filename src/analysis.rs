@@ -17,7 +17,7 @@ fn context_limit() -> usize {
 }
 
 fn char_token_estimate(value: &str) -> usize {
-    ((value.chars().count() + 3) / 4).max(1)
+    value.chars().count().div_ceil(4).max(1)
 }
 
 pub const FOCUS: &str = "\nReview only the four settlements listed in 00-review.md. For each, join the named\naccount through its routing entry to the dated delivery ledger and compare the exact\nsample's elapsed seconds with its signed deadline including grace. Do not infer an\nindividual value from aggregates. Return one high severity finding per proven missed\ndeadline, using the account name as id. Include the actual and permitted seconds\nin the summary. Cite the contract, routing file and ledger by exact path and quote\ntheir relevant lines. If evidence is missing, omit that finding. No other findings.\n";
@@ -147,7 +147,7 @@ pub fn parse_findings(
         }
         let id = obj
             .get("id")
-            .and_then(|v| match v {
+            .map(|v| match v {
                 Value::String(s) => Some(s.clone()),
                 other => Some(other.to_string()),
             })
