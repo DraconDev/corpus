@@ -217,7 +217,7 @@ pub async fn analyze_with_savant(
         .unwrap_or_else(|_| "https://api.subq.ai/v1/chat/completions".to_string());
     let model = std::env::var("SUBQ_MODEL").unwrap_or_else(|_| "subq-savant-1.4".to_string());
     let instruction = "Return JSON only in this shape: {\"findings\":[{\"id\":\"...\",\"severity\":\"low|medium|high|critical\",\"category\":\"...\",\"summary\":\"...\",\"explanation\":\"...\",\"paths\":[\"...\"],\"evidence\":[\"short exact excerpts or line references\"],\"confidence\":\"low|medium|high\"}]}";
-    let estimated_prompt_tokens = char_token_estimate(pack.prompt)
+    let estimated_prompt_tokens = char_token_estimate(&pack.prompt)
         + char_token_estimate(instruction)
         + char_token_estimate(focus);
     if estimated_prompt_tokens + AUDIT_OUTPUT_BUDGET > context_limit() {
@@ -226,7 +226,10 @@ pub async fn analyze_with_savant(
             context_limit()
         ));
     }
-    usage.insert("estimated_prompt_tokens".to_string(), json!(estimated_prompt_tokens));
+    usage.insert(
+        "estimated_prompt_tokens".to_string(),
+        json!(estimated_prompt_tokens),
+    );
 
     let body = json!({
         "model": model,
@@ -478,7 +481,10 @@ pub async fn ask_with_savant(
             context_limit()
         ));
     }
-    usage.insert("estimated_prompt_tokens".to_string(), json!(estimated_prompt_tokens));
+    usage.insert(
+        "estimated_prompt_tokens".to_string(),
+        json!(estimated_prompt_tokens),
+    );
 
     let body = json!({
         "model": model,
