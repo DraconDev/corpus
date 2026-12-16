@@ -588,7 +588,6 @@ async function askCorpus(question){
     renderAsk()
     status(res.usage?.prompt_tokens?'Answered using '+res.usage.prompt_tokens.toLocaleString()+' prompt tokens.':'Answer ready.')
   }catch(e){
-    askHistory.push({role:'assistant',content:'Error: '+e.message,paths:[],citations:[]})
     renderAsk()
     status(e.message,true)
   }finally{

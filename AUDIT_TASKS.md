@@ -58,7 +58,7 @@ Each checkbox is an independent outcome. P0 protects the integrity of the next s
 - [ ] **B5 · P1 · L** Save a coverage manifest with each scan, including selected sources, skipped inputs and failed downloads. Compare only compatible coverage. A temporarily missing source must yield “not evaluated” for its previous findings. Depends on E1.
 - [ ] **B6 · P1 · M** Store the model, analysis scope, prompt version and packer version alongside the input fingerprint. In `server.rs::audit_pack`, make the settlement-specific focus visible before submission. Warn when two reports used different scopes.
 - [ ] **B7 · P1 · M** Give combined documents a stable source ID and relative path independent of editable labels. Rename and reorder two sources and confirm zero file changes. Preserve a mapping to historical display names. Builds on A1–A2.
-- [ ] **B8 · P2 · S** Keep failed Ask turns out of subsequent model history. `workspace.html::askCorpus` currently appends error text as an assistant message. Simulate a failure and retry, then inspect the mock request for only successful prior exchanges.
+- [x] **B8 · P2 · S** Keep failed Ask turns out of subsequent model history. `workspace.html::askCorpus` currently appends error text as an assistant message. Simulate a failure and retry, then inspect the mock request for only successful prior exchanges.
 
 ## C · History and storage
 
