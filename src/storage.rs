@@ -204,25 +204,21 @@ impl ScanStore {
 
     pub fn recent_scans(&self, limit: usize) -> Result<Vec<Value>, String> {
         let conn = self.connect()?;
-        let fetch_limit = (limit * 5).max(40) as i64;
         let mut stmt = conn
             .prepare(
                 "SELECT id, root, mode, fingerprint, token_estimate, created_at, documents_json, findings_json, usage_json \
-                 FROM scans ORDER BY id DESC LIMIT ?1",
+                 FROM scans WHERE id IN (SELECT MAX(id) FROM scans GROUP BY root, mode) \
+                 ORDER BY id DESC LIMIT ?1",
             )
             .map_err(|e| e.to_string())?;
         let rows = stmt
-            .query_map(params![fetch_limit], Self::row_to_record)
+            .query_map(params![limit as i64], Self::row_to_record)
             .map_err(|e| e.to_string())?
             .collect::<Result<Vec<_>, _>>()
             .map_err(|e| e.to_string())?;
 
-        let mut seen = HashSet::new();
         let mut recent = Vec::new();
         for rec in rows {
-            if !seen.insert((rec.root.clone(), rec.mode.clone())) {
-                continue;
-            }
             recent.push(json!({
                 "id": rec.id,
                 "root": rec.root,
@@ -234,9 +230,6 @@ impl ScanStore {
                 "finding_count": rec.findings.len(),
                 "usage": rec.usage,
             }));
-            if recent.len() >= limit {
-                break;
-            }
         }
         Ok(recent)
     }
