@@ -744,11 +744,12 @@ async fn project_preview(
     }
     let combined = combine_packs(&format!("project://{project_id}"), &labeled, "all");
     let mut val = serde_json::to_value(&combined).map_err(|e| ApiError::bad(e.to_string()))?;
-    let modes = project
+    let mut modes = project
         .sources
         .iter()
         .map(|source| source.mode.clone())
         .collect();
+    modes.push("all".to_string());
     let snap = state.cache_snapshot(modes, combined);
     let obj = val.as_object_mut().unwrap();
     obj.insert("snapshot".to_string(), Value::String(snap));
