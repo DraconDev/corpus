@@ -68,6 +68,7 @@ pub fn parse_findings(
         .ok_or_else(|| "Analysis response must contain a findings array".to_string())?;
 
     let mut findings = Vec::with_capacity(raw_findings.len());
+    let mut ids = HashSet::new();
     for (idx, item) in raw_findings.iter().enumerate() {
         let index = idx + 1;
         let obj = item
@@ -94,6 +95,10 @@ pub fn parse_findings(
             let s = p
                 .as_str()
                 .ok_or_else(|| format!("Finding {index} has invalid paths"))?;
+            let s = s.trim();
+            if s.is_empty() {
+                return Err(format!("Finding {index} has blank path"));
+            }
             paths.push(s.to_string());
         }
         if paths.is_empty() {
@@ -114,19 +119,32 @@ pub fn parse_findings(
             let s = e
                 .as_str()
                 .ok_or_else(|| format!("Finding {index} has invalid evidence"))?;
+            let s = s.trim();
+            if s.is_empty() {
+                return Err(format!("Finding {index} has blank evidence"));
+            }
             evidence.push(s.to_string());
         }
         if evidence.is_empty() {
             return Err(format!("Finding {index} must include evidence"));
         }
 
-        let str_field = |k: &str| -> String {
-            match obj.get(k) {
-                Some(Value::String(s)) => s.clone(),
-                Some(other) => other.to_string(),
-                None => String::new(),
-            }
+        let str_field = |k: &str| -> Result<String, String> {
+            obj.get(k)
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+                .map(str::to_string)
+                .ok_or_else(|| format!("Finding {index} has invalid or blank {k}"))
         };
+        let severity = str_field("severity")?;
+        if !matches!(severity.as_str(), "low" | "medium" | "high" | "critical") {
+            return Err(format!("Finding {index} has invalid severity"));
+        }
+        let confidence = str_field("confidence")?;
+        if !matches!(confidence.as_str(), "low" | "medium" | "high") {
+            return Err(format!("Finding {index} has invalid confidence"));
+        }
         let id = obj
             .get("id")
             .and_then(|v| match v {
@@ -134,16 +152,19 @@ pub fn parse_findings(
                 other => Some(other.to_string()),
             })
             .unwrap_or_else(|| format!("finding-{index}"));
+        if id.trim().is_empty() || !ids.insert(id.clone()) {
+            return Err(format!("Finding {index} has a duplicate or blank id"));
+        }
 
         findings.push(Finding {
             id,
-            severity: str_field("severity"),
-            category: str_field("category"),
-            summary: str_field("summary"),
-            explanation: str_field("explanation"),
+            severity,
+            category: str_field("category")?,
+            summary: str_field("summary")?,
+            explanation: str_field("explanation")?,
             paths,
             evidence,
-            confidence: str_field("confidence"),
+            confidence,
         });
     }
     Ok(findings)
