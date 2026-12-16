@@ -129,11 +129,23 @@ impl ScanStore {
         let docs_json: String = row.get("documents_json")?;
         let findings_json: String = row.get("findings_json")?;
         let usage_json: Option<String> = row.get("usage_json")?;
-        let documents: Vec<Value> = serde_json::from_str(&docs_json).unwrap_or_default();
-        let findings: Vec<Finding> = serde_json::from_str(&findings_json).unwrap_or_default();
+        let documents: Vec<Value> = serde_json::from_str(&docs_json).map_err(|e| {
+            rusqlite::Error::FromSqlConversionFailure(0, rusqlite::types::Type::Text, Box::new(e))
+        })?;
+        let findings: Vec<Finding> = serde_json::from_str(&findings_json).map_err(|e| {
+            rusqlite::Error::FromSqlConversionFailure(0, rusqlite::types::Type::Text, Box::new(e))
+        })?;
         let usage: Option<Value> = usage_json
             .as_deref()
-            .and_then(|s| serde_json::from_str(s).ok())
+            .map(serde_json::from_str)
+            .transpose()
+            .map_err(|e| {
+                rusqlite::Error::FromSqlConversionFailure(
+                    0,
+                    rusqlite::types::Type::Text,
+                    Box::new(e),
+                )
+            })?
             .and_then(|v| if v == Value::Null { None } else { Some(v) });
         let tok: i64 = row.get("token_estimate")?;
         Ok(ScanRecord {
@@ -347,8 +359,8 @@ impl ScanStore {
             .map_err(|e| e.to_string())?;
         let mut projects = Vec::with_capacity(rows.len());
         for (id, name, description, sources_json, created_at, updated_at) in rows {
-            let sources: Vec<ProjectSource> =
-                serde_json::from_str(&sources_json).unwrap_or_default();
+            let sources: Vec<ProjectSource> = serde_json::from_str(&sources_json)
+                .map_err(|e| format!("Project {id} has invalid source data: {e}"))?;
             let latest = self.latest_for_root(&format!("project://{id}"), "all")?;
             let last_scan = latest.map(|rec| {
                 json!({
@@ -395,8 +407,8 @@ impl ScanStore {
         match row {
             None => Ok(None),
             Some((id, name, description, sources_json, created_at, updated_at)) => {
-                let sources: Vec<ProjectSource> =
-                    serde_json::from_str(&sources_json).unwrap_or_default();
+                let sources: Vec<ProjectSource> = serde_json::from_str(&sources_json)
+                    .map_err(|e| format!("Project {id} has invalid source data: {e}"))?;
                 let latest = self.latest_for_root(&format!("project://{id}"), "all")?;
                 let last_scan = latest.map(|rec| {
                     json!({
