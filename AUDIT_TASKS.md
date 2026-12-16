@@ -41,20 +41,20 @@ Each checkbox is an independent outcome. P0 protects the integrity of the next s
 
 ## A · Source identity and submission
 
-- [ ] **A1 · P0 · M** Reserve every final prefix in `src/packer.rs::combine_packs`, including generated suffixes. Add the three-folder case above and a case where punctuation normalizes to the same label. Reject duplicate final paths before constructing the prompt.
-- [ ] **A2 · P0 · S** Reject duplicate source IDs and the reserved ID `all` in `src/storage.rs::normalize_sources`. Project create and update must each return a useful 400 without changing saved sources.
-- [ ] **A3 · P0 · M** Make source switches atomic in `workspace.html::openProject` and `preview`. They change navigation before fetching and unlock the previous pack on failure. Load A, fail to load B, then verify the title, project actions, Ask and Run all refer to A or are cleared together.
-- [ ] **A4 · P0 · M** Record provider dependencies on combined snapshots in `src/server.rs::project_preview`. Disconnect currently tests only the top-level mode, and `provider_for_mode("all")` returns None. Invalidate affected previews on disconnect or account replacement. Test mixed local/cloud snapshots and an unrelated local project.
-- [ ] **A5 · P0 · S** Centralize the empty-pack check in `src/server.rs` for Analyze, Start and Ask. Keep preview available with an explanation. Assert no outbound request, background job or scan row for empty and fully ignored inputs.
+- [x] **A1 · P0 · M** Reserve every final prefix in `src/packer.rs::combine_packs`, including generated suffixes. Add the three-folder case above and a case where punctuation normalizes to the same label. Reject duplicate final paths before constructing the prompt.
+- [x] **A2 · P0 · S** Reject duplicate source IDs and the reserved ID `all` in `src/storage.rs::normalize_sources`. Project create and update must each return a useful 400 without changing saved sources.
+- [x] **A3 · P0 · M** Make source switches atomic in `workspace.html::openProject` and `preview`. They change navigation before fetching and unlock the previous pack on failure. Load A, fail to load B, then verify the title, project actions, Ask and Run all refer to A or are cleared together.
+- [x] **A4 · P0 · M** Record provider dependencies on combined snapshots in `src/server.rs::project_preview`. Disconnect currently tests only the top-level mode, and `provider_for_mode("all")` returns None. Invalidate affected previews on disconnect or account replacement. Test mixed local/cloud snapshots and an unrelated local project.
+- [x] **A5 · P0 · S** Centralize the empty-pack check in `src/server.rs` for Analyze, Start and Ask. Keep preview available with an explanation. Assert no outbound request, background job or scan row for empty and fully ignored inputs.
 - [ ] **A6 · P0 · M** Isolate fixture scans in `demo.sh` and the launcher. Record analyzer kind on every scan, respect explicit database selection and separate fixture baselines even in a shared database. Treat old rows with unknown provenance explicitly.
-- [ ] **A7 · P0 · M** Add a common request budget check in `src/analysis.rs` for audit and Ask. Include instructions, history and output allowance. Show estimated versus measured counts and block known over-limit submissions. Exercise just-under and just-over cases. The [earlier audit](AUDIT.md) recorded 966,771 estimated versus 1,800,232 actual for one input, so avoid promising an exact fit.
+- [x] **A7 · P0 · M** Add a common request budget check in `src/analysis.rs` for audit and Ask. Include instructions, history and output allowance. Show estimated versus measured counts and block known over-limit submissions. Exercise just-under and just-over cases. The [earlier audit](AUDIT.md) recorded 966,771 estimated versus 1,800,232 actual for one input, so avoid promising an exact fit.
 
 ## B · Evidence and comparisons
 
-- [ ] **B1 · P1 · S** Replace scalar coercion in `analysis.rs::parse_findings` with validated fields. Reject blank summaries, whitespace-only evidence, invalid severity or confidence and objects in string fields. Keep existing valid responses readable.
+- [x] **B1 · P1 · S** Replace scalar coercion in `analysis.rs::parse_findings` with validated fields. Reject blank summaries, whitespace-only evidence, invalid severity or confidence and objects in string fields. Keep existing valid responses readable.
 - [ ] **B2 · P1 · M** Give each excerpt a path and location. Verify it against the packed text, preserve line endings consistently and mark unmatched claims as unverified. Test a real quote assigned to the wrong file and an invented line.
 - [ ] **B3 · P1 · M** Apply the same evidence checks to `parse_ask_answer`. Unsupported paths can disappear while arbitrary citation strings remain. Show plain-text fallback answers as uncited and never infer a verified path from a substring.
-- [ ] **B4 · P1 · M** Replace positional fallback IDs and detect duplicate IDs before `storage.rs::compare_findings` builds maps. Reordering unchanged findings must leave the comparison unchanged. Two issues in one file must remain distinct.
+- [x] **B4 · P1 · M** Replace positional fallback IDs and detect duplicate IDs before `storage.rs::compare_findings` builds maps. Reordering unchanged findings must leave the comparison unchanged. Two issues in one file must remain distinct.
 - [ ] **B5 · P1 · L** Save a coverage manifest with each scan, including selected sources, skipped inputs and failed downloads. Compare only compatible coverage. A temporarily missing source must yield “not evaluated” for its previous findings. Depends on E1.
 - [ ] **B6 · P1 · M** Store the model, analysis scope, prompt version and packer version alongside the input fingerprint. In `server.rs::audit_pack`, make the settlement-specific focus visible before submission. Warn when two reports used different scopes.
 - [ ] **B7 · P1 · M** Give combined documents a stable source ID and relative path independent of editable labels. Rename and reorder two sources and confirm zero file changes. Preserve a mapping to historical display names. Builds on A1–A2.
@@ -62,9 +62,9 @@ Each checkbox is an independent outcome. P0 protects the integrity of the next s
 
 ## C · History and storage
 
-- [ ] **C1 · P1 · S** Select the latest row per root and mode in SQL before applying the result limit in `storage.rs::recent_scans`. Add the 40-rescan test above and two modes for one root.
+- [x] **C1 · P1 · S** Select the latest row per root and mode in SQL before applying the result limit in `storage.rs::recent_scans`. Add the 40-rescan test above and two modes for one root.
 - [ ] **C2 · P1 · M** Store or derive summary counts without deserializing document bodies. Replace the per-project `latest_for_root` calls in `list_projects` with a grouped query. Add an index for root, mode and scan ID. Check query plans and measure home load with 100 projects.
-- [ ] **C3 · P1 · M** Surface malformed persisted JSON in `row_to_record` and project loading. Preserve damaged rows and identify the affected record. A broken findings array must never appear as a clean report.
+- [x] **C3 · P1 · M** Surface malformed persisted JSON in `row_to_record` and project loading. Preserve damaged rows and identify the affected record. A broken findings array must never appear as a clean report.
 - [ ] **C4 · P1 · M** Choose the previous scan and insert the new one in one transaction, or persist an explicit baseline ID. Two overlapping jobs currently read the predecessor before analysis. Complete them in reverse order and compare the immediate result with the reopened report.
 - [ ] **C5 · P1 · L** Open a saved scan by durable ID with its original documents. `history_root` repacks local folders or resolves expiring snapshots, and `showReport` requires the current fingerprint. Test after local edits, folder removal and cloud preview expiry. Label historical content clearly.
 - [ ] **C6 · P1 · M** Make Recent open the selected scan ID in `renderHomeRecent` instead of reopening setup or repreviewing current contents. Preserve a separate rescan action. Depends on C5.
@@ -73,7 +73,7 @@ Each checkbox is an independent outcome. P0 protects the integrity of the next s
 
 ## D · Packing, memory and jobs
 
-- [ ] **D1 · P1 · S** Return a dedicated preview response without `PackResult.prompt` from local, project and cloud routes. Repeat the size measurement above and compare the mock provider body byte for byte.
+- [x] **D1 · P1 · S** Return a dedicated preview response without `PackResult.prompt` from local, project and cloud routes. Repeat the size measurement above and compare the mock provider body byte for byte.
 - [ ] **D2 · P1 · M** Prune ignored directories before descending in both walks in `packer.rs`. Mixed mode walks twice and mail-only mode reads unrelated files before checking the suffix. Classify entries once. Test that a large ignored subtree is never visited and unrelated files are never opened as mail.
 - [ ] **D3 · P1 · M** Set configurable limits for individual files, extracted text and total packed bytes. Check limits while reading Office archives and mail. Surface the exact skipped file and reason. Test boundary sizes and partial extraction.
 - [ ] **D4 · P1 · M** Move synchronous packing and SQLite work off async request workers in `server.rs`. Bound concurrent work across previews, Ask and both analysis routes. Test that status and cancellation stay responsive during slow packing.
@@ -95,10 +95,10 @@ Each checkbox is an independent outcome. P0 protects the integrity of the next s
 
 ## F · Test coverage and maintenance
 
-- [ ] **F1 · P0 · S** Add a locked Rust test job to `.github/workflows/test.yml`, which currently runs Python only. Keep the Python job and use the lockfile in CI. Confirm both run on pushes and pull requests.
-- [ ] **F2 · P1 · S** Make a formatting-only change for the seven files above. Require `cargo fmt --all -- --check` in CI once clean.
-- [ ] **F3 · P1 · M** Resolve the nine strict Clippy diagnostics. Start with the ten-argument GitHub helper and two complex state types. Then address option handling, nested conditions, ceiling division, checked unwrap and sorting. Run all targets again before enforcing the check.
-- [ ] **F4 · P1 · S** Isolate analyzer configuration in `tests/test_packer.py::test_savant_adapter_sends_chat_request_and_validates_response`. Clear inherited fixture mode and set the expected model locally. Run with the variable both set and unset. Ensure the mock receives exactly one request.
+- [x] **F1 · P0 · S** Add a locked Rust test job to `.github/workflows/test.yml`, which currently runs Python only. Keep the Python job and use the lockfile in CI. Confirm both run on pushes and pull requests.
+- [x] **F2 · P1 · S** Make a formatting-only change for the seven files above. Require `cargo fmt --all -- --check` in CI once clean.
+- [x] **F3 · P1 · M** Resolve the nine strict Clippy diagnostics. Start with the ten-argument GitHub helper and two complex state types. Then address option handling, nested conditions, ceiling division, checked unwrap and sorting. Run all targets again before enforcing the check.
+- [x] **F4 · P1 · S** Isolate analyzer configuration in `tests/test_packer.py::test_savant_adapter_sends_chat_request_and_validates_response`. Clear inherited fixture mode and set the expected model locally. Run with the variable both set and unset. Ensure the mock receives exactly one request.
 - [ ] **F5 · P1 · M** Add browser integration tests against a disposable fixture server. Exercise project creation, preview, Ask, scan, cancellation, finding navigation, history and a failed switch. Fail on uncaught exceptions and unexpected network requests.
 - [ ] **F6 · P1 · M** Define the Python service support boundary. It serves the shared workspace but lacks Rust's `/api/ask` route. Gate unavailable controls by service capability or implement parity. Test each visible action against each supported backend.
 - [ ] **F7 · P2 · M** Add golden extraction tests for numeric PPTX slide order, multipart mail, encoded headers, quoted replies, non-ASCII text and corrupt documents. `extract_pptx` sorts filenames lexically. Confirm slide 2 precedes slide 10.
