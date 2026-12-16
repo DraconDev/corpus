@@ -269,7 +269,7 @@ input::placeholder{color:#959595}
 aside .sidebar-more{order:2}
 .engine{order:3}
 /* Dashboard */
-#home-view{display:flex;flex-direction:column;gap:18px;width:100%;max-width:1440px;margin:0 auto;padding:12px 6px 8px}
+#home-view{display:flex;flex-direction:column;gap:18px;width:100%;padding:8px 0}
 .dashboard-title,.home-card-head,.home-row,.home-row-actions,.home-ask,.home-sublist,.source-badges{display:flex;align-items:center;gap:10px}
 .dashboard-title{justify-content:space-between}
 .dashboard-title h1{font-size:clamp(26px,2vw,32px);font-weight:650;letter-spacing:-.04em;line-height:1.25}
@@ -280,7 +280,27 @@ aside .sidebar-more{order:2}
 .home-ask input{flex:1;background:transparent;border:0;font:400 15px system-ui;padding:0 5px;outline:none}
 .home-ask select{max-width:34%;background-color:var(--raised);border-color:var(--line)}
 #home-ask-btn{color:var(--teal);gap:7px}
-.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.home-grid{display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,2.1fr);gap:18px;align-items:start}
+.sources-card{grid-column:1/-1}
+.source-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.16fr);padding:18px 0}
+#home-hooks{display:contents}
+.source-columns .home-row{align-content:start;min-width:0;padding:2px 20px;gap:12px}
+.source-columns #home-hooks .home-row:first-child{padding-left:0}
+.source-columns #home-local-row{padding-right:0}
+.source-columns #home-hooks .home-row+.home-row,.source-columns #home-hooks:not(:empty)+#home-local-row{border-top:0;border-left:1px solid var(--line)}
+.source-columns .home-row-copy{flex-basis:100%}
+.source-columns .home-row-actions{padding-left:15px}
+.source-columns .home-sublist{max-height:108px;overflow:auto}
+.source-columns .hook-chip{min-width:0}
+#home-projects .empty-project:only-child{padding-block:22px}
+#home-projects .empty-project:only-child .home-row-copy{flex-basis:100%}
+#home-projects .empty-project:only-child strong{font-size:16px}
+#home-recent{container-type:inline-size}
+.scan-files{display:none}
+@container (min-width:900px){
+ #home-recent .scan-grid{grid-template-columns:minmax(0,2fr) 1fr .65fr 1fr 1fr 1.3fr 18px}
+ .scan-files{display:inline}
+}
 .home-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 22px}
 .home-card-head{min-height:62px;border-bottom:1px solid var(--line)}
 .home-card-head>svg{color:#bbb;width:19px;height:19px}
@@ -309,13 +329,15 @@ aside .sidebar-more{order:2}
 .scan-row:hover:enabled{background:var(--raised);border-color:var(--line)}
 .scan-row:hover:enabled svg{color:var(--teal)}
 .scan-count{color:#eee}
-@media(min-width:1101px){
- .home-card:has(#home-projects){display:flex;flex-direction:column}
- #home-projects{flex:1;display:flex;flex-direction:column}
- #home-projects .empty-project:only-child{flex:1;flex-direction:column;justify-content:center;text-align:center;gap:16px}
- .empty-project:only-child .home-row-copy{flex:none;max-width:34ch}
- .empty-project:only-child strong{font-size:17px}
- .empty-project:only-child::before{content:"";width:48px;height:38px;background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 38' fill='none' stroke='%23888888' stroke-width='1.6'%3E%3Cpath d='M3 31V7q0-4 4-4h11l5 5h15q4 0 4 4v3'/%3E%3Cpath fill='%23262626' d='M3 31l4-13q1-3 4-3h32q3 0 2 3l-4 14q-1 3-4 3H6q-4 0-3-4Z'/%3E%3C/svg%3E")}
+@media(max-width:1340px){
+ .home-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .sources-card{grid-column:auto}
+ .source-columns{display:block;padding:0}
+ .source-columns .home-row{padding:14px 0;gap:10px}
+ .source-columns #home-hooks .home-row+.home-row,.source-columns #home-hooks:not(:empty)+#home-local-row{border-top:1px solid var(--line);border-left:0}
+ .source-columns .home-row-copy{flex-basis:145px}
+ .source-columns .home-row-actions{padding-left:0}
+ .recent-card{grid-column:1/-1}
 }
 @media(min-width:1101px) and (max-height:960px){
  #home-view{padding-block:5px;gap:16px}
@@ -323,8 +345,17 @@ aside .sidebar-more{order:2}
  .home-row{padding-block:13px}
  .scan-row{min-height:50px}
 }
-@media(max-width:1100px){
+@media(min-width:981px) and (max-width:1340px){
+ .home-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:14px}
+ .home-card{padding-inline:16px}
+ .home-card-head{gap:6px;min-height:52px}
+ .source-columns .home-row{padding-block:12px}
+ .scan-row{min-height:48px}
+}
+@media(max-width:980px){
  .home-grid{grid-template-columns:1fr}
+}
+@container (max-width:680px){
  .scan-grid{grid-template-columns:minmax(0,1.6fr) 1fr 1fr 1.2fr 16px}
  .scan-mode,.column-labels span:nth-child(2){display:none}
 }
@@ -355,7 +386,7 @@ aside .sidebar-more{order:2}
  .home-card-head h2{font-size:16px}
  .home-row{padding:13px 0}
  #home-local-path{word-break:break-all}
- #home-local-row .home-row-copy{flex-basis:100%}
+ .source-columns .home-row-copy{flex-basis:100%}
  .home-row-actions{width:100%}
  .home-row-actions button{height:35px}
  #home-hooks .home-row-actions,#home-local-row .home-row-actions{padding-left:15px}
@@ -401,19 +432,21 @@ aside .sidebar-more{order:2}
 <button type="submit" id="home-ask-btn">Ask <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
 </form>
 <div class="home-grid">
-<div class="home-card">
+<div class="home-card sources-card">
 <div class="home-card-head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5l9-3 9 3v4l-9 3-9-3ZM3 9v6l9 4 9-4V9M12 12v7"/></svg><h2>Connected sources</h2><button id="home-refresh-hooks" aria-label="Refresh connected sources" title="Refresh connected sources"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5M5 9a7.5 7.5 0 0 1 13-2l2 4M4 13l2 4a7.5 7.5 0 0 0 13-2"/></svg></button></div>
+<div class="source-columns">
 <div class="home-list" id="home-hooks"></div>
 <div class="home-row" id="home-local-row"><div class="home-row-copy"><strong><span class="hook-dot on"></span>Local folders</strong><small id="home-local-path">Repositories, mail exports, and documents on disk</small></div><div class="home-row-actions"><button id="home-browse-local">Browse folders</button></div><div class="home-sublist" id="home-local-items" hidden></div></div>
+</div>
 </div>
 <div class="home-card">
 <div class="home-card-head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><h2>Projects</h2><button id="home-refresh-projects" aria-label="Refresh projects" title="Refresh projects"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5M5 9a7.5 7.5 0 0 1 13-2l2 4M4 13l2 4a7.5 7.5 0 0 0 13-2"/></svg></button><button id="home-new-project"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New project</button></div>
 <div class="home-list" id="home-projects"></div>
 </div>
-</div>
-<div class="home-card">
+<div class="home-card recent-card">
 <div class="home-card-head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8m7-11v5l3 2"/></svg><h2>Recent scans</h2></div>
 <div class="home-list" id="home-recent"></div>
+</div>
 </div>
 </div>
 <div id="workspace-view" hidden>
@@ -893,8 +926,8 @@ async function renderHomeRecent(){
       return
     }
     const labels=add(box,'div','','scan-grid column-labels')
-    for(const label of ['Source','Mode','Findings','Input tokens','Scanned'])add(labels,'span',label)
-    for(const scan of scans.slice(0,4)){
+    for(const label of ['Source','Mode','Files','Findings','Input tokens','Scanned'])add(labels,'span',label,label==='Files'?'scan-files':'')
+    for(const scan of scans){
       const row=add(box,'button','','scan-grid scan-row')
       const copy=add(row,'div','','home-row-copy')
       let name=scan.root.split(/[\\/]/).filter(Boolean).pop()||scan.root
@@ -910,6 +943,7 @@ async function renderHomeRecent(){
       add(copy,'strong',name)
       add(copy,'small','#'+scan.id)
       add(row,'span',modeNames[scan.mode]||scan.mode,'scan-mode')
+      add(row,'span',scan.document_count?.toLocaleString()??'–','scan-files')
       add(row,'span',countLabel,'scan-count')
       add(row,'span',(scan.usage?.prompt_tokens?'':'≈ ')+tokens.toLocaleString(),'scan-tokens')
       add(row,'span',when,'scan-date')
