@@ -394,6 +394,27 @@ aside .sidebar-more{order:2}
  .ws-hero{padding:14px}
  .ws-hero-meta{width:100%}
 }
+#assistant-mode{color:var(--teal);font-weight:600}
+#plan-help{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:-8px}
+#plan-help small{margin-left:auto}
+#plan-help button{height:30px;background:transparent;color:#bbb;font-size:12px;font-weight:450}
+#plan-help button:hover{color:var(--teal)}
+#plan-message:empty,#plan-error:empty{display:none}
+#plan-message,#plan-error{font-size:13px;color:var(--teal-bright);overflow-wrap:anywhere}
+#plan-error{color:#ffb4bd;margin-bottom:12px}
+#plan-sources{padding-left:18px;max-height:24dvh;overflow:auto;overflow-wrap:anywhere}
+#plan-target,#plan-title{overflow-wrap:anywhere}
+#plan-form .bar{justify-content:flex-end;margin:0}
+#plan-apply{width:auto;margin:0}
+#focus-row{margin:0;grid-template-columns:auto 1fr;align-items:center}
+@media(max-width:800px){
+ #plan-help small{margin:0;width:100%}
+ .home-ask{display:grid;grid-template-columns:auto minmax(0,1fr) auto;padding:10px}
+ .home-ask input{grid-column:2/-1;grid-row:1}
+ .home-ask select{max-width:100%;grid-column:auto}
+ #assistant-mode[hidden]+input+select{grid-column:1/3}
+ #focus-row{grid-template-columns:1fr}
+}
 </style>
 <body>
 <header>
@@ -427,10 +448,17 @@ aside .sidebar-more{order:2}
 </div>
 <form class="home-ask" id="home-ask-form">
 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3ZM19 2v5m-2.5-2.5h5"/></svg>
-<input id="home-ask-input" aria-label="Ask about the selected source" placeholder="Ask a question about your files…" autocomplete="off">
+<select id="assistant-mode" aria-label="Assistant mode" hidden><option value="plan">Plan</option><option value="ask">Ask</option></select>
+<input id="home-ask-input" maxlength="2000" aria-label="Workspace request" placeholder="Ask a question about your files…" autocomplete="off">
 <select id="home-ask-target" aria-label="Target corpus"></select>
-<button type="submit" id="home-ask-btn">Ask <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+<button type="submit" id="home-ask-btn"><span id="submit-label">Ask</span> <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
 </form>
+<div id="plan-help" hidden>
+<button type="button">Create project Release and scan it</button>
+<button type="button">Scan the selected source for contradictions</button>
+<small id="plan-disclosure">Planning sends only your request to Savant. Review before applying.</small>
+</div>
+<div id="plan-message" role="status"></div>
 <div class="home-grid">
 <div class="home-card sources-card">
 <div class="home-card-head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5l9-3 9 3v4l-9 3-9-3ZM3 9v6l9 4 9-4V9M12 12v7"/></svg><h2>Connected sources</h2><button id="home-refresh-hooks" aria-label="Refresh connected sources" title="Refresh connected sources"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5M5 9a7.5 7.5 0 0 1 13-2l2 4M4 13l2 4a7.5 7.5 0 0 0 13-2"/></svg></button></div>
@@ -470,6 +498,7 @@ aside .sidebar-more{order:2}
 <div class="tabs"><button id="documents">Input <span class="count" id="total">0</span></button><button id="ask-tab">Ask <span class="count" id="ask-count">0</span></button><button id="results">Report <span class="count" id="count">–</span></button></div>
 <button class="primary" id="analyze" disabled><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M2 12h20"/></svg><span id="action">Run audit</span></button>
 </div>
+<label id="focus-row" hidden>Audit focus<input id="audit-focus" maxlength="500" placeholder="General audit"></label>
 <div id="out" role="status"></div>
 <div class="panel" id="library">
 <div class="list"><div class="list-head"><strong>Included input</strong><small id="input-summary"></small></div><input id="search" type="search" placeholder="Search input…" aria-label="Search input"><div id="files"></div></div>
@@ -555,6 +584,15 @@ aside .sidebar-more{order:2}
 <div class="provider-list" id="provider-list"></div>
 <p class="connection-help">Tokens are stored locally. Disconnect removes the local token. Revoke access with the provider to end authorization. Saved scans remain.</p>
 <button class="primary" id="local">Choose a local source</button></dialog>
+<dialog id="plan-dialog" aria-labelledby="plan-title">
+<form id="plan-form">
+<h2 id="plan-title">Review plan</h2>
+<label id="plan-name-row">Project name<input id="plan-name" maxlength="120"></label>
+<p id="plan-target"></p><ul id="plan-sources"></ul>
+<label id="plan-focus-row">Audit focus<input id="plan-focus" maxlength="500" placeholder="General audit"></label>
+<p id="plan-note"></p><div role="alert" id="plan-error"></div>
+<div class="bar"><button type="button" id="plan-cancel">Cancel</button><button class="primary" id="plan-apply">Preview files</button></div>
+</form></dialog>
 <script>
 const $=id=>document.getElementById(id)
 const offline='__ENGINE__'==='Offline fixture'
@@ -579,7 +617,7 @@ function add(parent,tag,text,cls=''){
 async function api(path,data,method){
   const opts=method||data?{method:method||'POST',headers:{'Content-Type':'application/json','X-Corpus':'workspace'}}:{}
   if(data!==undefined)opts.body=JSON.stringify(data)
-  if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout&&!path.startsWith('analyze/'))opts.signal=AbortSignal.timeout(15000)
+  if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout&&!path.startsWith('analyze/'))opts.signal=AbortSignal.timeout(path==='plan'?65000:15000)
   const r=await fetch('/api/'+path,opts)
   const text=await r.text()
   let payload={}
@@ -589,6 +627,7 @@ async function api(path,data,method){
 }
 function lock(value){
   busy=value
+  $('audit-focus').disabled=value
   for(const button of document.querySelectorAll('aside button,#local,#home-open,#project-bar button'))button.disabled=value
   const needsSetup='__SAVANT_PILL__'==='Needs setup'
   $('analyze').title=needsSetup?'Set SUBQ_API_KEY and restart to analyze.':'Run full-context audit'
@@ -729,6 +768,7 @@ function render(){
   box.replaceChildren()
   const visible=findings.filter(f=>(filter.value==='all'||filter.value.toLowerCase()===f.severity)&&(!selected||f.paths.includes(selected)))
   const usage=result.usage
+  if(usage?.audit_focus)add(box,'p','Audit focus · '+usage.audit_focus,'muted')
   const tokens=usage?.prompt_tokens||result.token_estimate
   $('heading').textContent='Scan #'+result.scan_id+' · '+visible.length+' '+(visible.length===1?'finding':'findings')
   if(result.overview){
@@ -827,6 +867,8 @@ async function historyFor(auto){
 }
 function setView(mode){
   const home=mode==='home'
+  $('focus-row').hidden=true
+  $('audit-focus').value=''
   $('overview').setAttribute('aria-current',home?'page':'false')
   $('home-view').hidden=!home
   $('workspace-view').hidden=home
@@ -1088,11 +1130,113 @@ async function renderHomeHooks(){
     add(box,'small','Connectors unavailable: '+e.message)
   }
 }
+const plannerEnabled='__PLANNER__'==='enabled'
+const promptInput=$('home-ask-input'), targetMenu=$('home-ask-target')
+const planDialog=$('plan-dialog'), planMessage=$('plan-message')
+function updateAssistant(){
+  const planning=plannerEnabled&&$('assistant-mode').value==='plan'
+  $('assistant-mode').hidden=!plannerEnabled
+  $('plan-help').hidden=!planning
+  promptInput.placeholder=planning?'Create project Release and scan it for conflicting deadlines':'Ask a question about your files…'
+  $('submit-label').textContent=planning?'Plan':'Ask'
+  $('home-ask-btn').title=planning?'Review a proposed workspace action':'Ask about the selected files'
+  planMessage.textContent=''
+}
+$('assistant-mode').onchange=updateAssistant
+updateAssistant()
+for(const example of $('plan-help').querySelectorAll('button')){
+  example.onclick=()=>{promptInput.value=example.textContent;promptInput.focus()}
+}
+function describeTarget(target,plan){
+  if(plan.sources.length)return {sources:plan.sources}
+  let project
+  if(plan.action==='scan'&&plan.name){
+    const matches=projects.filter(p=>p.name.toLowerCase()===plan.name.toLowerCase())
+    if(matches.length!==1)throw Error('Choose the exact project in the target menu and use “Scan the selected project”.')
+    project=matches[0]
+  }else if(target.startsWith('project:')){
+    project=projects.find(p=>p.id===Number(target.slice(8)))
+    if(!project)throw Error('That project is no longer available.')
+  }else if(target==='github:*')return {sources:[{mode:'github',path:'*'}]}
+  else if(target.startsWith('local:'))return {sources:[{mode:'mixed',path:target.slice(6)}]}
+  else if(target==='sample:demo')return {sources:[samples.demo]}
+  if(!project?.sources.length)throw Error('Select a source or a project with files first.')
+  return {project,sources:project.sources.map(({mode,path,label})=>({mode,path,label}))}
+}
+async function draftPlan(prompt,target){
+  const submit=$('home-ask-btn')
+  submit.disabled=promptInput.disabled=targetMenu.disabled=$('assistant-mode').disabled=true
+  planMessage.textContent='Preparing a plan…'
+  try{
+    const plan=await api('plan',{prompt})
+    if($('home-view').hidden)return
+    if(plan.action==='clarify'){planMessage.textContent=plan.question;return}
+    const {project,sources}=describeTarget(target,plan)
+    const creating=plan.action!=='scan', scanning=plan.action!=='create'
+    $('plan-title').textContent=creating?(scanning?'Create project and prepare scan':'Create project'):'Prepare scan'
+    $('plan-name-row').hidden=!creating
+    $('plan-name').value=creating?plan.name:''
+    $('plan-focus-row').hidden=!scanning
+    $('plan-focus').value=plan.focus
+    $('plan-target').textContent=project?(creating?'Copy sources from ':'Scan project ')+project.name:'Selected sources'
+    $('plan-sources').replaceChildren()
+    for(const s of sources)add($('plan-sources'),'li',modeNames[s.mode]+' · '+(s.mode==='github'&&s.path==='*'?'All accessible repositories within scan limits':s.path))
+    $('plan-note').textContent=scanning?'Preview files first. Run audit starts the scan'+(offline?' with demo results.':' and sends the included text to Savant.'): 'Saves this project locally without starting a scan.'
+    const apply=$('plan-apply')
+    apply.textContent=creating?(scanning?'Create and preview':'Create project'):'Preview files'
+    apply.disabled=false
+    $('plan-error').textContent=''
+    planMessage.textContent=''
+    planDialog.showModal()
+    $('plan-form').onsubmit=async event=>{
+      event.preventDefault()
+      if(apply.disabled||busy)return
+      const name=$('plan-name').value.trim(), focus=$('plan-focus').value.trim()
+      if(creating&&!name){$('plan-name').focus();return}
+      apply.disabled=true
+      $('plan-error').textContent=''
+      try{
+        let selectedProject=project
+        if(creating){
+          if(projects.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('A project with this name already exists. Choose a different name.')
+          selectedProject=(await api('projects',{name,sources})).project
+        }
+        planDialog.close()
+        promptInput.value=''
+        if(creating)await refreshProjects()
+        if(!scanning){planMessage.textContent='Created '+name+'.';return}
+        let ready
+        if(selectedProject)ready=await openProject(selectedProject,'all')
+        else{
+          samples.custom=sources[0]
+          ready=await preview('custom')
+        }
+        if(!ready)return
+        $('audit-focus').value=focus
+        $('focus-row').hidden=false
+        tab(false)
+        status(offline?'Review the files, then run the offline audit. Demo findings are simulated.':'Review the files and focus. Run audit sends the included files to Savant.')
+      }catch(e){
+        const error=planDialog.open?$('plan-error'):planMessage
+        error.textContent=e.message
+      }finally{apply.disabled=false}
+    }
+  }catch(e){planMessage.textContent=e.message}
+  finally{
+    promptInput.disabled=targetMenu.disabled=$('assistant-mode').disabled=false
+    submit.disabled=busy||savantPill==='Needs setup'
+  }
+}
+$('plan-cancel').onclick=()=>planDialog.close()
+
+if(offline)$('plan-disclosure').textContent='Demo mode uses local examples. No files leave your computer.'
+if(savantPill==='Needs setup')planMessage.textContent='Set SUBQ_API_KEY and restart Corpus to enable Savant.'
 $('home-ask-form').onsubmit=async e=>{
   e.preventDefault()
   const q=$('home-ask-input').value.trim()
   if(!q||busy)return
   const target=$('home-ask-target').value
+  if(plannerEnabled&&$('assistant-mode').value==='plan')return draftPlan(q,target)
   $('home-ask-input').value=''
   let ok=false
   if(target.startsWith('project:')){
@@ -1719,7 +1863,7 @@ $('analyze').onclick=async()=>{
   status('Scanning '+pack.documents.length+' files together…')
   box.textContent='Starting scan…'
   try{
-    const {job_id}=await api('analyze/start',{...source,fingerprint:pack.fingerprint})
+    const {job_id}=await api('analyze/start',{...source,fingerprint:pack.fingerprint,focus:$('audit-focus').value.trim()})
     const url='analyze/'+encodeURIComponent(job_id)
     box.textContent='Checking the selected documents together…'
     const cancel=add(box,'button','Cancel scan')
