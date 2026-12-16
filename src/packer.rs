@@ -616,7 +616,7 @@ pub fn pack_directory(root: &str, mode: &str) -> Result<PackResult, String> {
 pub fn combine_packs(root: &str, labeled_packs: &[(String, PackResult)], mode: &str) -> PackResult {
     let mut documents = Vec::new();
     let mut ignored = Vec::new();
-    let mut used_prefixes: HashMap<String, usize> = HashMap::new();
+    let mut used_prefixes: HashSet<String> = HashSet::new();
 
     for (raw_label, pack) in labeled_packs {
         let mut clean = String::new();
@@ -632,13 +632,12 @@ pub fn combine_packs(root: &str, labeled_packs: &[(String, PackResult)], mode: &
         }
         let clean = clean.trim_matches('-').to_string();
         let clean = if clean.is_empty() { "source".to_string() } else { clean };
-        let count = used_prefixes.entry(clean.clone()).or_insert(0);
-        *count += 1;
-        let prefix = if *count == 1 {
-            clean
-        } else {
-            format!("{clean}-{}", *count)
-        };
+        let mut prefix = clean.clone();
+        let mut count = 2usize;
+        while !used_prefixes.insert(prefix.clone()) {
+            prefix = format!("{clean}-{count}");
+            count += 1;
+        }
         for doc in &pack.documents {
             documents.push(Document {
                 path: format!("{prefix}/{}", doc.path),

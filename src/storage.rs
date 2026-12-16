@@ -283,6 +283,7 @@ impl ScanStore {
 
     fn normalize_sources(sources: &[ProjectSource]) -> Result<Vec<ProjectSource>, String> {
         let mut normalized = Vec::with_capacity(sources.len());
+        let mut used_ids = HashSet::new();
         for item in sources {
             let mode = item.mode.trim();
             let path = item.path.trim();
@@ -307,6 +308,9 @@ impl ScanStore {
                 let bytes: [u8; 4] = rand::rng().random();
                 hex::encode(bytes)
             };
+            if id == "all" || !used_ids.insert(id.clone()) {
+                return Err(format!("Source IDs must be unique and cannot be 'all' (duplicate: {id})."));
+            }
             normalized.push(ProjectSource {
                 id,
                 label,
