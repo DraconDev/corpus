@@ -256,10 +256,17 @@ async fn audit_pack(
 
 fn report_data(saved: &ScanRecord, previous: Option<&ScanRecord>) -> Value {
     let prev_docs = previous.map(|p| p.documents.as_slice());
+    fn scope(scan: &ScanRecord) -> Option<&Value> {
+        scan.usage
+            .as_ref()
+            .and_then(|u| u.get("audit_focus").or_else(|| u.get("scope")))
+    }
+    let scope_changed = previous.is_some_and(|p| scope(p) != scope(saved));
     let prev_findings = previous.map(|p| p.findings.as_slice());
     let comparison = json!({
         "files": compare_documents(prev_docs, &saved.documents),
-        "findings": compare_findings(prev_findings, &saved.findings),
+        "scope_changed": scope_changed,
+        "findings": if scope_changed {compare_findings(None,&[])} else {compare_findings(prev_findings, &saved.findings)},
     });
 
     let mut baseline = Value::Null;

@@ -410,7 +410,8 @@ aside .sidebar-more{order:2}
 @media(max-width:800px){
  #plan-help small{margin:0;width:100%}
  .home-ask{display:grid;grid-template-columns:auto minmax(0,1fr) auto;padding:10px}
- .home-ask input{grid-column:2/-1;grid-row:1}
+ .home-ask>svg{display:none}
+ .home-ask input{grid-column:1/-1;grid-row:1}
  .home-ask select{max-width:100%;grid-column:auto}
  #assistant-mode[hidden]+input+select{grid-column:1/3}
  #focus-row{grid-template-columns:1fr}
@@ -443,7 +444,7 @@ aside .sidebar-more{order:2}
 <section>
 <div id="home-view">
 <div class="dashboard-title">
-<div><h1>Workspace overview</h1><p>Scan your sources or ask a question about their contents.</p></div>
+<div><h1>Workspace overview</h1><p>Create projects, scan your sources or ask about your files.</p></div>
 <button class="primary" id="home-scan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M2 12h20"/></svg>Quick scan</button>
 </div>
 <form class="home-ask" id="home-ask-form">
@@ -637,7 +638,6 @@ function lock(value){
     $('ask-send').disabled=value||!pack?.documents.length||needsSetup
   }
   if($('home-ask-btn')){
-    $('home-ask-btn').title=needsSetup?'Set SUBQ_API_KEY and restart to ask questions.':'Ask Savant across the selected target'
     $('home-ask-btn').disabled=value||needsSetup
   }
 }
@@ -769,6 +769,7 @@ function render(){
   const visible=findings.filter(f=>(filter.value==='all'||filter.value.toLowerCase()===f.severity)&&(!selected||f.paths.includes(selected)))
   const usage=result.usage
   if(usage?.audit_focus)add(box,'p','Audit focus · '+usage.audit_focus,'muted')
+  if(result.comparison.scope_changed)add(box,'p','The audit focus changed. Finding comparisons are unavailable for this scan.','muted')
   const tokens=usage?.prompt_tokens||result.token_estimate
   $('heading').textContent='Scan #'+result.scan_id+' · '+visible.length+' '+(visible.length===1?'finding':'findings')
   if(result.overview){
@@ -792,7 +793,7 @@ function render(){
     button.setAttribute('aria-pressed',filter.value.toLowerCase()===level)
     button.onclick=()=>{filter.value=button.getAttribute('aria-pressed')==='true'?'all':level[0].toUpperCase()+level.slice(1);render()}
   }
-  add(row,'small',changes.new.length+' new · '+changes.changed.length+' changed · '+changes.resolved.length+' resolved · '+files.changed.length+' files changed').style.alignSelf='center'
+  if(!result.comparison.scope_changed)add(row,'small',changes.new.length+' new · '+changes.changed.length+' changed · '+changes.resolved.length+' resolved · '+files.changed.length+' files changed').style.alignSelf='center'
   if(selected)add(box,'button',selected+' ×').onclick=()=>{selected=null;render()}
   if(!visible.length)add(box,'p',findings.length?'No findings match your filters.':'No findings returned.')
   for(const [index,f] of visible.entries()){
@@ -1138,9 +1139,10 @@ function updateAssistant(){
   $('assistant-mode').hidden=!plannerEnabled
   $('plan-help').hidden=!planning
   promptInput.placeholder=planning?'Create project Release and scan it for conflicting deadlines':'Ask a question about your files…'
-  $('submit-label').textContent=planning?'Plan':'Ask'
+  $('submit-label').textContent=planning?'Review':'Ask'
   $('home-ask-btn').title=planning?'Review a proposed workspace action':'Ask about the selected files'
-  planMessage.textContent=''
+  planMessage.textContent=savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart Corpus to enable Savant.':''
+  $('home-ask-btn').disabled=busy||savantPill==='Needs setup'
 }
 $('assistant-mode').onchange=updateAssistant
 updateAssistant()
@@ -1193,7 +1195,7 @@ async function draftPlan(prompt,target){
       if(apply.disabled||busy)return
       const name=$('plan-name').value.trim(), focus=$('plan-focus').value.trim()
       if(creating&&!name){$('plan-name').focus();return}
-      apply.disabled=true
+      apply.disabled=$('plan-cancel').disabled=true
       $('plan-error').textContent=''
       try{
         let selectedProject=project
@@ -1219,7 +1221,7 @@ async function draftPlan(prompt,target){
       }catch(e){
         const error=planDialog.open?$('plan-error'):planMessage
         error.textContent=e.message
-      }finally{apply.disabled=false}
+      }finally{apply.disabled=$('plan-cancel').disabled=false}
     }
   }catch(e){planMessage.textContent=e.message}
   finally{
@@ -1227,14 +1229,14 @@ async function draftPlan(prompt,target){
     submit.disabled=busy||savantPill==='Needs setup'
   }
 }
+planDialog.oncancel=e=>{if($('plan-apply').disabled)e.preventDefault()}
 $('plan-cancel').onclick=()=>planDialog.close()
 
 if(offline)$('plan-disclosure').textContent='Demo mode uses local examples. No files leave your computer.'
-if(savantPill==='Needs setup')planMessage.textContent='Set SUBQ_API_KEY and restart Corpus to enable Savant.'
 $('home-ask-form').onsubmit=async e=>{
   e.preventDefault()
   const q=$('home-ask-input').value.trim()
-  if(!q||busy)return
+  if(!q||busy||$('home-ask-btn').disabled)return
   const target=$('home-ask-target').value
   if(plannerEnabled&&$('assistant-mode').value==='plan')return draftPlan(q,target)
   $('home-ask-input').value=''

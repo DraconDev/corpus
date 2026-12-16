@@ -575,6 +575,7 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
                     }]
                 }));
             }
+            assert!(body["messages"][1]["content"].as_str().unwrap().contains("Audit focus requested by the user: port drift"));
             Json(json!({
                 "model": "subq-savant-1.4",
                 "usage": {"prompt_tokens": 42},
@@ -661,7 +662,7 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
             .oneshot(req_json(
                 Method::POST,
                 "/api/analyze",
-                json!({"path": preview["snapshot"], "mode": "github"}),
+                json!({"path": preview["snapshot"], "mode": "github","focus":"port drift"}),
             ))
             .await
             .unwrap(),
@@ -669,6 +670,7 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
     .await;
     assert_eq!(analyzed["findings"][0]["id"], "sav-1");
     assert_eq!(analyzed["usage"]["prompt_tokens"], 42);
+    assert_eq!(analyzed["usage"]["audit_focus"], "port drift");
 
     let asked = body_json(
         app.clone()
