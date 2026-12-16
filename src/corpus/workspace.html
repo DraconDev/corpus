@@ -1056,6 +1056,7 @@ $('project-delete').onclick=async()=>{
 }
 async function openProject(project,sourceId='all'){
   if(busy)return
+  const previous={activeProject,activeProjectSource,pack,source,result,focused}
   activeProject=project
   activeProjectSource=sourceId
   setView('source')
@@ -1129,13 +1130,14 @@ async function openProject(project,sourceId='all'){
     status(!data.documents.length?'No readable files found in the selected sources.':savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'Ready to audit or ask.')
     await historyFor(true)
     return Boolean(data.documents.length)
-  }catch(e){status(e.message,true);return false}finally{lock(false)}
+  }catch(e){
+    activeProject=previous.activeProject;activeProjectSource=previous.activeProjectSource;pack=previous.pack;source=previous.source;result=previous.result;focused=previous.focused
+    renderSidebarProjects();renderProjectBar();status(e.message,true);return false
+  }finally{lock(false)}
 }
 async function preview(id){
   if(busy)return
-  activeProject=null
-  renderSidebarProjects()
-  renderProjectBar()
+  const previous={activeProject,activeProjectSource,pack,source,result,focused}
   setView('source')
   lock(true)
   status(cloudModes[samples[id].mode]?'Retrieving cloud input…':'Reading local files…')
@@ -1143,6 +1145,9 @@ async function preview(id){
     const query=samples[id]
     const cloud=cloudModes[query.mode]
     const data=await api(cloud?'cloud/preview':'preview',query)
+    activeProject=null
+    renderSidebarProjects()
+    renderProjectBar()
     pack=data
     $('reports').hidden=false
     source=data.snapshot?{mode:query.mode,path:data.snapshot}:query
@@ -1180,7 +1185,10 @@ async function preview(id){
     status(!data.documents.length?'No readable files in this mode.':savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'Ready to audit or ask.')
     await historyFor(true)
     return Boolean(data.documents.length)
-  }catch(e){status(e.message,true);return false}finally{lock(false)}
+  }catch(e){
+    activeProject=previous.activeProject;activeProjectSource=previous.activeProjectSource;pack=previous.pack;source=previous.source;result=previous.result;focused=previous.focused
+    renderSidebarProjects();renderProjectBar();status(e.message,true);return false
+  }finally{lock(false)}
 }
 for(const id of ['ops','mega','demo','atlas','custom'])$(id).onclick=()=>preview(id)
 const cloudModes={
