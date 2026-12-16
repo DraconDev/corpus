@@ -185,6 +185,8 @@ pub struct PreviewRequest {
     #[serde(default = "default_repo_mode")]
     pub mode: String,
     pub fingerprint: Option<String>,
+    #[serde(default)]
+    pub focus: String,
 }
 
 fn default_repo_mode() -> String {
@@ -192,6 +194,9 @@ fn default_repo_mode() -> String {
 }
 
 fn reviewed_pack(state: &AppState, req: &PreviewRequest) -> Result<PackResult, ApiError> {
+    if req.focus.chars().count() > 500 {
+        return Err(ApiError::bad("Audit focus must be at most 500 characters."));
+    }
     let pack = load_pack(state, &req.path, &req.mode).map_err(ApiError::bad)?;
     if let Some(expected) = &req.fingerprint {
         if &pack.fingerprint != expected {
@@ -210,11 +215,14 @@ fn reviewed_pack(state: &AppState, req: &PreviewRequest) -> Result<PackResult, A
 
 async fn audit_pack(
     pack: &PackResult,
+    topic: &str,
 ) -> Result<(Option<Value>, Vec<crate::analysis::Finding>), String> {
     let is_ops = fs::canonicalize(&pack.root).ok()
         == fs::canonicalize("generated/atlas-operations").ok()
         && fs::canonicalize("generated/atlas-operations").is_ok();
-    let scoped = is_ops && std::env::var("CORPUS_ANALYZER").ok().as_deref() != Some("fixture");
+    let scoped = topic.trim().is_empty()
+        && is_ops
+        && std::env::var("CORPUS_ANALYZER").ok().as_deref() != Some("fixture");
     let mut usage = Map::new();
     usage.insert(
         "analyzer".to_string(),
@@ -234,6 +242,9 @@ async fn audit_pack(
         );
     }
     let focus = if scoped { FOCUS } else { "" };
+    if !topic.trim().is_empty() {
+        usage.insert("audit_focus".into(), json!(topic.trim()));
+    }
     let findings = analyze_with_savant(pack, &mut usage, focus).await?;
     let usage_val = if usage.is_empty() {
         None
@@ -332,6 +343,7 @@ async fn index() -> Html<String> {
     };
 
     let html = WORKSPACE_HTML
+        .replace("__PLANNER__", "enabled")
         .replace("__ENGINE__", analyzer)
         .replace(
             "__ATLAS__",
@@ -815,6 +827,25 @@ async fn preview(
     Ok(Json(preview_value(&pack)?))
 }
 
+#[derive(Deserialize)]
+struct PlanRequest {
+    prompt: String,
+}
+
+async fn plan(
+    State(state): State<AppState>,
+    Json(req): Json<PlanRequest>,
+) -> Result<Json<crate::planner::Plan>, ApiError> {
+    let prompt = req.prompt.trim();
+    if prompt.is_empty() || prompt.chars().count() > 2000 {
+        return Err(ApiError::bad("Enter a request of up to 2,000 characters."));
+    }
+    crate::planner::propose(&state.http, prompt)
+        .await
+        .map(Json)
+        .map_err(ApiError::bad_gateway)
+}
+
 async fn analyze(
     State(state): State<AppState>,
     Json(req): Json<PreviewRequest>,
@@ -824,7 +855,9 @@ async fn analyze(
         .store
         .latest_for_root(&pack.root, &req.mode)
         .map_err(ApiError::bad)?;
-    let (usage, findings) = audit_pack(&pack).await.map_err(ApiError::bad_gateway)?;
+    let (usage, findings) = audit_pack(&pack, &req.focus)
+        .await
+        .map_err(ApiError::bad_gateway)?;
     let saved = state
         .store
         .save(&pack, &findings, &req.mode, usage.as_ref())
@@ -856,6 +889,7 @@ async fn ask(
             path: req.path,
             mode: req.mode,
             fingerprint: req.fingerprint,
+            focus: String::new(),
         },
     )?;
     let mut usage = Map::new();
@@ -894,7 +928,7 @@ async fn start_analysis(
             }
         }
         let previous = st.store.latest_for_root(&pack.root, &req.mode)?;
-        let (usage, findings) = audit_pack(&pack).await?;
+        let (usage, findings) = audit_pack(&pack, &req.focus).await?;
         if st.jobs.get(&job_id).is_some_and(|j| j.cancel_requested) {
             return Ok(json!({}));
         }
@@ -1012,6 +1046,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/cloud/preview", post(cloud_preview))
         .route("/api/preview", post(preview))
         .route("/api/analyze", post(analyze))
+        .route("/api/plan", post(plan))
         .route("/api/ask", post(ask))
         .route("/api/analyze/start", post(start_analysis))
         .route("/api/analyze/{job_id}", get(analysis_status))

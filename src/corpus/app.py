@@ -145,6 +145,7 @@ def index() -> str:
     )
     savant_pill = "Demo" if offline else ("Configured" if os.getenv("SUBQ_API_KEY") else "Needs setup")
     return (Path(__file__).with_name("workspace.html").read_text(encoding="utf-8")
+            .replace("__PLANNER__", "disabled")
             .replace("__ENGINE__", analyzer)
             .replace("__ATLAS__", "yes" if Path("generated/atlas-knowledge/01-product-overview.md").is_file() else "no")
             .replace("__OPS__", "yes" if Path("generated/atlas-operations/00-review.md").is_file() else "no")

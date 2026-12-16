@@ -556,6 +556,10 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
         }))
         .route("/v1/chat/completions", axum::routing::post(|Json(body): Json<Value>| async move {
             let sys = body["messages"][0]["content"].as_str().unwrap_or("");
+            if sys.starts_with("Plan a Corpus") {
+                assert_eq!(body["messages"][1]["content"],"Create project Alpha and scan it");
+                return Json(json!({"choices":[{"message":{"content":r#"{"action":"create_scan","name":"Alpha","focus":"port drift"}"#}}]}));
+            }
             if sys.contains("Answer the user's question") {
                 return Json(json!({
                     "model": "subq-savant-1.4",
@@ -605,6 +609,21 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
     std::env::set_var("SUBQ_API_URL", format!("{base}/v1/chat/completions"));
 
     let app = router(state.clone());
+    let plan = body_json(
+        app.clone()
+            .oneshot(req_json(
+                Method::POST,
+                "/api/plan",
+                json!({"prompt":"Create project Alpha and scan it"}),
+            ))
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(plan["action"], "create_scan");
+    assert_eq!(plan["focus"], "port drift");
+    assert!(state.store.list_projects().unwrap().is_empty());
+    assert!(state.store.recent_scans(1).unwrap().is_empty());
     let repos = body_json(
         app.clone()
             .oneshot(req_get("/api/github/repos"))

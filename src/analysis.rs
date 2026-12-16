@@ -34,7 +34,7 @@ pub struct Finding {
     pub confidence: String,
 }
 
-fn json_content(response: &Value) -> Result<&str, String> {
+pub(crate) fn json_content(response: &Value) -> Result<&str, String> {
     response
         .get("choices")
         .and_then(|c| c.as_array())
@@ -238,7 +238,13 @@ pub async fn analyze_with_savant(
         .unwrap_or_else(|_| "https://api.subq.ai/v1/chat/completions".to_string());
     let model = std::env::var("SUBQ_MODEL").unwrap_or_else(|_| "subq-savant-1.4".to_string());
     let instruction = "Return JSON only in this shape: {\"findings\":[{\"id\":\"...\",\"severity\":\"low|medium|high|critical\",\"category\":\"...\",\"summary\":\"...\",\"explanation\":\"...\",\"paths\":[\"...\"],\"evidence\":[\"short exact excerpts or line references\"],\"confidence\":\"low|medium|high\"}]}";
+    let topic = usage
+        .get("audit_focus")
+        .and_then(Value::as_str)
+        .map(|text| format!("Audit focus requested by the user: {text}\n\n"))
+        .unwrap_or_default();
     let estimated_prompt_tokens = char_token_estimate(&pack.prompt)
+        + char_token_estimate(&topic)
         + char_token_estimate(instruction)
         + char_token_estimate(focus);
     if estimated_prompt_tokens + AUDIT_OUTPUT_BUDGET > context_limit() {
@@ -256,7 +262,7 @@ pub async fn analyze_with_savant(
         "model": model,
         "messages": [
             {"role": "system", "content": format!("{instruction}{focus}")},
-            {"role": "user", "content": pack.prompt}
+            {"role": "user", "content": format!("{topic}{}",pack.prompt)}
         ],
         "max_tokens": 16000
     });
