@@ -18,4 +18,6 @@ jobs:
       - run: uv sync --dev
       - run: uv run pytest -q
       - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - run: cargo fmt --all -- --check
       - run: cargo test --locked
+      - run: cargo clippy --all-targets --locked -- -D warnings
