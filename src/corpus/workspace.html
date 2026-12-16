@@ -189,6 +189,28 @@ button.home-row:hover:enabled{background:#101c24;border-color:#2d5a5c}
 .source-badge{font-size:11px;padding:2px 7px;border-radius:6px;background:#131f27;border:1px solid #22323e;color:#b7cbd4}
 .hook-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4a5d68;margin-right:7px}
 .hook-dot.on{background:var(--teal);box-shadow:0 0 8px #2dd4bfaa}
+.home-sublist{display:flex;gap:6px;flex-wrap:wrap;width:100%;padding-top:8px;border-top:1px solid #16212a}
+.hook-chip{height:26px;padding:0 9px;font-size:11px;border-radius:7px;background:#0e171f;border:1px solid #20313d;color:#bdd0d8;font-weight:500}
+.hook-chip:hover:enabled{border-color:var(--teal);color:var(--teal-bright);background:#102327}
+.hook-chip.muted{color:var(--muted);border-style:dashed}
+.home-ask{display:flex;gap:8px;width:100%;flex-wrap:wrap;padding-top:12px;border-top:1px solid #1a2d36}
+.home-ask select{width:auto;min-width:190px;max-width:290px;height:38px;font-size:13px}
+.home-ask input{flex:1;min-width:220px;height:38px}
+#ask-panel{display:flex;flex-direction:column;flex:1;min-height:420px;overflow:hidden}
+#ask-panel .bar{padding:14px 20px;border-bottom:1px solid var(--line)}
+.ask-starters{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px 0}
+.ask-starters button{height:30px;padding:0 11px;font-size:12px;background:#0e161d;border-color:#22323d;color:#bfd1d9}
+.ask-starters button:hover:enabled{border-color:var(--teal);color:var(--teal-bright)}
+#ask-thread{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.ask-msg{padding:12px 15px;border-radius:11px;border:1px solid #1f2e39;background:#0b1218;display:grid;gap:8px;max-width:94ch}
+.ask-msg.user{align-self:flex-end;background:#10282a;border-color:#1e4a49;max-width:74ch}
+.ask-msg-role{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+.ask-msg.user .ask-msg-role{color:var(--teal-bright)}
+.ask-msg-body{white-space:pre-wrap;line-height:1.65;color:#e6eff3;overflow-wrap:anywhere}
+.ask-citations{display:grid;gap:6px;padding-top:6px;border-top:1px solid #18252f}
+.ask-citations pre{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#080d12;font-size:12px;color:#b8c7d0}
+.ask-compose{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#0c1218}
+.ask-compose input{flex:1;min-width:0}
 aside .sidebar-more{margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
 aside .sidebar-more summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:6px 10px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;cursor:pointer}
 aside .sidebar-more summary::after{content:'▸';font-size:11px;transition:transform .15s}
@@ -300,14 +322,19 @@ aside .sidebar-more #sources{margin-top:4px}
 <button id="home-connect">Connections</button>
 </div>
 </div>
+<form class="home-ask" id="home-ask-form">
+<select id="home-ask-target" aria-label="Target corpus"></select>
+<input id="home-ask-input" placeholder="Ask a question across your connected sources…" autocomplete="off">
+<button type="submit" class="primary" id="home-ask-btn">Ask</button>
+</form>
 </div>
 <div class="home-grid">
 <div class="home-col">
 <div class="home-card">
-<div class="home-card-head"><div><h2>Connected sources</h2><small>Scan a connected account or local folder directly</small></div><button id="home-refresh-hooks">Refresh</button></div>
+<div class="home-card-head"><div><h2>Connected sources</h2><small>Live accounts and folders ready to scan or ask</small></div><button id="home-refresh-hooks">Refresh</button></div>
 <div class="home-row engine-row"><div class="home-row-copy"><strong>__ENGINE__</strong><small>__SAVANT_STATUS__</small></div><span class="pill" id="home-savant-badge">__SAVANT_PILL__</span></div>
 <div class="home-list" id="home-hooks"></div>
-<div class="home-row"><div class="home-row-copy"><strong><span class="hook-dot on"></span>Local folders</strong><small>Repositories, mail exports, and documents on disk</small></div><div class="home-row-actions"><button id="home-browse-local">Browse folders</button></div></div>
+<div class="home-row" id="home-local-row"><div class="home-row-copy"><strong><span class="hook-dot on"></span>Local folders</strong><small id="home-local-path">Repositories, mail exports, and documents on disk</small></div><div class="home-row-actions"><button id="home-browse-local">Browse folders</button></div><div class="home-sublist" id="home-local-items" hidden></div></div>
 </div>
 </div>
 <div class="home-col">
@@ -347,13 +374,26 @@ aside .sidebar-more #sources{margin-top:4px}
 <div id="location"></div><p id="subtitle">Choose a source, review the exact files included, then run one audit across the complete input.</p><div class="workflow"><span><b>1</b>Choose source</span><span><b>2</b>Review input</span><span><b>3</b>Run audit</span><span><b>4</b>Work findings</span></div><div id="stats"></div>
 </div>
 <div class="bar">
-<div class="tabs"><button id="documents">Input <span class="count" id="total">0</span></button><button id="results">Report <span class="count" id="count">–</span></button></div>
+<div class="tabs"><button id="documents">Input <span class="count" id="total">0</span></button><button id="ask-tab">Ask <span class="count" id="ask-count">0</span></button><button id="results">Report <span class="count" id="count">–</span></button></div>
 <button class="primary" id="analyze" disabled><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M2 12h20"/></svg><span id="action">Run audit</span></button>
 </div>
 <div id="out" role="status"></div>
 <div class="panel" id="library">
 <div class="list"><div class="list-head"><strong>Included input</strong><small id="input-summary"></small></div><input id="search" type="search" placeholder="Search input…" aria-label="Search input"><div id="files"></div></div>
 <div id="reader"><div class="bar"><div><div class="doc-kicker">Input document</div><b id="filename"></b></div><small id="size"></small></div><pre id="content"></pre></div>
+</div>
+<div id="ask-panel" class="panel" hidden>
+<div class="bar"><div><h2>Ask this corpus</h2><small id="ask-context">Ask questions grounded in all loaded files.</small></div><button id="ask-clear" type="button">Clear chat</button></div>
+<div id="ask-starters" class="ask-starters">
+<button type="button" data-q="Where do these files contradict or disagree with each other?">Find contradictions</button>
+<button type="button" data-q="Summarize the architecture, key workflows, and main risks across these files.">Summarize &amp; risks</button>
+<button type="button" data-q="Which docs, configs, or comments look stale or out of sync with the implementation?">Check stale docs</button>
+</div>
+<div id="ask-thread" aria-live="polite"></div>
+<form id="ask-form" class="ask-compose">
+<input id="ask-input" placeholder="Ask Savant about the loaded files…" autocomplete="off">
+<button type="submit" class="primary" id="ask-send">Ask</button>
+</form>
 </div>
 <div id="report" class="panel" hidden>
 <div class="bar"><h2 id="heading">Report</h2><div class="flex">
@@ -432,6 +472,7 @@ const mega='__MEGA__'==='yes'
 const samples={ops:{path:'generated/atlas-operations',mode:'docs'},mega:{path:'generated/atlas-megacorpus',mode:'docs'},atlas:{path:'generated/atlas-knowledge',mode:'docs'},demo:{path:'demo',mode:'docs'}}
 const box=$('findings'), filter=$('finding-filter')
 let source, pack, result, selected, focused, busy=false
+let askHistory=[], homeConnections=[], homeLocal={current:'',dirs:[],bookmarks:[]}
 let projects=[], activeProject=null, activeProjectSource='all', targetProjectId=null
 $('atlas').hidden=!atlas
 $('mega').hidden=!mega
@@ -456,21 +497,115 @@ async function api(path,data,method){
 function lock(value){
   busy=value
   for(const button of document.querySelectorAll('aside button,#local,#home-open,#project-bar button'))button.disabled=value
-  $('analyze').title='__SAVANT_PILL__'==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'Run full-context audit'
-  $('analyze').disabled=value||!pack?.documents.length||'__SAVANT_PILL__'==='Needs setup'
+  const needsSetup='__SAVANT_PILL__'==='Needs setup'
+  $('analyze').title=needsSetup?'Set SUBQ_API_KEY and restart to analyze.':'Run full-context audit'
+  $('analyze').disabled=value||!pack?.documents.length||needsSetup
+  if($('ask-send')){
+    $('ask-send').title=needsSetup?'Set SUBQ_API_KEY and restart to ask questions.':'Ask Savant about the loaded corpus'
+    $('ask-send').disabled=value||!pack?.documents.length||needsSetup
+  }
+  if($('home-ask-btn')){
+    $('home-ask-btn').title=needsSetup?'Set SUBQ_API_KEY and restart to ask questions.':'Ask Savant across the selected target'
+    $('home-ask-btn').disabled=value||needsSetup
+  }
 }
 function status(message,error=false){
   $('out').textContent=message
   $('out').classList.toggle('error',error)
 }
-function tab(report){
-  $('report').hidden=!report
-  $('library').hidden=report
-  $('documents').classList.toggle('active',!report)
-  $('results').classList.toggle('active',report)
+function tab(mode){
+  const view=mode===true?'report':mode===false?'input':mode
+  $('library').hidden=view!=='input'
+  $('ask-panel').hidden=view!=='ask'
+  $('report').hidden=view!=='report'
+  $('documents').classList.toggle('active',view==='input')
+  $('ask-tab').classList.toggle('active',view==='ask')
+  $('results').classList.toggle('active',view==='report')
 }
-$('documents').onclick=()=>tab(false)
-$('results').onclick=()=>tab(true)
+$('documents').onclick=()=>tab('input')
+$('ask-tab').onclick=()=>{tab('ask');$('ask-input').focus()}
+$('results').onclick=()=>tab('report')
+function jumpToPath(path,snippets=[]){
+  focused=path
+  $('search').value=''
+  list()
+  tab('input')
+  const text=$('content').textContent
+  const line=text.split('\n').find(l=>l.length>10&&snippets.some(s=>s.includes(l)))
+  if(line){
+    const start=text.indexOf(line)
+    $('content').textContent=text.slice(0,start)
+    const hit=add($('content'),'mark',line)
+    $('content').append(text.slice(start+line.length))
+    hit.scrollIntoView({block:'center'})
+  }
+  $('files').querySelector('.active')?.scrollIntoView({block:'nearest'})
+  if(!line)$('reader').scrollIntoView({block:'nearest'})
+}
+function resetAsk(){
+  askHistory=[]
+  $('ask-context').textContent=pack?.documents.length?(pack.documents.length+' files · '+pack.token_estimate.toLocaleString()+' est. tokens · single Savant context'):'Load a source or project to ask questions.'
+  renderAsk()
+}
+function renderAsk(){
+  const thread=$('ask-thread')
+  if(!thread)return
+  const turns=askHistory.filter(m=>m.role==='user').length
+  $('ask-count').textContent=String(turns)
+  $('ask-starters').hidden=askHistory.length>0||!pack?.documents.length
+  thread.replaceChildren()
+  if(!askHistory.length){
+    add(thread,'small','Ask any question across the loaded corpus. Responses cite exact files you can open in one click.')
+    return
+  }
+  for(const msg of askHistory){
+    const card=add(thread,'div','','ask-msg'+(msg.role==='user'?' user':''))
+    add(card,'div',msg.role==='user'?'You':offline?'Offline fixture':'Savant','ask-msg-role')
+    add(card,'div',msg.content,'ask-msg-body')
+    if(msg.role==='assistant'&&((msg.paths&&msg.paths.length)||(msg.citations&&msg.citations.length))){
+      const citeBox=add(card,'div','','ask-citations')
+      if(msg.citations&&msg.citations.length){
+        const det=add(citeBox,'details','')
+        add(det,'summary','Excerpts · '+msg.citations.length)
+        add(det,'pre',msg.citations.join('\n'))
+      }
+      if(msg.paths&&msg.paths.length){
+        const links=add(citeBox,'div','','links')
+        for(const p of msg.paths){
+          add(links,'button',p).onclick=()=>jumpToPath(p,msg.citations||[])
+        }
+      }
+    }
+  }
+  thread.scrollTop=thread.scrollHeight
+}
+async function askCorpus(question){
+  const q=(question||'').trim()
+  if(!q||!source||!pack?.documents.length||busy)return
+  const prior=askHistory.map(m=>({role:m.role,content:m.content}))
+  askHistory.push({role:'user',content:q})
+  renderAsk()
+  $('ask-input').value=''
+  tab('ask')
+  lock(true)
+  status('Asking across '+pack.documents.length+' files…')
+  try{
+    const res=await api('ask',{...source,fingerprint:pack.fingerprint,question:q,history:prior})
+    askHistory.push({role:'assistant',content:res.answer,paths:res.paths||[],citations:res.citations||[]})
+    renderAsk()
+    status(res.usage?.prompt_tokens?'Answered using '+res.usage.prompt_tokens.toLocaleString()+' prompt tokens.':'Answer ready.')
+  }catch(e){
+    askHistory.push({role:'assistant',content:'Error: '+e.message,paths:[],citations:[]})
+    renderAsk()
+    status(e.message,true)
+  }finally{
+    lock(false)
+    $('ask-input').focus()
+  }
+}
+$('ask-form').onsubmit=e=>{e.preventDefault();askCorpus($('ask-input').value)}
+$('ask-clear').onclick=()=>{askHistory=[];renderAsk()}
+for(const b of $('ask-starters').querySelectorAll('button'))b.onclick=()=>askCorpus(b.dataset.q)
 function read(doc){
   focused=doc?.path
   $('filename').textContent=focused||'No matching files'
