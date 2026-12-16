@@ -17,7 +17,7 @@ body{height:100dvh;display:grid;grid-template-rows:60px minmax(0,1fr);background
 [hidden]{display:none!important}
 header,.brand,.flex,button,.bar,.tabs{display:flex;align-items:center;gap:10px}
 header,.bar{justify-content:space-between}
-header{padding:0 20px;border-bottom:1px solid var(--line);background:var(--rail)}
+header{padding:0 22px;border-bottom:1px solid var(--line);background:var(--rail)}
 .brand{font-size:20px;letter-spacing:-.7px;font-weight:700;background:none;border:0;padding:0;height:auto;color:inherit}
 .brand:hover:enabled{background:none;border-color:transparent;color:var(--teal-bright)}
 .brand span{font-size:13px;letter-spacing:0;font-weight:500;border-left:1px solid #525252;padding-left:18px;margin-left:9px;color:var(--muted)}
@@ -33,7 +33,7 @@ button:hover:enabled{background:var(--line);border-color:#525252}
 button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:2px solid var(--teal);outline-offset:1px}
 .primary{background:var(--teal);color:#101010;border:0;height:40px;padding:0 18px}
-.primary:hover:enabled{background:var(--teal)}
+.primary:hover:enabled{background:var(--teal-bright)}
 main{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:0}
 aside{display:flex;flex-direction:column;background:var(--rail);border-right:1px solid var(--line);padding:18px 13px;gap:6px;overflow:auto}
 .eyebrow{font-size:11px;font-weight:650;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
@@ -86,7 +86,7 @@ select:hover{border-color:#707070}
 #files button{width:100%;justify-content:flex-start;background:transparent;border:1px solid transparent;color:#cecece;font:13px system-ui;padding:0 10px}
 #files button:hover{background:var(--line)}
 #files button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#files button.active{background:transparent;color:var(--teal);font-weight:600}
+#files button.active{background:var(--raised);color:var(--teal);font-weight:600}
 #files i{margin-left:auto}
 #reader{overflow:auto;min-width:0}
 #reader .bar,#report .bar{padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap;overflow-wrap:anywhere}
@@ -249,7 +249,6 @@ aside .sidebar-more #sources{margin-top:4px}
 @media(max-width:960px){.ws-hero{grid-template-columns:1fr}.ws-hero-meta{align-items:flex-start}}
 @media(max-width:800px){aside .sidebar-more{width:100%;margin-top:4px}}
 /* Navigation */
-header{padding:0 22px}
 aside{padding:20px 14px 14px;gap:4px}
 aside button{font-size:14px;font-weight:500;color:#c9c9c9}
 aside button svg{color:#aaa}
@@ -261,11 +260,8 @@ aside button svg{color:#aaa}
 .engine svg,.home-ask>svg{color:var(--teal);width:21px;height:21px}
 .engine small{display:block;font-weight:400}
 .engine .warn{color:#f5ce77}
-button.primary{background:var(--teal);color:#101010;font-weight:650}
-button.primary:hover:enabled{background:var(--teal-bright)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline-offset:2px}
 input::placeholder{color:#959595}
-#files button.active{background:var(--raised)}
 #workspace-view,.ws-hero-meta,.home-card,.scope-chip{min-width:0}
 .scope-chip,.source-badge,.hook-chip{max-width:100%;overflow-wrap:anywhere}
 .scope-chip button,.hook-chip{height:auto;min-height:28px}
@@ -273,7 +269,7 @@ input::placeholder{color:#959595}
 aside .sidebar-more{order:2}
 .engine{order:3}
 /* Dashboard */
-#home-view{gap:20px;width:100%;max-width:1440px;margin:0 auto;padding:12px 6px 8px}
+#home-view{display:flex;flex-direction:column;gap:18px;width:100%;max-width:1440px;margin:0 auto;padding:12px 6px 8px}
 .dashboard-title,.home-card-head,.home-row,.home-row-actions,.home-ask,.home-sublist,.source-badges{display:flex;align-items:center;gap:10px}
 .dashboard-title{justify-content:space-between}
 .dashboard-title h1{font-size:clamp(26px,2vw,32px);font-weight:650;letter-spacing:-.04em;line-height:1.25}
@@ -284,7 +280,7 @@ aside .sidebar-more{order:2}
 .home-ask input{flex:1;background:transparent;border:0;font:400 15px system-ui;padding:0 5px;outline:none}
 .home-ask select{max-width:34%;background-color:var(--raised);border-color:var(--line)}
 #home-ask-btn{color:var(--teal);gap:7px}
-.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .home-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 22px}
 .home-card-head{min-height:62px;border-bottom:1px solid var(--line)}
 .home-card-head>svg{color:#bbb;width:19px;height:19px}
@@ -313,6 +309,14 @@ aside .sidebar-more{order:2}
 .scan-row:hover:enabled{background:var(--raised);border-color:var(--line)}
 .scan-row:hover:enabled svg{color:var(--teal)}
 .scan-count{color:#eee}
+@media(min-width:1101px){
+ .home-card:has(#home-projects){display:flex;flex-direction:column}
+ #home-projects{flex:1;display:flex;flex-direction:column}
+ #home-projects .empty-project:only-child{flex:1;flex-direction:column;justify-content:center;text-align:center;gap:16px}
+ .empty-project:only-child .home-row-copy{flex:none;max-width:34ch}
+ .empty-project:only-child strong{font-size:17px}
+ .empty-project:only-child::before{content:"";width:48px;height:38px;background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 38' fill='none' stroke='%23888888' stroke-width='1.6'%3E%3Cpath d='M3 31V7q0-4 4-4h11l5 5h15q4 0 4 4v3'/%3E%3Cpath fill='%23262626' d='M3 31l4-13q1-3 4-3h32q3 0 2 3l-4 14q-1 3-4 3H6q-4 0-3-4Z'/%3E%3C/svg%3E")}
+}
 @media(max-width:1100px){
  .home-grid{grid-template-columns:1fr}
  .scan-grid{grid-template-columns:minmax(0,1.6fr) 1fr 1fr 1.2fr 16px}
@@ -343,6 +347,11 @@ aside .sidebar-more{order:2}
  .home-card-head{gap:6px}
  .home-card-head h2{font-size:16px}
  .home-row{padding:13px 0}
+ #home-local-path{word-break:break-all}
+ #home-local-row .home-row-copy{flex-basis:100%}
+ .home-row-actions{width:100%}
+ .home-row-actions button{height:35px}
+ #home-hooks .home-row-actions,#home-local-row .home-row-actions{padding-left:15px}
  .home-sublist{padding:0}
  .ws-hero{padding:14px}
  .ws-hero-meta{width:100%}
@@ -355,9 +364,9 @@ aside .sidebar-more{order:2}
 </header>
 <main>
 <aside>
-<button id="overview" aria-current="page"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overview</button>
-<button id="new"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M2 12h20"/></svg>Quick scan</button>
-<button id="new-project"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New project</button>
+<button id="overview" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overview</button>
+<button id="new"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M2 12h20"/></svg>Quick scan</button>
+<button id="new-project"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New project</button>
 <nav aria-label="Projects" id="projects-nav"><div class="eyebrow">Projects</div><div id="project-list"></div></nav>
 <details class="sidebar-more"><summary>Samples</summary>
 <nav aria-label="Samples" id="sources">
@@ -370,33 +379,33 @@ aside .sidebar-more{order:2}
 </details>
 <nav aria-label="Reports" id="reports" hidden><div class="eyebrow">Reports</div>
 <div id="report-source"></div><div id="history"></div></nav>
-<div class="engine" title="__SAVANT_STATUS__"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3ZM19 2v5m-2.5-2.5h5"/></svg><div>__ENGINE__<small id="home-savant-badge">__SAVANT_PILL__</small></div></div>
+<div class="engine" title="__SAVANT_STATUS__"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3ZM19 2v5m-2.5-2.5h5"/></svg><div>__ENGINE__<small id="home-savant-badge">__SAVANT_PILL__</small></div></div>
 </aside>
 <section>
 <div id="home-view">
 <div class="dashboard-title">
 <div><h1>Workspace overview</h1><p>Scan your sources or ask a question about their contents.</p></div>
-<button class="primary" id="home-scan"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M2 12h20"/></svg>Quick scan</button>
+<button class="primary" id="home-scan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M2 12h20"/></svg>Quick scan</button>
 </div>
 <form class="home-ask" id="home-ask-form">
-<svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3ZM19 2v5m-2.5-2.5h5"/></svg>
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3ZM19 2v5m-2.5-2.5h5"/></svg>
 <input id="home-ask-input" aria-label="Ask about the selected source" placeholder="Ask a question about your files…" autocomplete="off">
 <select id="home-ask-target" aria-label="Target corpus"></select>
-<button type="submit" id="home-ask-btn">Ask <svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+<button type="submit" id="home-ask-btn">Ask <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
 </form>
 <div class="home-grid">
 <div class="home-card">
-<div class="home-card-head"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M3 5l9-3 9 3v4l-9 3-9-3ZM3 9v6l9 4 9-4V9M12 12v7"/></svg><h2>Connected sources</h2><button id="home-refresh-hooks" aria-label="Refresh connected sources" title="Refresh connected sources"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5M5 9a7.5 7.5 0 0 1 13-2l2 4M4 13l2 4a7.5 7.5 0 0 0 13-2"/></svg></button></div>
+<div class="home-card-head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5l9-3 9 3v4l-9 3-9-3ZM3 9v6l9 4 9-4V9M12 12v7"/></svg><h2>Connected sources</h2><button id="home-refresh-hooks" aria-label="Refresh connected sources" title="Refresh connected sources"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5M5 9a7.5 7.5 0 0 1 13-2l2 4M4 13l2 4a7.5 7.5 0 0 0 13-2"/></svg></button></div>
 <div class="home-list" id="home-hooks"></div>
 <div class="home-row" id="home-local-row"><div class="home-row-copy"><strong><span class="hook-dot on"></span>Local folders</strong><small id="home-local-path">Repositories, mail exports, and documents on disk</small></div><div class="home-row-actions"><button id="home-browse-local">Browse folders</button></div><div class="home-sublist" id="home-local-items" hidden></div></div>
 </div>
 <div class="home-card">
-<div class="home-card-head"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><h2>Projects</h2><button id="home-refresh-projects" aria-label="Refresh projects" title="Refresh projects"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5M5 9a7.5 7.5 0 0 1 13-2l2 4M4 13l2 4a7.5 7.5 0 0 0 13-2"/></svg></button><button id="home-new-project"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New project</button></div>
+<div class="home-card-head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><h2>Projects</h2><button id="home-refresh-projects" aria-label="Refresh projects" title="Refresh projects"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5M5 9a7.5 7.5 0 0 1 13-2l2 4M4 13l2 4a7.5 7.5 0 0 0 13-2"/></svg></button><button id="home-new-project"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New project</button></div>
 <div class="home-list" id="home-projects"></div>
 </div>
 </div>
 <div class="home-card">
-<div class="home-card-head"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8m7-11v5l3 2"/></svg><h2>Recent scans</h2></div>
+<div class="home-card-head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8m7-11v5l3 2"/></svg><h2>Recent scans</h2></div>
 <div class="home-list" id="home-recent"></div>
 </div>
 </div>
@@ -818,7 +827,7 @@ function renderSidebarProjects(){
   }
   for(const project of projects){
     const btn=add(listEl,'button','',activeProject?.id===project.id?'active':'')
-    btn.innerHTML='<svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>'
+    btn.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>'
     add(btn,'span',project.name)
     add(btn,'small',String(project.sources.length))
     btn.onclick=()=>openProject(project,'all')
@@ -841,12 +850,14 @@ function renderHomeProjects(){
   if(!projects.length){
     const card=add(box,'div','','home-row')
     const copy=add(card,'div','','home-row-copy')
+    card.classList.add('empty-project')
     add(copy,'strong','No projects yet')
     add(copy,'small','Group folders, repositories and mail into a single scan.')
     return
   }
   for(const project of projects){
     const row=add(box,'div','','home-row')
+    if(!project.sources.length)row.classList.add('empty-project')
     const copy=add(row,'div','','home-row-copy')
     add(copy,'strong',project.name)
     if(project.sources.length){
@@ -856,12 +867,12 @@ function renderHomeProjects(){
       }
       if(project.sources.length>5)add(badges,'span','+'+(project.sources.length-5)+' more','source-badge')
     }else{
-      add(copy,'small','No sources selected yet')
+      add(copy,'small','Add a source to start your first scan.')
     }
     const scanInfo=project.last_scan?(project.last_scan.finding_count===1?'1 finding':project.last_scan.finding_count+' findings')+' · '+(project.last_scan.usage?.prompt_tokens||project.last_scan.token_estimate).toLocaleString()+' tokens':'Not scanned yet'
-    add(copy,'small',scanInfo)
+    if(project.sources.length)add(copy,'small',scanInfo)
     const actions=add(row,'div','','home-row-actions')
-    add(actions,'button','+ Source').onclick=()=>setup('mixed',project.id)
+    add(actions,'button','+ Add source').onclick=()=>setup('mixed',project.id)
     add(actions,'button','Open').onclick=()=>openProject(project,'all')
   }
 }
@@ -895,7 +906,7 @@ async function renderHomeRecent(){
       add(row,'span',countLabel,'scan-count')
       add(row,'span',(scan.usage?.prompt_tokens?'':'≈ ')+tokens.toLocaleString(),'scan-tokens')
       add(row,'span',when,'scan-date')
-      row.insertAdjacentHTML('beforeend','<svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>')
+      row.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>')
       row.onclick=()=>{
         if(projectMatch){openProject(projectMatch,'all');return}
         if(cloudModes[scan.mode]){
