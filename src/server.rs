@@ -169,6 +169,14 @@ fn load_pack(state: &AppState, path: &str, mode: &str) -> Result<PackResult, Str
     state.get_snapshot(path, mode)
 }
 
+fn preview_value(pack: &PackResult) -> Result<Value, ApiError> {
+    let mut value = serde_json::to_value(pack).map_err(|e| ApiError::bad(e.to_string()))?;
+    if let Some(object) = value.as_object_mut() {
+        object.remove("prompt");
+    }
+    Ok(value)
+}
+
 #[derive(Deserialize)]
 pub struct PreviewRequest {
     pub path: String,
@@ -722,7 +730,7 @@ async fn project_preview(
         let pack = pack_source(&state, &matched.mode, &matched.path)
             .await
             .map_err(ApiError::bad)?;
-        let mut val = serde_json::to_value(&pack).map_err(|e| ApiError::bad(e.to_string()))?;
+        let mut val = preview_value(&pack)?;
         let obj = val.as_object_mut().unwrap();
         if provider_for_mode(&matched.mode).is_some() {
             let snap = state.cache_snapshot(vec![matched.mode.clone()], pack);
@@ -745,7 +753,7 @@ async fn project_preview(
         labeled.push((format!("{}-{}", item.mode, item.label), p));
     }
     let combined = combine_packs(&format!("project://{project_id}"), &labeled, "all");
-    let mut val = serde_json::to_value(&combined).map_err(|e| ApiError::bad(e.to_string()))?;
+    let mut val = preview_value(&combined)?;
     let mut modes: Vec<String> = project
         .sources
         .iter()
@@ -778,7 +786,7 @@ async fn cloud_preview(
     let pack = pack_source(&state, &req.mode, &req.path)
         .await
         .map_err(ApiError::bad)?;
-    let mut val = serde_json::to_value(&pack).map_err(|e| ApiError::bad(e.to_string()))?;
+    let mut val = preview_value(&pack)?;
     let snap = state.cache_snapshot(vec![req.mode.clone()], pack);
     val.as_object_mut()
         .unwrap()
@@ -791,9 +799,7 @@ async fn preview(
     Json(req): Json<PreviewRequest>,
 ) -> Result<Json<Value>, ApiError> {
     let pack = load_pack(&state, &req.path, &req.mode).map_err(ApiError::bad)?;
-    Ok(Json(
-        serde_json::to_value(pack).map_err(|e| ApiError::bad(e.to_string()))?,
-    ))
+    Ok(Json(preview_value(&pack)?))
 }
 
 async fn analyze(
