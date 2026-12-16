@@ -30,7 +30,7 @@ pub struct AppState {
     pub connections: Arc<ConnectionStore>,
     pub jobs: JobManager,
     pub http: reqwest::Client,
-    pub snapshots: Arc<Mutex<Vec<(String, String, Instant, PackResult)>>>,
+    pub snapshots: Arc<Mutex<Vec<(String, Vec<String>, Instant, PackResult)>>>,
     pub oauth_states: Arc<Mutex<HashMap<String, (String, Instant, String)>>>,
 }
 
@@ -46,7 +46,7 @@ impl AppState {
         })
     }
 
-    fn cache_snapshot(&self, mode: &str, pack: PackResult) -> String {
+    fn cache_snapshot(&self, modes: Vec<String>, pack: PackResult) -> String {
         let bytes: [u8; 24] = rand::rng().random();
         let key = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes);
         let mut snaps = self.snapshots.lock().unwrap();
@@ -55,7 +55,7 @@ impl AppState {
         }
         snaps.push((
             key.clone(),
-            mode.to_string(),
+            modes,
             Instant::now() + Duration::from_secs(1800),
             pack,
         ));
@@ -66,7 +66,7 @@ impl AppState {
         let mut snaps = self.snapshots.lock().unwrap();
         let now = Instant::now();
         if let Some(pos) = snaps.iter().position(|(k, _, _, _)| k == key) {
-            if snaps[pos].1 == mode && snaps[pos].2 >= now {
+            if snaps[pos].1.iter().any(|item| item == mode) && snaps[pos].2 >= now {
                 return Ok(snaps[pos].3.clone());
             }
             snaps.remove(pos);
@@ -439,7 +439,9 @@ async fn disconnect(
         .map_err(|_| ApiError::unavailable("Could not update the local connection store."))?;
     {
         let mut snaps = state.snapshots.lock().unwrap();
-        snaps.retain(|(_, mode, _, _)| provider_for_mode(mode) != Some(provider_id.as_str()));
+        snaps.retain(|(_, modes, _, _)| {
+            !modes.iter().any(|mode| provider_for_mode(mode) == Some(provider_id.as_str()))
+        });
     }
     Ok(Json(json!({"disconnected": true})))
 }
@@ -721,7 +723,7 @@ async fn project_preview(
         let mut val = serde_json::to_value(&pack).map_err(|e| ApiError::bad(e.to_string()))?;
         let obj = val.as_object_mut().unwrap();
         if provider_for_mode(&matched.mode).is_some() {
-            let snap = state.cache_snapshot(&matched.mode, pack);
+            let snap = state.cache_snapshot(vec![matched.mode.clone()], pack);
             obj.insert("snapshot".to_string(), Value::String(snap));
         }
         obj.insert(
@@ -742,7 +744,12 @@ async fn project_preview(
     }
     let combined = combine_packs(&format!("project://{project_id}"), &labeled, "all");
     let mut val = serde_json::to_value(&combined).map_err(|e| ApiError::bad(e.to_string()))?;
-    let snap = state.cache_snapshot("all", combined);
+    let modes = project
+        .sources
+        .iter()
+        .map(|source| source.mode.clone())
+        .collect();
+    let snap = state.cache_snapshot(modes, combined);
     let obj = val.as_object_mut().unwrap();
     obj.insert("snapshot".to_string(), Value::String(snap));
     obj.insert(
@@ -769,7 +776,7 @@ async fn cloud_preview(
         .await
         .map_err(ApiError::bad)?;
     let mut val = serde_json::to_value(&pack).map_err(|e| ApiError::bad(e.to_string()))?;
-    let snap = state.cache_snapshot(&req.mode, pack);
+    let snap = state.cache_snapshot(vec![req.mode.clone()], pack);
     val.as_object_mut()
         .unwrap()
         .insert("snapshot".to_string(), Value::String(snap));
