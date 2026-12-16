@@ -3,7 +3,7 @@ use axum::http::{header, Method, Request, StatusCode};
 use axum::routing::get;
 use axum::{Json, Router};
 use base64::Engine;
-use corpus::analysis::{fixture_findings, parse_findings};
+use corpus::analysis::{fixture_ask_answer, fixture_findings, parse_ask_answer, parse_findings};
 use corpus::oauth::{authorize_url, find_provider, ConnectionStore};
 use corpus::packer::{combine_packs, pack_directory};
 use corpus::server::{router, AppState};
@@ -232,6 +232,10 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
     let html = String::from_utf8(home_resp.into_body().collect().await.unwrap().to_bytes().to_vec()).unwrap();
     assert!(html.contains("id=\"home-open\""));
     assert!(html.contains("id=\"home-projects\""));
+    assert!(html.contains("id=\"home-ask-form\""));
+    assert!(html.contains("id=\"home-local-items\""));
+    assert!(html.contains("id=\"ask-tab\""));
+    assert!(html.contains("id=\"ask-panel\""));
     assert!(!html.contains("A source is a collection of files"));
 
     // Security middleware blocks untrusted host
@@ -339,6 +343,56 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
     .await;
     assert_eq!(rep["scan_id"], scan_id);
 
+    // Ask endpoint works in fixture mode with grounded citations and rejects empty/stale requests
+    let empty_q = app
+        .clone()
+        .oneshot(req_json(Method::POST, "/api/ask", json!({"path": format!("project://{pid}"), "mode": "all", "question": "   "})))
+        .await
+        .unwrap();
+    assert_eq!(empty_q.status(), StatusCode::BAD_REQUEST);
+
+    let ask_bad_fp = app
+        .clone()
+        .oneshot(req_json(Method::POST, "/api/ask", json!({"path": "demo", "mode": "docs", "fingerprint": "wrong", "question": "What port?"})))
+        .await
+        .unwrap();
+    assert_eq!(ask_bad_fp.status(), StatusCode::CONFLICT);
+
+    let asked = body_json(
+        app.clone()
+            .oneshot(req_json(
+                Method::POST,
+                "/api/ask",
+                json!({
+                    "path": "demo",
+                    "mode": "docs",
+                    "question": "Which port disagrees?",
+                    "history": [{"role": "user", "content": "Hello"}, {"role": "assistant", "content": "Ready."}]
+                }),
+            ))
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert!(asked["answer"].as_str().unwrap().contains("Offline fixture response"));
+    assert!(!asked["paths"].as_array().unwrap().is_empty());
+    assert!(!asked["citations"].as_array().unwrap().is_empty());
+
+    let demo_pack = pack_directory("demo", "docs").unwrap();
+    let (fx_ans, fx_paths, _) = fixture_ask_answer(&demo_pack, "port 8080");
+    assert!(fx_ans.contains("Offline fixture response"));
+    assert!(!fx_paths.is_empty());
+
+    let allowed: HashSet<String> = ["a.txt".to_string()].into_iter().collect();
+    let (ans, paths, cites) = parse_ask_answer(
+        r#"{"answer":"Yes","paths":["a.txt","outside.txt"],"citations":["a.txt: ok"]}"#,
+        Some(&allowed),
+    )
+    .unwrap();
+    assert_eq!(ans, "Yes");
+    assert_eq!(paths, vec!["a.txt".to_string()]);
+    assert_eq!(cites, vec!["a.txt: ok".to_string()]);
+
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -388,7 +442,23 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
         .route("/drive/v3/files", get(|| async {
             Json(json!({"files": [{"id": "f1", "name": "Specs"}]}))
         }))
-        .route("/v1/chat/completions", axum::routing::post(|| async {
+        .route("/v1/chat/completions", axum::routing::post(|Json(body): Json<Value>| async move {
+            let sys = body["messages"][0]["content"].as_str().unwrap_or("");
+            if sys.contains("Answer the user's question") {
+                return Json(json!({
+                    "model": "subq-savant-1.4",
+                    "usage": {"prompt_tokens": 55},
+                    "choices": [{
+                        "message": {
+                            "content": json!({
+                                "answer": "acme/api uses 8080 while acme/docs says 8081.",
+                                "paths": ["acme/api/main.py", "evil/outside.py"],
+                                "citations": ["acme/api/main.py: PORT = 8080"]
+                            }).to_string()
+                        }
+                    }]
+                }));
+            }
             Json(json!({
                 "model": "subq-savant-1.4",
                 "usage": {"prompt_tokens": 42},
@@ -448,6 +518,25 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
     .await;
     assert_eq!(analyzed["findings"][0]["id"], "sav-1");
     assert_eq!(analyzed["usage"]["prompt_tokens"], 42);
+
+    let asked = body_json(
+        app.clone()
+            .oneshot(req_json(
+                Method::POST,
+                "/api/ask",
+                json!({
+                    "path": preview["snapshot"],
+                    "mode": "github",
+                    "question": "Compare the ports across these repos."
+                }),
+            ))
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(asked["answer"], "acme/api uses 8080 while acme/docs says 8081.");
+    assert_eq!(asked["paths"], json!(["acme/api/main.py"]));
+    assert_eq!(asked["usage"]["prompt_tokens"], 55);
 
     // Unreadable connection store returns 503 and preserves bytes
     fs::write(&state.connections.path, "{").unwrap();
