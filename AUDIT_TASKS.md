@@ -17,6 +17,12 @@ This review treats the Rust launcher and shared browser workspace as the primary
 | `.venv/bin/python -m pytest -q` | 40 passed with the analyzer unset, one Starlette TestClient deprecation warning. With CORPUS_ANALYZER=fixture, 39 passed and one mock adapter test failed. |
 | Workspace inline script through `node --check` | Parsed successfully. This checks syntax only. |
 
+### Completed in this implementation pass
+
+The checked items below are implemented in the working tree and covered by the Rust or Python gates where applicable. The remaining unchecked items are still backlog work.
+
+`A1`, `A2`, `A3`, `A4`, `A5`, `A7`, `B1`, `B4`, `B8`, `C1`, `C3`, `D1`, `F1`, `F2`, `F3`, and `F4`.
+
 ### Reproduced against the Rust service
 
 I used loopback, fixture analysis, a temporary home and a separate SQLite database. These recipes double as acceptance tests. Payload sizes use Python's default JSON serialization after decoding the response.

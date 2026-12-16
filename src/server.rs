@@ -216,6 +216,17 @@ async fn audit_pack(
         && fs::canonicalize("generated/atlas-operations").is_ok();
     let scoped = is_ops && std::env::var("CORPUS_ANALYZER").ok().as_deref() != Some("fixture");
     let mut usage = Map::new();
+    usage.insert(
+        "analyzer".to_string(),
+        Value::String(
+            if std::env::var("CORPUS_ANALYZER").ok().as_deref() == Some("fixture") {
+                "fixture"
+            } else {
+                "savant"
+            }
+            .to_string(),
+        ),
+    );
     if scoped {
         usage.insert(
             "scope".to_string(),
