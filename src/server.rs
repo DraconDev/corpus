@@ -348,6 +348,7 @@ async fn index() -> Html<String> {
     } else {
         "Needs setup"
     };
+    let auto_demo = std::env::var("CORPUS_DEMO_PROJECT").ok().as_deref() == Some("1");
 
     let html = WORKSPACE_HTML
         .replace("__PLANNER__", "enabled")
@@ -377,7 +378,8 @@ async fn index() -> Html<String> {
             },
         )
         .replace("__SAVANT_STATUS__", savant_status)
-        .replace("__SAVANT_PILL__", savant_pill);
+        .replace("__SAVANT_PILL__", savant_pill)
+        .replace("__AUTO_DEMO__", if auto_demo { "yes" } else { "no" });
 
     Html(html)
 }
@@ -1147,6 +1149,32 @@ pub async fn run_cli() {
 
     std::env::set_var("CORPUS_PORT", port.to_string());
     let store = ScanStore::new(None).expect("failed to initialize SQLite scan store");
+    if std::env::var("CORPUS_DEMO_PROJECT").ok().as_deref() == Some("1")
+        && store
+            .list_projects()
+            .expect("failed to inspect demo projects")
+            .is_empty()
+    {
+        let path = if Path::new("generated/atlas-megacorpus").is_dir() {
+            "generated/atlas-megacorpus"
+        } else if Path::new("generated/atlas-knowledge").is_dir() {
+            "generated/atlas-knowledge"
+        } else {
+            "demo"
+        };
+        store
+            .create_project(
+                "Atlas heavy demo",
+                "A large local corpus for demonstrating whole-context scans, citations and contradictions.",
+                &[ProjectSource {
+                    id: String::new(),
+                    label: "Atlas work graph".to_string(),
+                    mode: "docs".to_string(),
+                    path: path.to_string(),
+                }],
+            )
+            .expect("failed to seed demo project");
+    }
     let connections = ConnectionStore::new(None);
     let state = AppState::new(store, connections).expect("failed to initialize app state");
     let app = router(state);

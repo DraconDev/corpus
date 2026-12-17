@@ -1135,6 +1135,7 @@ async function renderHomeHooks(){
   }
 }
 const plannerEnabled='__PLANNER__'==='enabled'
+const autoDemo='__AUTO_DEMO__'==='yes'
 const promptInput=$('home-ask-input'), targetMenu=$('home-ask-target')
 const planDialog=$('plan-dialog'), planMessage=$('plan-message')
 $('home-ask-form').hidden=$('ask-tab').hidden=!plannerEnabled
@@ -1268,6 +1269,10 @@ async function openQuestionTarget(target){
 async function showHome(){
   setView('home')
   await refreshProjects()
+  if(autoDemo&&!activeProject){
+    const demoProject=projects.find(project=>project.name==='Atlas heavy demo')
+    if(demoProject){await openProject(demoProject,'all');return}
+  }
   renderHomeRecent()
   renderHomeHooks()
   renderHomeLocal()
