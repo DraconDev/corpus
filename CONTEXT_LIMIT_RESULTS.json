@@ -1,0 +1,1468 @@
+{
+  "model": "subq-savant-1.4",
+  "system_prompt_sha256": "3a6266dde922928111a8af5d1d6e301cec08d39c600945300c838c6643f91551",
+  "conditions": [
+    100000,
+    500000,
+    1000000,
+    2000000,
+    4000000,
+    "uncapped"
+  ],
+  "live_call_cap": 10,
+  "rows": [
+    {
+      "context_limit": 100000,
+      "case": "settlement",
+      "fixture_tokens": 100221,
+      "fixture_fingerprint": "498d0bf844b42a7f523d1a0e33c9a2820670318da0be015b5b2a7e05ea5d82c0",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "settlement",
+        "full": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 85,
+        "full_latency_ms": 0.003,
+        "rag_latency_ms": 0.174,
+        "expected_evidence": {
+          "Kestrel": [
+            "routing.md",
+            "terms-Kestrel.md"
+          ],
+          "Plover": [
+            "routing.md",
+            "terms-Plover.md"
+          ],
+          "Swift": [
+            "routing.md",
+            "terms-Swift.md"
+          ],
+          "Tern": [
+            "routing.md",
+            "terms-Tern.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 100000,
+      "case": "hidden",
+      "fixture_tokens": 100221,
+      "fixture_fingerprint": "498d0bf844b42a7f523d1a0e33c9a2820670318da0be015b5b2a7e05ea5d82c0",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "hidden",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [
+            "regional-write-conflict"
+          ],
+          "recall": 0.25,
+          "false_positives": 0,
+          "citation_precision": 0.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 73,
+        "full_latency_ms": 0.027,
+        "rag_latency_ms": 0.062,
+        "expected_evidence": {
+          "retention-conflict": [
+            "canonical-policy.md",
+            "customer-call.md"
+          ],
+          "regional-write-conflict": [
+            "architecture.md",
+            "legacy-runbook.md"
+          ],
+          "rate-limit-conflict": [
+            "canonical-policy.md",
+            "sdk-example.md"
+          ],
+          "three-document-archive": [
+            "contract-archive.md",
+            "legal-archive.md",
+            "owner-archive.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 100000,
+      "case": "low-similarity",
+      "fixture_tokens": 100221,
+      "fixture_fingerprint": "498d0bf844b42a7f523d1a0e33c9a2820670318da0be015b5b2a7e05ea5d82c0",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "low-similarity",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 0.0,
+          "false_positives": 4,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 76,
+        "full_latency_ms": 0.019,
+        "rag_latency_ms": 0.06,
+        "expected_evidence": {
+          "low-similarity-vault": [
+            "vault-memo.md",
+            "vault-policy.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 100000,
+      "case": "hidden-paraphrase",
+      "fixture_tokens": 100221,
+      "fixture_fingerprint": "498d0bf844b42a7f523d1a0e33c9a2820670318da0be015b5b2a7e05ea5d82c0",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "hidden-paraphrase",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [
+            "regional-write-conflict"
+          ],
+          "recall": 0.25,
+          "false_positives": 0,
+          "citation_precision": 0.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 73,
+        "full_latency_ms": 0.014,
+        "rag_latency_ms": 0.071,
+        "expected_evidence": {
+          "retention-conflict": [
+            "canonical-policy.md",
+            "customer-call.md"
+          ],
+          "regional-write-conflict": [
+            "architecture.md",
+            "legacy-runbook.md"
+          ],
+          "rate-limit-conflict": [
+            "canonical-policy.md",
+            "sdk-example.md"
+          ],
+          "three-document-archive": [
+            "contract-archive.md",
+            "legal-archive.md",
+            "owner-archive.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 100000,
+      "case": "control",
+      "fixture_tokens": 100221,
+      "fixture_fingerprint": "498d0bf844b42a7f523d1a0e33c9a2820670318da0be015b5b2a7e05ea5d82c0",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "control",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 0.0,
+          "false_positives": 4,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 75,
+        "full_latency_ms": 0.016,
+        "rag_latency_ms": 0.068,
+        "expected_evidence": {}
+      }
+    },
+    {
+      "context_limit": 500000,
+      "case": "settlement",
+      "fixture_tokens": 500231,
+      "fixture_fingerprint": "bcd0c189069c8bd34a01234ff813bcc45d76bb7a5f858f00abc3de54a25a8e1c",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "settlement",
+        "full": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 85,
+        "full_latency_ms": 0.004,
+        "rag_latency_ms": 0.146,
+        "expected_evidence": {
+          "Kestrel": [
+            "routing.md",
+            "terms-Kestrel.md"
+          ],
+          "Plover": [
+            "routing.md",
+            "terms-Plover.md"
+          ],
+          "Swift": [
+            "routing.md",
+            "terms-Swift.md"
+          ],
+          "Tern": [
+            "routing.md",
+            "terms-Tern.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 500000,
+      "case": "hidden",
+      "fixture_tokens": 500231,
+      "fixture_fingerprint": "bcd0c189069c8bd34a01234ff813bcc45d76bb7a5f858f00abc3de54a25a8e1c",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "hidden",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [
+            "regional-write-conflict"
+          ],
+          "recall": 0.25,
+          "false_positives": 0,
+          "citation_precision": 0.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 73,
+        "full_latency_ms": 0.031,
+        "rag_latency_ms": 0.087,
+        "expected_evidence": {
+          "retention-conflict": [
+            "canonical-policy.md",
+            "customer-call.md"
+          ],
+          "regional-write-conflict": [
+            "architecture.md",
+            "legacy-runbook.md"
+          ],
+          "rate-limit-conflict": [
+            "canonical-policy.md",
+            "sdk-example.md"
+          ],
+          "three-document-archive": [
+            "contract-archive.md",
+            "legal-archive.md",
+            "owner-archive.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 500000,
+      "case": "low-similarity",
+      "fixture_tokens": 500231,
+      "fixture_fingerprint": "bcd0c189069c8bd34a01234ff813bcc45d76bb7a5f858f00abc3de54a25a8e1c",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "low-similarity",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 0.0,
+          "false_positives": 4,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 76,
+        "full_latency_ms": 0.02,
+        "rag_latency_ms": 0.065,
+        "expected_evidence": {
+          "low-similarity-vault": [
+            "vault-memo.md",
+            "vault-policy.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 500000,
+      "case": "hidden-paraphrase",
+      "fixture_tokens": 500231,
+      "fixture_fingerprint": "bcd0c189069c8bd34a01234ff813bcc45d76bb7a5f858f00abc3de54a25a8e1c",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "hidden-paraphrase",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [
+            "regional-write-conflict"
+          ],
+          "recall": 0.25,
+          "false_positives": 0,
+          "citation_precision": 0.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 73,
+        "full_latency_ms": 0.017,
+        "rag_latency_ms": 0.112,
+        "expected_evidence": {
+          "retention-conflict": [
+            "canonical-policy.md",
+            "customer-call.md"
+          ],
+          "regional-write-conflict": [
+            "architecture.md",
+            "legacy-runbook.md"
+          ],
+          "rate-limit-conflict": [
+            "canonical-policy.md",
+            "sdk-example.md"
+          ],
+          "three-document-archive": [
+            "contract-archive.md",
+            "legal-archive.md",
+            "owner-archive.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 500000,
+      "case": "control",
+      "fixture_tokens": 500231,
+      "fixture_fingerprint": "bcd0c189069c8bd34a01234ff813bcc45d76bb7a5f858f00abc3de54a25a8e1c",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "control",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 0.0,
+          "false_positives": 4,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 75,
+        "full_latency_ms": 0.023,
+        "rag_latency_ms": 0.087,
+        "expected_evidence": {}
+      }
+    },
+    {
+      "context_limit": 1000000,
+      "case": "settlement",
+      "fixture_tokens": 1000230,
+      "fixture_fingerprint": "224e27ad55d0f47873cb7a8cda8e828ed2c99f85f4ffdfc54e84c32695ceba4c",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "settlement",
+        "full": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 85,
+        "full_latency_ms": 0.003,
+        "rag_latency_ms": 0.146,
+        "expected_evidence": {
+          "Kestrel": [
+            "routing.md",
+            "terms-Kestrel.md"
+          ],
+          "Plover": [
+            "routing.md",
+            "terms-Plover.md"
+          ],
+          "Swift": [
+            "routing.md",
+            "terms-Swift.md"
+          ],
+          "Tern": [
+            "routing.md",
+            "terms-Tern.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 1000000,
+      "case": "hidden",
+      "fixture_tokens": 1000230,
+      "fixture_fingerprint": "224e27ad55d0f47873cb7a8cda8e828ed2c99f85f4ffdfc54e84c32695ceba4c",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "hidden",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [
+            "regional-write-conflict"
+          ],
+          "recall": 0.25,
+          "false_positives": 0,
+          "citation_precision": 0.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 73,
+        "full_latency_ms": 0.036,
+        "rag_latency_ms": 0.105,
+        "expected_evidence": {
+          "retention-conflict": [
+            "canonical-policy.md",
+            "customer-call.md"
+          ],
+          "regional-write-conflict": [
+            "architecture.md",
+            "legacy-runbook.md"
+          ],
+          "rate-limit-conflict": [
+            "canonical-policy.md",
+            "sdk-example.md"
+          ],
+          "three-document-archive": [
+            "contract-archive.md",
+            "legal-archive.md",
+            "owner-archive.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 1000000,
+      "case": "low-similarity",
+      "fixture_tokens": 1000230,
+      "fixture_fingerprint": "224e27ad55d0f47873cb7a8cda8e828ed2c99f85f4ffdfc54e84c32695ceba4c",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "low-similarity",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 0.0,
+          "false_positives": 4,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 76,
+        "full_latency_ms": 0.02,
+        "rag_latency_ms": 0.059,
+        "expected_evidence": {
+          "low-similarity-vault": [
+            "vault-memo.md",
+            "vault-policy.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 1000000,
+      "case": "hidden-paraphrase",
+      "fixture_tokens": 1000230,
+      "fixture_fingerprint": "224e27ad55d0f47873cb7a8cda8e828ed2c99f85f4ffdfc54e84c32695ceba4c",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "hidden-paraphrase",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [
+            "regional-write-conflict"
+          ],
+          "recall": 0.25,
+          "false_positives": 0,
+          "citation_precision": 0.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 73,
+        "full_latency_ms": 0.017,
+        "rag_latency_ms": 0.104,
+        "expected_evidence": {
+          "retention-conflict": [
+            "canonical-policy.md",
+            "customer-call.md"
+          ],
+          "regional-write-conflict": [
+            "architecture.md",
+            "legacy-runbook.md"
+          ],
+          "rate-limit-conflict": [
+            "canonical-policy.md",
+            "sdk-example.md"
+          ],
+          "three-document-archive": [
+            "contract-archive.md",
+            "legal-archive.md",
+            "owner-archive.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 1000000,
+      "case": "control",
+      "fixture_tokens": 1000230,
+      "fixture_fingerprint": "224e27ad55d0f47873cb7a8cda8e828ed2c99f85f4ffdfc54e84c32695ceba4c",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "control",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 0.0,
+          "false_positives": 4,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 75,
+        "full_latency_ms": 0.018,
+        "rag_latency_ms": 0.074,
+        "expected_evidence": {}
+      }
+    },
+    {
+      "context_limit": 2000000,
+      "case": "settlement",
+      "fixture_tokens": 2000229,
+      "fixture_fingerprint": "f9c81657cea005ef539115e642ae779aa85eae8fb5be75088547264e76741c7f",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "settlement",
+        "full": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 85,
+        "full_latency_ms": 0.002,
+        "rag_latency_ms": 0.136,
+        "expected_evidence": {
+          "Kestrel": [
+            "routing.md",
+            "terms-Kestrel.md"
+          ],
+          "Plover": [
+            "routing.md",
+            "terms-Plover.md"
+          ],
+          "Swift": [
+            "routing.md",
+            "terms-Swift.md"
+          ],
+          "Tern": [
+            "routing.md",
+            "terms-Tern.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 2000000,
+      "case": "hidden",
+      "fixture_tokens": 2000229,
+      "fixture_fingerprint": "f9c81657cea005ef539115e642ae779aa85eae8fb5be75088547264e76741c7f",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "hidden",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [
+            "regional-write-conflict"
+          ],
+          "recall": 0.25,
+          "false_positives": 0,
+          "citation_precision": 0.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 73,
+        "full_latency_ms": 0.029,
+        "rag_latency_ms": 0.084,
+        "expected_evidence": {
+          "retention-conflict": [
+            "canonical-policy.md",
+            "customer-call.md"
+          ],
+          "regional-write-conflict": [
+            "architecture.md",
+            "legacy-runbook.md"
+          ],
+          "rate-limit-conflict": [
+            "canonical-policy.md",
+            "sdk-example.md"
+          ],
+          "three-document-archive": [
+            "contract-archive.md",
+            "legal-archive.md",
+            "owner-archive.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 2000000,
+      "case": "low-similarity",
+      "fixture_tokens": 2000229,
+      "fixture_fingerprint": "f9c81657cea005ef539115e642ae779aa85eae8fb5be75088547264e76741c7f",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "low-similarity",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 0.0,
+          "false_positives": 4,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 76,
+        "full_latency_ms": 0.021,
+        "rag_latency_ms": 0.056,
+        "expected_evidence": {
+          "low-similarity-vault": [
+            "vault-memo.md",
+            "vault-policy.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 2000000,
+      "case": "hidden-paraphrase",
+      "fixture_tokens": 2000229,
+      "fixture_fingerprint": "f9c81657cea005ef539115e642ae779aa85eae8fb5be75088547264e76741c7f",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "hidden-paraphrase",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [
+            "regional-write-conflict"
+          ],
+          "recall": 0.25,
+          "false_positives": 0,
+          "citation_precision": 0.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 73,
+        "full_latency_ms": 0.017,
+        "rag_latency_ms": 0.104,
+        "expected_evidence": {
+          "retention-conflict": [
+            "canonical-policy.md",
+            "customer-call.md"
+          ],
+          "regional-write-conflict": [
+            "architecture.md",
+            "legacy-runbook.md"
+          ],
+          "rate-limit-conflict": [
+            "canonical-policy.md",
+            "sdk-example.md"
+          ],
+          "three-document-archive": [
+            "contract-archive.md",
+            "legal-archive.md",
+            "owner-archive.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 2000000,
+      "case": "control",
+      "fixture_tokens": 2000229,
+      "fixture_fingerprint": "f9c81657cea005ef539115e642ae779aa85eae8fb5be75088547264e76741c7f",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "control",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 0.0,
+          "false_positives": 4,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 75,
+        "full_latency_ms": 0.017,
+        "rag_latency_ms": 0.075,
+        "expected_evidence": {}
+      }
+    },
+    {
+      "context_limit": 4000000,
+      "case": "settlement",
+      "fixture_tokens": 4000227,
+      "fixture_fingerprint": "4c19bc3c4f233a30e4d050f35c43b33b0ad0e0c8fcebd2f8ffe9c4f8963c03a6",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "settlement",
+        "full": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 85,
+        "full_latency_ms": 0.002,
+        "rag_latency_ms": 0.104,
+        "expected_evidence": {
+          "Kestrel": [
+            "routing.md",
+            "terms-Kestrel.md"
+          ],
+          "Plover": [
+            "routing.md",
+            "terms-Plover.md"
+          ],
+          "Swift": [
+            "routing.md",
+            "terms-Swift.md"
+          ],
+          "Tern": [
+            "routing.md",
+            "terms-Tern.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 4000000,
+      "case": "hidden",
+      "fixture_tokens": 4000227,
+      "fixture_fingerprint": "4c19bc3c4f233a30e4d050f35c43b33b0ad0e0c8fcebd2f8ffe9c4f8963c03a6",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "hidden",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [
+            "regional-write-conflict"
+          ],
+          "recall": 0.25,
+          "false_positives": 0,
+          "citation_precision": 0.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 73,
+        "full_latency_ms": 0.023,
+        "rag_latency_ms": 0.064,
+        "expected_evidence": {
+          "retention-conflict": [
+            "canonical-policy.md",
+            "customer-call.md"
+          ],
+          "regional-write-conflict": [
+            "architecture.md",
+            "legacy-runbook.md"
+          ],
+          "rate-limit-conflict": [
+            "canonical-policy.md",
+            "sdk-example.md"
+          ],
+          "three-document-archive": [
+            "contract-archive.md",
+            "legal-archive.md",
+            "owner-archive.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 4000000,
+      "case": "low-similarity",
+      "fixture_tokens": 4000227,
+      "fixture_fingerprint": "4c19bc3c4f233a30e4d050f35c43b33b0ad0e0c8fcebd2f8ffe9c4f8963c03a6",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "low-similarity",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 0.0,
+          "false_positives": 4,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 76,
+        "full_latency_ms": 0.015,
+        "rag_latency_ms": 0.037,
+        "expected_evidence": {
+          "low-similarity-vault": [
+            "vault-memo.md",
+            "vault-policy.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 4000000,
+      "case": "hidden-paraphrase",
+      "fixture_tokens": 4000227,
+      "fixture_fingerprint": "4c19bc3c4f233a30e4d050f35c43b33b0ad0e0c8fcebd2f8ffe9c4f8963c03a6",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "hidden-paraphrase",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [
+            "regional-write-conflict"
+          ],
+          "recall": 0.25,
+          "false_positives": 0,
+          "citation_precision": 0.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 73,
+        "full_latency_ms": 0.014,
+        "rag_latency_ms": 0.068,
+        "expected_evidence": {
+          "retention-conflict": [
+            "canonical-policy.md",
+            "customer-call.md"
+          ],
+          "regional-write-conflict": [
+            "architecture.md",
+            "legacy-runbook.md"
+          ],
+          "rate-limit-conflict": [
+            "canonical-policy.md",
+            "sdk-example.md"
+          ],
+          "three-document-archive": [
+            "contract-archive.md",
+            "legal-archive.md",
+            "owner-archive.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": 4000000,
+      "case": "control",
+      "fixture_tokens": 4000227,
+      "fixture_fingerprint": "4c19bc3c4f233a30e4d050f35c43b33b0ad0e0c8fcebd2f8ffe9c4f8963c03a6",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "control",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 0.0,
+          "false_positives": 4,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 75,
+        "full_latency_ms": 0.013,
+        "rag_latency_ms": 0.047,
+        "expected_evidence": {}
+      }
+    },
+    {
+      "context_limit": "uncapped",
+      "case": "settlement",
+      "fixture_tokens": 535,
+      "fixture_fingerprint": "12e20cc58bcd4eebc37884cdc812c36e664762f86136dd6b5e913291c4ddbf60",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "settlement",
+        "full": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 85,
+        "full_latency_ms": 0.003,
+        "rag_latency_ms": 0.134,
+        "expected_evidence": {
+          "Kestrel": [
+            "routing.md",
+            "terms-Kestrel.md"
+          ],
+          "Plover": [
+            "routing.md",
+            "terms-Plover.md"
+          ],
+          "Swift": [
+            "routing.md",
+            "terms-Swift.md"
+          ],
+          "Tern": [
+            "routing.md",
+            "terms-Tern.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": "uncapped",
+      "case": "hidden",
+      "fixture_tokens": 535,
+      "fixture_fingerprint": "12e20cc58bcd4eebc37884cdc812c36e664762f86136dd6b5e913291c4ddbf60",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "hidden",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [
+            "regional-write-conflict"
+          ],
+          "recall": 0.25,
+          "false_positives": 0,
+          "citation_precision": 0.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 73,
+        "full_latency_ms": 0.032,
+        "rag_latency_ms": 0.084,
+        "expected_evidence": {
+          "retention-conflict": [
+            "canonical-policy.md",
+            "customer-call.md"
+          ],
+          "regional-write-conflict": [
+            "architecture.md",
+            "legacy-runbook.md"
+          ],
+          "rate-limit-conflict": [
+            "canonical-policy.md",
+            "sdk-example.md"
+          ],
+          "three-document-archive": [
+            "contract-archive.md",
+            "legal-archive.md",
+            "owner-archive.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": "uncapped",
+      "case": "low-similarity",
+      "fixture_tokens": 535,
+      "fixture_fingerprint": "12e20cc58bcd4eebc37884cdc812c36e664762f86136dd6b5e913291c4ddbf60",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "low-similarity",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 0.0,
+          "false_positives": 4,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 0.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 76,
+        "full_latency_ms": 0.02,
+        "rag_latency_ms": 0.054,
+        "expected_evidence": {
+          "low-similarity-vault": [
+            "vault-memo.md",
+            "vault-policy.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": "uncapped",
+      "case": "hidden-paraphrase",
+      "fixture_tokens": 535,
+      "fixture_fingerprint": "12e20cc58bcd4eebc37884cdc812c36e664762f86136dd6b5e913291c4ddbf60",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "hidden-paraphrase",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [
+            "regional-write-conflict"
+          ],
+          "recall": 0.25,
+          "false_positives": 0,
+          "citation_precision": 0.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 73,
+        "full_latency_ms": 0.017,
+        "rag_latency_ms": 0.098,
+        "expected_evidence": {
+          "retention-conflict": [
+            "canonical-policy.md",
+            "customer-call.md"
+          ],
+          "regional-write-conflict": [
+            "architecture.md",
+            "legacy-runbook.md"
+          ],
+          "rate-limit-conflict": [
+            "canonical-policy.md",
+            "sdk-example.md"
+          ],
+          "three-document-archive": [
+            "contract-archive.md",
+            "legal-archive.md",
+            "owner-archive.md"
+          ]
+        }
+      }
+    },
+    {
+      "context_limit": "uncapped",
+      "case": "control",
+      "fixture_tokens": 535,
+      "fixture_fingerprint": "12e20cc58bcd4eebc37884cdc812c36e664762f86136dd6b5e913291c4ddbf60",
+      "model": "subq-savant-1.4",
+      "lane": "bm25",
+      "result": {
+        "case": "control",
+        "full": {
+          "ids": [
+            "rate-limit-conflict",
+            "regional-write-conflict",
+            "retention-conflict",
+            "three-document-archive"
+          ],
+          "recall": 0.0,
+          "false_positives": 4,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "rag": {
+          "ids": [],
+          "recall": 1.0,
+          "false_positives": 0,
+          "citation_precision": 1.0,
+          "citation_coverage": 1.0
+        },
+        "retrieved_documents": 3,
+        "full_documents": 10,
+        "full_tokens": 338,
+        "rag_tokens": 75,
+        "full_latency_ms": 0.018,
+        "rag_latency_ms": 0.07,
+        "expected_evidence": {}
+      }
+    }
+  ],
+  "mode": "offline-replay"
+}

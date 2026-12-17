@@ -13,9 +13,13 @@ import tempfile
 import time
 import urllib.request
 from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from corpus.packer import pack_directory
-from scripts.rag_benchmark import build_cases, evaluate, make_hidden_fixture, make_low_fixture, retrieve
+from scripts.rag_benchmark import build_cases, evaluate, make_hidden_fixture, make_low_fixture
 
 LIMITS = (100_000, 500_000, 1_000_000, 2_000_000, 4_000_000, None)
 MODEL = os.environ.get("SUBQ_MODEL", "subq-savant-1.4")
