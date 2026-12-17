@@ -119,7 +119,7 @@ export CORPUS_GOOGLE_CLIENT_SECRET="..."
 
 ## Context-limit benchmark
 
-The next-stage context-limit harness is `scripts/context_limit_benchmark.py`. Run `PYTHONPATH=src .venv/bin/python scripts/context_limit_benchmark.py --output CONTEXT_LIMIT_RESULTS.json` to generate six stable conditions (100K, 500K, 1M, 2M, 4M, and uncapped) with measured fixture tokens, fingerprints, and offline BM25 result rows. Live submission is deliberately guarded: `--live` refuses when `SUBQ_API_KEY` is absent and enforces the configured ten-call cap; saved results are designed for replay without provider calls. The same model/prompt metadata and scoring schema are recorded for every condition. This harness does not change production routing.
+The next-stage context-limit harness is `scripts/context_limit_benchmark.py`. Run `PYTHONPATH=src .venv/bin/python scripts/context_limit_benchmark.py --output CONTEXT_LIMIT_RESULTS.json` to generate six stable conditions (100K, 500K, 1M, 2M, 4M, and uncapped) with measured fixture tokens, fingerprints, and offline BM25 result rows. Live submission is deliberately guarded: `--live` refuses when `SUBQ_API_KEY` is absent and enforces the configured twelve-call cap; saved results are designed for replay without provider calls. The same model/prompt metadata and scoring schema are recorded for every condition. The live rerun uses provider-required temperature=1, documented as a deviation from the initial zero-temperature protocol. This harness does not change production routing.
 
 ## Benchmarking full-context audits against retrieval
 
