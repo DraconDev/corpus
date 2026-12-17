@@ -1,103 +1,120 @@
-"""Context-limit benchmark scaffold with offline replay and guarded live execution.
-
-The same model, prompt, fixture, and scoring are used for each requested limit.
-Live execution is opt-in and refuses to start without a key or a valid call cap.
-"""
+"""Run as python -m scripts.context_limit_benchmark. Default: no network."""
 from __future__ import annotations
 
 import argparse
-import hashlib
+import http.client
 import json
+import math
 import os
-import tempfile
 import time
-import urllib.request
 from pathlib import Path
-import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+from .context_fixture import MODEL, ROOT, digest, encode, fixture, matrix, request
 
-from corpus.packer import pack_directory
-from scripts.rag_benchmark import build_cases, evaluate, make_hidden_fixture, make_low_fixture
-
-LIMITS = (100_000, 500_000, 1_000_000, 2_000_000, 4_000_000, None)
-MODEL = os.environ.get("SUBQ_MODEL", "subq-savant-1.4")
-SYSTEM_PROMPT = "Return JSON findings with ids, summaries, paths, exact evidence, confidence, and no unsupported claims."
-MAX_LIVE_CALLS = 10
+STORE = ROOT / 'generated/context-study'
+ENDPOINT = 'https://api.subq.ai/v1/chat/completions'
+CAP = 10
 
 
-def preflight(call_count: int = MAX_LIVE_CALLS) -> dict[str, object]:
-    key = os.environ.get("SUBQ_API_KEY")
-    endpoint = os.environ.get("SUBQ_API_URL", "https://api.subq.ai/v1/chat/completions")
-    if call_count < 0 or call_count > MAX_LIVE_CALLS:
-        raise ValueError(f"live call count must be between 0 and {MAX_LIVE_CALLS}")
-    return {"ready": bool(key), "endpoint": endpoint, "model": MODEL,
-            "call_cap": call_count, "reason": None if key else "SUBQ_API_KEY is not configured"}
+def preflight(count: int, budget: int, rates: list[float], key: str) -> None:
+    if os.getenv('SUBQ_API_URL', ENDPOINT) != ENDPOINT or os.getenv('SUBQ_MODEL', MODEL) != MODEL:
+        raise ValueError('Unexpected endpoint or model')
+    if not key.strip() or not key.isascii() or any(c.isspace() for c in key):
+        raise ValueError('Missing or invalid credential')
+    if not 0 < count <= budget <= CAP:
+        raise ValueError('Missing or insufficient call allowance')
+    if len(rates) != 2 or not all(math.isfinite(r) and r >= 0 for r in rates):
+        raise ValueError('Supply confirmed input and output USD per million')
 
 
-def make_variant(root: Path, target_tokens: int | None) -> tuple[Path, int, str]:
-    hidden = root / "hidden"
-    low = root / "low"
-    hidden.mkdir(parents=True, exist_ok=True); low.mkdir(parents=True, exist_ok=True)
-    make_hidden_fixture(hidden); make_low_fixture(low)
-    if target_tokens:
-        filler = "context record confirms routine operational status and ownership. "
-        target_chars = target_tokens * 4
-        current = sum(len(p.read_text()) for p in root.rglob("*.md"))
-        (root / "context-padding.md").write_text((filler * max(0, (target_chars - current) // len(filler))) + "\n", encoding="utf-8")
-    pack = pack_directory(str(root), "docs")
-    fingerprint = hashlib.sha256(pack.prompt.encode()).hexdigest()
-    return root, pack.token_estimate, fingerprint
+def submit(body: bytes, key: str) -> tuple[int, bytes]:
+    connection = http.client.HTTPSConnection('api.subq.ai', timeout=900)
+    try:
+        connection.request('POST', '/v1/chat/completions', body,
+                           {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
+        response = connection.getresponse()
+        return response.status, response.read()
+    finally:
+        connection.close()
 
 
-def offline_results() -> dict[str, object]:
-    rows = []
-    with tempfile.TemporaryDirectory(prefix="corpus-context-limits-") as temp:
-        for limit in LIMITS:
-            variant = Path(temp) / ("uncapped" if limit is None else str(limit))
-            variant.mkdir()
-            make_variant(variant, limit)
-            root_pack = pack_directory(str(variant), "docs")
-            pack = pack_directory(str(variant / "hidden"), "docs")
-            cases = build_cases(pack)
-            # Evaluate the deterministic BM25 lane against every case; live Savant
-            # responses, when present, are scored by the same result schema.
-            for case in cases:
-                result = evaluate(pack, case, top_k=3)
-                rows.append({"context_limit": limit or "uncapped", "case": case.case_id,
-                             "fixture_tokens": root_pack.token_estimate, "fixture_fingerprint": root_pack.fingerprint,
-                             "model": MODEL, "lane": "bm25", "result": result})
-    return {"model": MODEL, "system_prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),
-            "conditions": [limit or "uncapped" for limit in LIMITS], "live_call_cap": MAX_LIVE_CALLS,
-            "rows": rows, "mode": "offline-replay"}
+def collect(docs: dict, manifest: dict, budget: int, rates: list[float], key: str) -> None:
+    unique = {r['request_sha']: r for r in manifest['rows']}
+    preflight(len(unique), budget, rates, key)
+    # Fixed store and exclusive reservations: even a timeout consumes its slot.
+    STORE.mkdir(parents=True, exist_ok=True)
+    plan = encode(dict(manifest=manifest, rates=rates, endpoint=ENDPOINT))
+    plan_file = STORE / 'plan.json'
+    if not plan_file.exists():
+        with plan_file.open('xb') as file:
+            file.write(plan)
+    if plan_file.read_bytes() != plan:
+        raise ValueError('Live plan changed; refusing a second experiment')
+    for sha, row in unique.items():
+        slot = STORE / sha
+        if slot.exists():
+            if not (slot / 'metadata.json').exists():
+                raise ValueError('Uncertain prior submission; not retrying')
+            if json.loads((slot / 'metadata.json').read_bytes())['status'] != 200:
+                break
+            continue
+        body = request(docs, row['paths'])
+        if digest(body) != sha:
+            raise ValueError('Request changed')
+        slot.mkdir()
+        start = time.monotonic()
+        try:
+            status, raw = submit(body, key)
+        except (OSError, http.client.HTTPException) as exc:
+            status, raw = 0, encode({'error': type(exc).__name__})
+        metadata = dict(status=status, seconds=time.monotonic()-start, request_sha=sha, raw_sha=digest(raw))
+        (slot / 'response.bin').write_bytes(raw)
+        (slot / 'metadata.json').write_bytes(encode(metadata))
+        if status != 200:
+            break
 
 
-def run(output: Path, human_report: Path | None = None) -> dict[str, object]:
-    report = offline_results()
-    output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    if human_report is not None:
-        lines = ["# Context-limit benchmark", "", "Offline replay scaffold; live Savant calls require explicit `--live` preflight.", "",
-                 "| Context condition | Fixture tokens | Cases | Lane |", "|---|---:|---:|---|"]
-        for condition in report["conditions"]:
-            rows = [row for row in report["rows"] if row["context_limit"] == condition]
-            tokens = rows[0]["fixture_tokens"] if rows else 0
-            lines.append(f"| {condition} | {tokens:,} | {len(rows)} | BM25 |")
-        lines += ["", "## Invariants", "", f"Model: `{report['model']}`; system prompt hash: `{report['system_prompt_sha256']}`; live call cap: {report['live_call_cap']}.", "The same model/prompt metadata and scoring procedure are recorded for every condition. The offline rows validate fixture construction and replay; they do not claim live Savant quality.", "", "## Next evaluation", "", "Run the guarded live command only after endpoint credentials, model configuration, and call budget are independently confirmed."]
-        human_report.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return report
+def replay(manifest: dict) -> tuple[dict, list[float]]:
+    plan = json.loads((STORE / 'plan.json').read_bytes())
+    if plan['manifest'] != manifest or plan['endpoint'] != ENDPOINT:
+        raise ValueError('Replay inputs changed')
+    results = {}
+    for sha in {r['request_sha'] for r in manifest['rows']}:
+        slot = STORE / sha
+        if not slot.exists():
+            continue
+        meta = json.loads((slot / 'metadata.json').read_bytes())
+        raw = (slot / 'response.bin').read_bytes()
+        if meta['request_sha'] != sha or digest(raw) != meta['raw_sha']:
+            raise ValueError('Corrupt response binding')
+        results[sha] = meta, raw
+    return results, plan['rates']
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--output", type=Path, default=Path("CONTEXT_LIMIT_RESULTS.json"))
-    parser.add_argument("--report", type=Path, default=Path("CONTEXT_LIMIT_REPORT.md"))
-    parser.add_argument("--live", action="store_true")
+def main() -> None:
+    from .context_report import report
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('mode', choices=['plan', 'preflight', 'live', 'replay'], default='plan', nargs='?')
+    parser.add_argument('--calls', type=int, default=0)
+    parser.add_argument('--rates', type=float, nargs=2, default=[])
+    parser.add_argument('--out', type=Path, default=Path.cwd())
     args = parser.parse_args()
-    if args.live:
-        status = preflight()
-        if not status["ready"]:
-            raise SystemExit(f"Live benchmark refused: {status['reason']}")
-        raise SystemExit("Live submission is guarded but not enabled until request-schema validation is recorded")
-    result = run(args.output, args.report)
-    print(json.dumps({"mode": result["mode"], "conditions": result["conditions"], "rows": len(result["rows"])}))
+    docs, truth = fixture()
+    manifest = matrix(docs, truth)
+    count = len({r['request_sha'] for r in manifest['rows']})
+    print(f'{count} distinct requests; {len(manifest["rows"])} paired lane records')
+    if args.mode in ('live', 'preflight'):
+        key_file = Path.home() / '.config/subq/key'
+        key = os.getenv('SUBQ_API_KEY') or (key_file.read_text().strip() if key_file.exists() else '')
+        preflight(count, args.calls, args.rates, key)
+        if args.mode == 'preflight':
+            return
+        collect(docs, manifest, args.calls, args.rates, key)
+    responses, rates = ({}, []) if args.mode == 'plan' else replay(manifest)
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / 'CONTEXT_MANIFEST.json').write_bytes(encode(manifest) + b'\n')
+    report(args.out, docs, truth, manifest, responses, rates)
+
+
+if __name__ == '__main__':
+    main()
