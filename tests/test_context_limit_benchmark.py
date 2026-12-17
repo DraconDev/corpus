@@ -28,7 +28,7 @@ def test_context_conditions_are_stable_and_replayable(tmp_path, monkeypatch):
 
     def mock(body, key):
         payload = json.loads(body)
-        assert payload['model'] == MODEL and payload['temperature'] == 1
+        assert payload['model'] == MODEL and payload['temperature'] == 1 and payload['reasoning_effort'] == 'low'
         sent.append(payload['messages'][0]['content'])
         return 200, encode(dict(model=MODEL, usage=dict(prompt_tokens=100, completion_tokens=20),
                                 choices=[dict(finish_reason='stop', message=dict(content='{"findings":[]}'))]))
