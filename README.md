@@ -117,6 +117,10 @@ export CORPUS_GOOGLE_CLIENT_SECRET="..."
 ./run.sh
 ```
 
+## Context-limit benchmark
+
+The next-stage context-limit harness is `scripts/context_limit_benchmark.py`. Run `PYTHONPATH=src .venv/bin/python scripts/context_limit_benchmark.py --output CONTEXT_LIMIT_RESULTS.json` to generate six stable conditions (100K, 500K, 1M, 2M, 4M, and uncapped) with measured fixture tokens, fingerprints, and offline BM25 result rows. Live submission is deliberately guarded: `--live` refuses when `SUBQ_API_KEY` is absent and enforces the configured ten-call cap; saved results are designed for replay without provider calls. The same model/prompt metadata and scoring schema are recorded for every condition. This harness does not change production routing.
+
 ## Benchmarking full-context audits against retrieval
 
 Run the offline benchmark from a clean checkout with `PYTHONPATH=src .venv/bin/python scripts/rag_benchmark.py --output BENCHMARK_REPORT.md --top-k 3`. It copies the existing generated Atlas settlement routing, signed terms, review queue, and linked ledgers into a temporary workspace, independently joins each disputed account to its exact receipt, and adds hidden terminology-drift, three-document contradiction, paraphrased-question, low-similarity, and no-violation controls. Retrieval uses a deterministic BM25 scorer with term frequency, inverse document frequency, document-length normalization, stable path tie-breaking, and a fixed top-k budget. No database, API key, or paid provider is required. The generated report includes both lanes' recall, false positives, citation precision and coverage, separate latency, token/context usage, expected evidence paths, a product recommendation, and an ordered follow-up backlog. The benchmark is an offline retrieval-coverage evaluation, not a claim about all hybrid or agentic RAG systems.
