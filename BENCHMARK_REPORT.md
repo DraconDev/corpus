@@ -4,11 +4,11 @@ Top-k retrieval: 3
 
 | Case | Full recall | RAG recall | Full FP | RAG FP | Full citation precision | RAG citation precision | Full citation coverage | RAG citation coverage | Full ms | RAG ms | Full tokens | RAG tokens |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| settlement | 1.00 | 0.00 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.273 | 92.738 | 919665 | 7090 |
-| hidden | 1.00 | 0.25 | 0 | 0 | 1.00 | 0.00 | 1.00 | 1.00 | 0.050 | 0.061 | 338 | 73 |
-| low-similarity | 1.00 | 0.00 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.020 | 0.029 | 222 | 49 |
-| hidden-paraphrase | 1.00 | 0.25 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.023 | 0.052 | 338 | 69 |
-| control | 1.00 | 1.00 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.002 | 0.010 | 81 | 24 |
+| settlement | 1.00 | 0.00 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.395 | 184.013 | 919665 | 226 |
+| hidden | 1.00 | 0.25 | 0 | 0 | 1.00 | 0.00 | 1.00 | 1.00 | 0.050 | 0.114 | 338 | 73 |
+| low-similarity | 1.00 | 0.00 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.007 | 0.035 | 222 | 49 |
+| hidden-paraphrase | 1.00 | 0.25 | 0 | 0 | 1.00 | 0.00 | 1.00 | 1.00 | 0.021 | 0.084 | 338 | 73 |
+| control | 1.00 | 1.00 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.002 | 0.013 | 81 | 24 |
 
 ## Interpretation
 
@@ -54,9 +54,9 @@ On this fixture, full-context auditing supports a Corpus advantage for open-ende
       "retrieved_documents": 3,
       "full_documents": 290,
       "full_tokens": 919665,
-      "rag_tokens": 7090,
-      "full_latency_ms": 0.273,
-      "rag_latency_ms": 92.738,
+      "rag_tokens": 226,
+      "full_latency_ms": 0.395,
+      "rag_latency_ms": 184.013,
       "expected_evidence": {
         "Kestrel": [
           "routing.md",
@@ -104,7 +104,7 @@ On this fixture, full-context auditing supports a Corpus advantage for open-ende
       "full_tokens": 338,
       "rag_tokens": 73,
       "full_latency_ms": 0.05,
-      "rag_latency_ms": 0.061,
+      "rag_latency_ms": 0.114,
       "expected_evidence": {
         "retention-conflict": [
           "canonical-policy.md",
@@ -147,8 +147,8 @@ On this fixture, full-context auditing supports a Corpus advantage for open-ende
       "full_documents": 7,
       "full_tokens": 222,
       "rag_tokens": 49,
-      "full_latency_ms": 0.02,
-      "rag_latency_ms": 0.029,
+      "full_latency_ms": 0.007,
+      "rag_latency_ms": 0.035,
       "expected_evidence": {
         "low-similarity-vault": [
           "vault-memo.md",
@@ -172,19 +172,19 @@ On this fixture, full-context auditing supports a Corpus advantage for open-ende
       },
       "rag": {
         "ids": [
-          "retention-conflict"
+          "regional-write-conflict"
         ],
         "recall": 0.25,
         "false_positives": 0,
-        "citation_precision": 1.0,
+        "citation_precision": 0.0,
         "citation_coverage": 1.0
       },
       "retrieved_documents": 3,
       "full_documents": 10,
       "full_tokens": 338,
-      "rag_tokens": 69,
-      "full_latency_ms": 0.023,
-      "rag_latency_ms": 0.052,
+      "rag_tokens": 73,
+      "full_latency_ms": 0.021,
+      "rag_latency_ms": 0.084,
       "expected_evidence": {
         "retention-conflict": [
           "canonical-policy.md",
@@ -226,7 +226,7 @@ On this fixture, full-context auditing supports a Corpus advantage for open-ende
       "full_tokens": 81,
       "rag_tokens": 24,
       "full_latency_ms": 0.002,
-      "rag_latency_ms": 0.01,
+      "rag_latency_ms": 0.013,
       "expected_evidence": {}
     }
   ],
