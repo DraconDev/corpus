@@ -4,15 +4,15 @@ Top-k retrieval: 3
 
 | Case | Full recall | RAG recall | Full FP | RAG FP | Full citation precision | RAG citation precision | Full citation coverage | RAG citation coverage | Full ms | RAG ms | Full tokens | RAG tokens |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| settlement | 1.00 | 0.00 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.395 | 184.013 | 919665 | 226 |
-| hidden | 1.00 | 0.25 | 0 | 0 | 1.00 | 0.00 | 1.00 | 1.00 | 0.050 | 0.114 | 338 | 73 |
-| low-similarity | 1.00 | 0.00 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.007 | 0.035 | 222 | 49 |
-| hidden-paraphrase | 1.00 | 0.25 | 0 | 0 | 1.00 | 0.00 | 1.00 | 1.00 | 0.021 | 0.084 | 338 | 73 |
-| control | 1.00 | 1.00 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.002 | 0.013 | 81 | 24 |
+| settlement | 1.00 | 0.00 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.332 | 283.871 | 919665 | 226 |
+| hidden | 1.00 | 0.25 | 0 | 0 | 1.00 | 0.00 | 1.00 | 1.00 | 0.056 | 0.108 | 338 | 73 |
+| low-similarity | 1.00 | 0.00 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.007 | 0.030 | 222 | 49 |
+| hidden-paraphrase | 1.00 | 0.25 | 0 | 0 | 1.00 | 0.00 | 1.00 | 1.00 | 0.018 | 0.091 | 338 | 73 |
+| control | 1.00 | 1.00 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.002 | 0.370 | 81 | 24 |
 
 ## Interpretation
 
-On this fixture, full-context auditing supports a Corpus advantage for open-ended cross-document discovery: it retains 1.00 recall on the hidden contradiction cases while top-k retrieval loses coverage and uses fewer context tokens. Targeted settlement and no-violation checks are not improved by full context. This does not disprove strong hybrid or agentic RAG systems.
+The retrieval lane uses BM25 term frequency, inverse document frequency, document-length normalization, and deterministic tie-breaking. On this fixture, full-context auditing supports a Corpus advantage for open-ended cross-document discovery: it retains 1.00 recall on the hidden contradiction cases while top-k retrieval loses coverage and uses fewer context tokens. Targeted settlement and no-violation checks are not improved by full context. This does not disprove strong hybrid or agentic RAG systems.
 
 ## Product recommendation
 
@@ -55,8 +55,8 @@ On this fixture, full-context auditing supports a Corpus advantage for open-ende
       "full_documents": 290,
       "full_tokens": 919665,
       "rag_tokens": 226,
-      "full_latency_ms": 0.395,
-      "rag_latency_ms": 184.013,
+      "full_latency_ms": 0.332,
+      "rag_latency_ms": 283.871,
       "expected_evidence": {
         "Kestrel": [
           "routing.md",
@@ -103,8 +103,8 @@ On this fixture, full-context auditing supports a Corpus advantage for open-ende
       "full_documents": 10,
       "full_tokens": 338,
       "rag_tokens": 73,
-      "full_latency_ms": 0.05,
-      "rag_latency_ms": 0.114,
+      "full_latency_ms": 0.056,
+      "rag_latency_ms": 0.108,
       "expected_evidence": {
         "retention-conflict": [
           "canonical-policy.md",
@@ -148,7 +148,7 @@ On this fixture, full-context auditing supports a Corpus advantage for open-ende
       "full_tokens": 222,
       "rag_tokens": 49,
       "full_latency_ms": 0.007,
-      "rag_latency_ms": 0.035,
+      "rag_latency_ms": 0.03,
       "expected_evidence": {
         "low-similarity-vault": [
           "vault-memo.md",
@@ -183,8 +183,8 @@ On this fixture, full-context auditing supports a Corpus advantage for open-ende
       "full_documents": 10,
       "full_tokens": 338,
       "rag_tokens": 73,
-      "full_latency_ms": 0.021,
-      "rag_latency_ms": 0.084,
+      "full_latency_ms": 0.018,
+      "rag_latency_ms": 0.091,
       "expected_evidence": {
         "retention-conflict": [
           "canonical-policy.md",
@@ -226,7 +226,7 @@ On this fixture, full-context auditing supports a Corpus advantage for open-ende
       "full_tokens": 81,
       "rag_tokens": 24,
       "full_latency_ms": 0.002,
-      "rag_latency_ms": 0.013,
+      "rag_latency_ms": 0.37,
       "expected_evidence": {}
     }
   ],
