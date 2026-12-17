@@ -200,16 +200,16 @@ def run(output: Path, top_k: int) -> dict[str, object]:
         settlement_pack = pack_directory(str(settlement_dir), "docs")
         control_pack = pack_directory(str(control_dir), "docs")
         cases = build_cases(hidden_pack)
-        packs = {"settlement": settlement_pack, "hidden": hidden_pack, "hidden-paraphrase": hidden_pack, "control": control_pack}
+        packs = {"settlement": settlement_pack, "hidden": hidden_pack, "hidden-paraphrase": hidden_pack, "low-similarity": hidden_pack, "control": control_pack}
         results = [evaluate(packs[case.case_id], case, top_k) for case in cases]
     report = {"benchmark": "full-context-vs-deterministic-retrieval", "top_k": top_k,
               "offline": True, "cases": results,
               "limitations": ["The lanes use deterministic audit rules rather than an LLM.",
                               "This measures retrieval coverage and evidence assembly, not universal model quality."]}
     lines = ["# Full-context vs deterministic RAG benchmark", "", f"Top-k retrieval: {top_k}", "",
-             "| Case | Full recall | RAG recall | Full FP | RAG FP | Full citation coverage | RAG citation coverage | Full ms | RAG ms | Full tokens | RAG tokens |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+             "| Case | Full recall | RAG recall | Full FP | RAG FP | Full citation precision | RAG citation precision | Full citation coverage | RAG citation coverage | Full ms | RAG ms | Full tokens | RAG tokens |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for row in results:
-        lines.append(f"| {row['case']} | {row['full']['recall']:.2f} | {row['rag']['recall']:.2f} | {row['full']['false_positives']} | {row['rag']['false_positives']} | {row['full']['citation_coverage']:.2f} | {row['rag']['citation_coverage']:.2f} | {row['full_latency_ms']:.3f} | {row['rag_latency_ms']:.3f} | {row['full_tokens']} | {row['rag_tokens']} |")
+        lines.append(f"| {row['case']} | {row['full']['recall']:.2f} | {row['rag']['recall']:.2f} | {row['full']['false_positives']} | {row['rag']['false_positives']} | {row['full']['citation_precision']:.2f} | {row['rag']['citation_precision']:.2f} | {row['full']['citation_coverage']:.2f} | {row['rag']['citation_coverage']:.2f} | {row['full_latency_ms']:.3f} | {row['rag_latency_ms']:.3f} | {row['full_tokens']} | {row['rag_tokens']} |")
     lines += ["", "## Interpretation", "", "On this fixture, full-context auditing supports a Corpus advantage for open-ended cross-document discovery: it retains 1.00 recall on the hidden contradiction cases while top-k retrieval loses coverage and uses fewer context tokens. Targeted settlement and no-violation checks are not improved by full context. This does not disprove strong hybrid or agentic RAG systems.", "", "## Product recommendation", "", "1. Keep full-context Corpus audits for unknown contradictions, terminology drift, and multi-document joins. 2. Add a bounded deterministic or hybrid retrieval path for cheap targeted questions. 3. Benchmark hybrid and agentic retrieval next on the same ground truth before changing production routing.", "", "## Ordered follow-up backlog", "", "1. Add hybrid BM25 plus embeddings with a fixed retrieval budget. 2. Add live-model evaluation with identical prompts and citation validation. 3. Add recurring contradiction monitoring and evidence lineage to saved reports.", "", "## Raw results", "", "```json", json.dumps(report, indent=2), "```"]
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return report
