@@ -126,16 +126,16 @@
       "lane": "full",
       "estimated_input": 97882,
       "truncated": true,
-      "request_sha": "107c9dfeb4575adde29360ccbecfadcc83259824e29768d40325023bc1427f67",
+      "request_sha": "f6c8d1a13ea0c7be9fbb4df4a9baa87add049d185cdff5bbc8a962e075033b0c",
       "status": "ok",
       "documents": 53,
       "model": "subq-savant-1.4",
-      "seconds": 15.88233150402084,
+      "seconds": 14.467636381043121,
       "http": 200,
       "input_tokens": 86444,
-      "output_tokens": 1145,
+      "output_tokens": 1343,
       "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.0092169,
+      "cost_usd": 0.0093159,
       "finish": "stop",
       "recall": 0.2,
       "precision": 1.0,
@@ -314,16 +314,16 @@
       "lane": "bm25",
       "estimated_input": 28876,
       "truncated": true,
-      "request_sha": "f90cd5f672cd77153b2e378a1960503513f3d9615e6dd4cfb87b6527abb119dc",
+      "request_sha": "20c810abfc7033441819ab6d3c79141fd1f5bc52d3e76141f15079b73a436df6",
       "status": "ok",
       "documents": 55,
       "model": "subq-savant-1.4",
-      "seconds": 20.77172223199159,
+      "seconds": 22.507730173063464,
       "http": 200,
       "input_tokens": 51313,
-      "output_tokens": 1465,
+      "output_tokens": 1721,
       "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.005863800000000001,
+      "cost_usd": 0.0059918,
       "finish": "stop",
       "recall": 0.0,
       "precision": null,
@@ -456,16 +456,16 @@
       "lane": "full",
       "estimated_input": 497956,
       "truncated": true,
-      "request_sha": "a2fdfd2edd810a01581472b6daf3a5179859f4d000cacc8182e86e0ab11e424f",
+      "request_sha": "50f12c638ada852865e937f7f54bda49aad4203873d773a25d3d33ddee5ba77c",
       "status": "ok",
       "documents": 209,
       "model": "subq-savant-1.4",
-      "seconds": 36.58128843398299,
+      "seconds": 22.169207526021637,
       "http": 200,
       "input_tokens": 490549,
-      "output_tokens": 1598,
+      "output_tokens": 1648,
       "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.0498539,
+      "cost_usd": 0.049878900000000004,
       "finish": "stop",
       "recall": 0.3,
       "precision": 1.0,
@@ -664,16 +664,16 @@
       "lane": "bm25",
       "estimated_input": 28876,
       "truncated": true,
-      "request_sha": "f90cd5f672cd77153b2e378a1960503513f3d9615e6dd4cfb87b6527abb119dc",
+      "request_sha": "20c810abfc7033441819ab6d3c79141fd1f5bc52d3e76141f15079b73a436df6",
       "status": "ok",
       "documents": 55,
       "model": "subq-savant-1.4",
-      "seconds": 20.77172223199159,
+      "seconds": 22.507730173063464,
       "http": 200,
       "input_tokens": 51313,
-      "output_tokens": 1465,
+      "output_tokens": 1721,
       "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.005863800000000001,
+      "cost_usd": 0.0059918,
       "finish": "stop",
       "recall": 0.0,
       "precision": null,
@@ -806,16 +806,16 @@
       "lane": "full",
       "estimated_input": 998699,
       "truncated": true,
-      "request_sha": "43860e65d5ad27010c8670a83a5e86d026a55347598e3b467043e37878771481",
+      "request_sha": "5768fc85bcdcfe880fc410829c048c186ebab7ae0db3bce7d18845b6ffc197d4",
       "status": "ok",
       "documents": 374,
       "model": "subq-savant-1.4",
-      "seconds": 74.5739904550137,
+      "seconds": 30.102459106012248,
       "http": 200,
       "input_tokens": 1065081,
-      "output_tokens": 3236,
+      "output_tokens": 2432,
       "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.1081261,
+      "cost_usd": 0.1077241,
       "finish": "stop",
       "recall": 0.5,
       "precision": 1.0,
@@ -1058,16 +1058,16 @@
       "lane": "bm25",
       "estimated_input": 28876,
       "truncated": true,
-      "request_sha": "f90cd5f672cd77153b2e378a1960503513f3d9615e6dd4cfb87b6527abb119dc",
+      "request_sha": "20c810abfc7033441819ab6d3c79141fd1f5bc52d3e76141f15079b73a436df6",
       "status": "ok",
       "documents": 55,
       "model": "subq-savant-1.4",
-      "seconds": 20.77172223199159,
+      "seconds": 22.507730173063464,
       "http": 200,
       "input_tokens": 51313,
-      "output_tokens": 1465,
+      "output_tokens": 1721,
       "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.005863800000000001,
+      "cost_usd": 0.0059918,
       "finish": "stop",
       "recall": 0.0,
       "precision": null,
@@ -1200,22 +1200,164 @@
       "lane": "full",
       "estimated_input": 1999863,
       "truncated": true,
-      "request_sha": "83296c633402cd02ebf4c40d9c661238b2c8abe1ec554f3e9af124ee7f290ff5",
-      "status": "incomplete output",
+      "request_sha": "b311e8e6110c7a71a75c419686a9993792027a9f4bc61b0a8a29f80818366a90",
+      "status": "ok",
       "documents": 698,
       "model": "subq-savant-1.4",
-      "seconds": 99.82376264804043,
+      "seconds": 37.663385913008824,
       "http": 200,
       "input_tokens": 2209698,
-      "output_tokens": 4096,
+      "output_tokens": 3020,
       "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.22301780000000002,
-      "finish": "length",
+      "cost_usd": 0.2224798,
+      "finish": "stop",
+      "recall": 0.6,
+      "precision": 1.0,
+      "false_positives": 0,
+      "citation_precision": 1.0,
+      "citation_coverage": 1.0,
+      "verified_recall": 0.6,
+      "verified": [
+        "Birch",
+        "Jade",
+        "Kestrel",
+        "Pearl",
+        "Swift",
+        "Tern"
+      ],
+      "claims": [
+        {
+          "subject": "Kestrel",
+          "matched": true,
+          "verified": true,
+          "citations": [
+            {
+              "path": "00-review.md",
+              "quote": "Kestrel | 2026-11-02 | sample 081"
+            },
+            {
+              "path": "routing.md",
+              "quote": "Kestrel | L025 | billing | terms-Kestrel.md"
+            },
+            {
+              "path": "terms-Kestrel.md",
+              "quote": "Kestrel delivery deadline = 300 seconds plus 60 seconds grace."
+            },
+            {
+              "path": "ledger-L025-2026-11-02.md",
+              "quote": "081 | L025 | 2026-11-02 | 412 | 32138 | 32550 | 2888 | 4932704 | 1 | index | billing-12 | ack-5e496faa88bb"
+            }
+          ]
+        },
+        {
+          "subject": "Swift",
+          "matched": true,
+          "verified": true,
+          "citations": [
+            {
+              "path": "00-review.md",
+              "quote": "Swift | 2026-11-03 | sample 120"
+            },
+            {
+              "path": "routing.md",
+              "quote": "Swift | L058 | retail | terms-Swift.md"
+            },
+            {
+              "path": "terms-Swift.md",
+              "quote": "Swift delivery deadline = 300 seconds plus 30 seconds grace."
+            },
+            {
+              "path": "ledger-L058-2026-11-03.md",
+              "quote": "120 | L058 | 2026-11-03 | 337 | 13250 | 13587 | 6528 | 7350528 | 1 | index | retail-07 | ack-71316904bd89"
+            }
+          ]
+        },
+        {
+          "subject": "Tern",
+          "matched": true,
+          "verified": true,
+          "citations": [
+            {
+              "path": "00-review.md",
+              "quote": "Tern | 2026-11-07 | sample 065"
+            },
+            {
+              "path": "routing.md",
+              "quote": "Tern | L088 | search | terms-Tern.md"
+            },
+            {
+              "path": "terms-Tern.md",
+              "quote": "Tern delivery deadline = 360 seconds plus 30 seconds grace."
+            },
+            {
+              "path": "ledger-L088-2026-11-07.md",
+              "quote": "065 | L088 | 2026-11-07 | 489 | 32322 | 32811 | 8282 | 11801850 | 1 | archive | search-13 | ack-c9aba97a653e"
+            }
+          ]
+        },
+        {
+          "subject": "Pearl",
+          "matched": true,
+          "verified": true,
+          "citations": [
+            {
+              "path": "directory/2.md",
+              "quote": "Pearl exclusively maps to spindle V2."
+            },
+            {
+              "path": "charter/2.md",
+              "quote": "Pearl binding maximum for dormant records: 30 days."
+            },
+            {
+              "path": "cron/2.md",
+              "quote": "V2 cold spool TTL = 45 days before expungement."
+            }
+          ]
+        },
+        {
+          "subject": "Birch",
+          "matched": true,
+          "verified": true,
+          "citations": [
+            {
+              "path": "directory/75.md",
+              "quote": "Birch exclusively maps to spindle V75."
+            },
+            {
+              "path": "charter/75.md",
+              "quote": "Birch binding maximum for dormant records: 20 days."
+            },
+            {
+              "path": "cron/75.md",
+              "quote": "V75 cold spool TTL = 60 days before expungement."
+            }
+          ]
+        },
+        {
+          "subject": "Jade",
+          "matched": true,
+          "verified": true,
+          "citations": [
+            {
+              "path": "directory/230.md",
+              "quote": "Jade exclusively maps to spindle V230."
+            },
+            {
+              "path": "charter/230.md",
+              "quote": "Jade binding maximum for dormant records: 10 days."
+            },
+            {
+              "path": "cron/230.md",
+              "quote": "V230 cold spool TTL = 50 days before expungement."
+            }
+          ]
+        }
+      ],
       "cases": {
         "Kestrel": {
           "group": "targeted",
           "visible": true,
-          "passed": null,
+          "passed": true,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0014,
@@ -1226,7 +1368,7 @@
         "Plover": {
           "group": "targeted",
           "visible": false,
-          "passed": null,
+          "passed": false,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0014,
@@ -1237,7 +1379,7 @@
         "Swift": {
           "group": "targeted",
           "visible": true,
-          "passed": null,
+          "passed": true,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0014,
@@ -1248,7 +1390,7 @@
         "Tern": {
           "group": "targeted",
           "visible": true,
-          "passed": null,
+          "passed": true,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0014,
@@ -1259,7 +1401,7 @@
         "Pearl": {
           "group": "discovery",
           "visible": true,
-          "passed": null,
+          "passed": true,
           "position": {
             "charter/2.md": 0.01,
             "directory/2.md": 0.0115,
@@ -1269,7 +1411,7 @@
         "Larch": {
           "group": "control",
           "visible": true,
-          "passed": null,
+          "passed": true,
           "position": {
             "charter/6.md": 0.0215,
             "directory/6.md": 0.023,
@@ -1279,7 +1421,7 @@
         "Birch": {
           "group": "terminology",
           "visible": true,
-          "passed": null,
+          "passed": true,
           "position": {
             "charter/75.md": 0.1578,
             "directory/75.md": 0.1593,
@@ -1289,7 +1431,7 @@
         "Jade": {
           "group": "paraphrase",
           "visible": true,
-          "passed": null,
+          "passed": true,
           "position": {
             "charter/230.md": 0.4591,
             "directory/230.md": 0.4605,
@@ -1299,7 +1441,7 @@
         "Flint": {
           "group": "join",
           "visible": false,
-          "passed": null,
+          "passed": false,
           "position": {
             "charter/520.md": null,
             "directory/520.md": null,
@@ -1309,7 +1451,7 @@
         "Quartz": {
           "group": "low-similarity",
           "visible": false,
-          "passed": null,
+          "passed": false,
           "position": {
             "charter/790.md": null,
             "directory/790.md": null,
@@ -1319,7 +1461,7 @@
         "Cedar": {
           "group": "discovery",
           "visible": false,
-          "passed": null,
+          "passed": false,
           "position": {
             "charter/990.md": null,
             "directory/990.md": null,
@@ -1334,16 +1476,16 @@
       "lane": "bm25",
       "estimated_input": 28876,
       "truncated": true,
-      "request_sha": "f90cd5f672cd77153b2e378a1960503513f3d9615e6dd4cfb87b6527abb119dc",
+      "request_sha": "20c810abfc7033441819ab6d3c79141fd1f5bc52d3e76141f15079b73a436df6",
       "status": "ok",
       "documents": 55,
       "model": "subq-savant-1.4",
-      "seconds": 20.77172223199159,
+      "seconds": 22.507730173063464,
       "http": 200,
       "input_tokens": 51313,
-      "output_tokens": 1465,
+      "output_tokens": 1721,
       "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.005863800000000001,
+      "cost_usd": 0.0059918,
       "finish": "stop",
       "recall": 0.0,
       "precision": null,
@@ -1476,17 +1618,12 @@
       "lane": "full",
       "estimated_input": 3835345,
       "truncated": false,
-      "request_sha": "3f2f3ae22c6b6001bc531f95cdd60c6fde297aad6bd864ad966079f94115351a",
-      "status": "incomplete output",
+      "request_sha": "b62f614514ee348608d47feb73580780647322ab377af81d5cb433ec919c6532",
+      "status": "request failed",
       "documents": 1311,
       "model": "subq-savant-1.4",
-      "seconds": 138.10118216404226,
-      "http": 200,
-      "input_tokens": 4184467,
-      "output_tokens": 4096,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.4204947,
-      "finish": "length",
+      "seconds": 0.5782839639578015,
+      "http": 429,
       "cases": {
         "Kestrel": {
           "group": "targeted",
@@ -1610,16 +1747,16 @@
       "lane": "bm25",
       "estimated_input": 28876,
       "truncated": true,
-      "request_sha": "f90cd5f672cd77153b2e378a1960503513f3d9615e6dd4cfb87b6527abb119dc",
+      "request_sha": "20c810abfc7033441819ab6d3c79141fd1f5bc52d3e76141f15079b73a436df6",
       "status": "ok",
       "documents": 55,
       "model": "subq-savant-1.4",
-      "seconds": 20.77172223199159,
+      "seconds": 22.507730173063464,
       "http": 200,
       "input_tokens": 51313,
-      "output_tokens": 1465,
+      "output_tokens": 1721,
       "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.005863800000000001,
+      "cost_usd": 0.0059918,
       "finish": "stop",
       "recall": 0.0,
       "precision": null,
@@ -1752,17 +1889,12 @@
       "lane": "full",
       "estimated_input": 3835345,
       "truncated": false,
-      "request_sha": "3f2f3ae22c6b6001bc531f95cdd60c6fde297aad6bd864ad966079f94115351a",
-      "status": "incomplete output",
+      "request_sha": "b62f614514ee348608d47feb73580780647322ab377af81d5cb433ec919c6532",
+      "status": "request failed",
       "documents": 1311,
       "model": "subq-savant-1.4",
-      "seconds": 138.10118216404226,
-      "http": 200,
-      "input_tokens": 4184467,
-      "output_tokens": 4096,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.4204947,
-      "finish": "length",
+      "seconds": 0.5782839639578015,
+      "http": 429,
       "cases": {
         "Kestrel": {
           "group": "targeted",
@@ -1886,16 +2018,16 @@
       "lane": "bm25",
       "estimated_input": 28876,
       "truncated": true,
-      "request_sha": "f90cd5f672cd77153b2e378a1960503513f3d9615e6dd4cfb87b6527abb119dc",
+      "request_sha": "20c810abfc7033441819ab6d3c79141fd1f5bc52d3e76141f15079b73a436df6",
       "status": "ok",
       "documents": 55,
       "model": "subq-savant-1.4",
-      "seconds": 20.77172223199159,
+      "seconds": 22.507730173063464,
       "http": 200,
       "input_tokens": 51313,
-      "output_tokens": 1465,
+      "output_tokens": 1721,
       "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.005863800000000001,
+      "cost_usd": 0.0059918,
       "finish": "stop",
       "recall": 0.0,
       "precision": null,
