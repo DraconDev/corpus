@@ -128,16 +128,19 @@ def build_cases(pack: PackResult) -> list[Case]:
             account: ("routing.md", f"terms-{account}.md") for account in ("Kestrel", "Plover", "Swift", "Tern")
         }),
         Case("hidden", "audit retention, region failover, and request limits", (
-            "retention-conflict", "regional-write-conflict", "rate-limit-conflict"), {
+            "retention-conflict", "regional-write-conflict", "rate-limit-conflict", "three-document-archive"), {
                 "retention-conflict": ("canonical-policy.md", "customer-call.md"),
                 "regional-write-conflict": ("architecture.md", "legacy-runbook.md"),
                 "rate-limit-conflict": ("canonical-policy.md", "sdk-example.md"),
+                "three-document-archive": ("contract-archive.md", "legal-archive.md", "owner-archive.md"),
             }),
+        Case("low-similarity", "audit long-term storage obligations", ("low-similarity-vault",), {"low-similarity-vault": ("vault-memo.md", "vault-policy.md")}),
         Case("hidden-paraphrase", "find policy drift where the retention period, failover writer, or event ceiling is described differently", (
-            "retention-conflict", "regional-write-conflict", "rate-limit-conflict"), {
+            "retention-conflict", "regional-write-conflict", "rate-limit-conflict", "three-document-archive"), {
                 "retention-conflict": ("canonical-policy.md", "customer-call.md"),
                 "regional-write-conflict": ("architecture.md", "legacy-runbook.md"),
                 "rate-limit-conflict": ("canonical-policy.md", "sdk-example.md"),
+                "three-document-archive": ("contract-archive.md", "legal-archive.md", "owner-archive.md"),
             }),
         Case("control", "check whether the agreed service limit is contradictory", (), {}),
     ]
