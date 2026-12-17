@@ -91,7 +91,7 @@ def ranking(docs: Docs) -> list[str]:
 
 def request(docs: Docs, paths: list[str]) -> bytes:
     text = ''.join(f'\n===== FILE: {p} =====\n{docs[p]}\n' for p in paths)
-    return encode(dict(model=MODEL, temperature=0, max_tokens=8192, messages=[
+    return encode(dict(model=MODEL, temperature=1, max_tokens=8192, messages=[
         dict(role='system', content=SYSTEM), dict(role='user', content=QUERY + text)]))
 
 

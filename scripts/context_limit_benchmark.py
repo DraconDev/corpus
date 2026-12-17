@@ -5,6 +5,7 @@ import argparse
 import http.client
 import json
 import math
+import ssl
 import os
 import time
 from pathlib import Path
@@ -28,7 +29,7 @@ def preflight(count: int, budget: int, rates: list[float], key: str) -> None:
 
 
 def submit(body: bytes, key: str) -> tuple[int, bytes]:
-    connection = http.client.HTTPSConnection('api.subq.ai', timeout=900)
+    connection = http.client.HTTPSConnection('api.subq.ai', timeout=900, context=ssl.create_default_context(cafile='/etc/static/ssl/certs/ca-bundle.crt'))
     try:
         connection.request('POST', '/v1/chat/completions', body,
                            {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
