@@ -7,7 +7,7 @@
 :root{
   color-scheme:dark;
   --canvas:#0b0b0b; --rail:#111; --panel:#191919; --raised:#292929;
-  --line:#414141; --edge:#5a5a5a; --muted:#c0c0c0;
+  --line:#414141; --edge:#717171; --muted:#c0c0c0;
   --teal:#40dac4; --teal-bright:#80efdc;
   font:14px/1.5 Inter,system-ui,sans-serif;color:#f5f5f5;background:var(--canvas)
 }
@@ -85,7 +85,24 @@ select:hover{border-color:#707070}
 #files{overflow:auto;padding:0 8px 10px}
 #files button{width:100%;justify-content:flex-start;background:transparent;border:1px solid transparent;color:#cecece;font:13px system-ui;padding:0 10px}
 #files button:hover{background:var(--line)}
-#files button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#files button{height:auto;min-height:42px;padding:9px 10px;text-align:left;font-size:14px;color:#eee}
+#files button span{min-width:0;overflow-wrap:anywhere;line-height:1.45}
+#files button small{display:block;margin-top:2px}
+#files button.active,#files button.active:hover{box-shadow:inset 3px 0 var(--teal);background:#303030;color:white}
+#files button.active svg{color:var(--teal)}
+#files button{content-visibility:auto;contain-intrinsic-block-size:auto 42px}
+#out:empty,#location:empty,#reports:has(#history:empty){display:none}
+#reader #content{font-size:14px;color:#eee;line-height:1.7}
+#reader .bar #filename{font-size:16px}
+#reader .bar .doc-kicker{text-transform:none;letter-spacing:0;font-size:12px}
+#reader .bar .doc-kicker:empty{display:none}
+#project-settings summary{cursor:pointer;color:#eee;font-size:13px;font-weight:600;padding:5px 0}
+#project-settings{margin:0}
+#project-settings[open] summary{margin-bottom:6px}
+#workspace-view .ws-hero{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+#workspace-view .ws-hero-meta{min-width:0}
+#workspace-view #subtitle{font-size:14px;color:#eee}
+@media(max-width:1100px){#workspace-view .ws-hero{grid-template-columns:1fr}#workspace-view .ws-hero-meta{align-items:stretch}}
 #files button.active{background:var(--raised);color:var(--teal);font-weight:600}
 #files i{margin-left:auto}
 #reader{overflow:auto;min-width:0}
@@ -475,10 +492,11 @@ aside .sidebar-more{order:2}
 </div>
 </div>
 <div id="workspace-view" hidden>
+<details id="project-settings" hidden><summary>Manage sources and project</summary>
 <div id="project-bar" class="project-bar" hidden>
 <div class="project-scopes" id="project-scopes"></div>
 <div class="project-actions"><button id="project-add-source">+ Add source</button><button id="project-delete" class="danger">Delete project</button></div>
-</div>
+</div></details>
 <div class="ws-hero">
 <div class="ws-hero-main">
 <div class="eyebrow" id="kind">Source collection · Documents</div>
@@ -492,14 +510,14 @@ aside .sidebar-more{order:2}
 </div>
 </div>
 <div class="bar">
-<div class="tabs"><button id="documents">Input <span class="count" id="total">0</span></button><button id="ask-tab">Ask <span class="count" id="ask-count">0</span></button><button id="results">Report <span class="count" id="count">–</span></button></div>
+<div class="tabs"><button id="documents">Files <span class="count" id="total">0</span></button><button id="ask-tab">Ask <span class="count" id="ask-count">0</span></button><button id="results">Report <span class="count" id="count">–</span></button></div>
 <button class="primary" id="analyze" disabled><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M2 12h20"/></svg><span id="action">Run audit</span></button>
 </div>
 <label id="focus-row" hidden>Audit focus<input id="audit-focus" maxlength="500" placeholder="General audit"></label>
 <div id="out" role="status"></div>
 <div class="panel" id="library">
-<div class="list"><div class="list-head"><strong>Included input</strong><small id="input-summary"></small></div><input id="search" type="search" placeholder="Search input…" aria-label="Search input"><div id="files"></div></div>
-<div id="reader"><div class="bar"><div><div class="doc-kicker">Input document</div><b id="filename"></b></div><small id="size"></small></div><pre id="content"></pre></div>
+<div class="list"><div class="list-head"><strong>Files in scope</strong><small id="input-summary"></small></div><input id="search" type="search" placeholder="Search names and contents…" aria-label="Search names and contents"><div id="files"></div></div>
+<div id="reader"><div class="bar"><div><div class="doc-kicker" id="file-folder"></div><b id="filename"></b></div><small id="size"></small></div><pre id="content"></pre></div>
 </div>
 <div id="ask-panel" class="panel" hidden>
 <div class="bar"><div><h2>Ask this corpus</h2><small id="ask-context">Ask questions grounded in all loaded files.</small></div><button id="ask-clear" type="button">Clear chat</button></div>
@@ -739,7 +757,9 @@ $('ask-clear').onclick=()=>{askHistory=[];renderAsk()}
 for(const b of $('ask-starters').querySelectorAll('button'))b.onclick=()=>askCorpus(b.dataset.q)
 function read(doc){
   focused=doc?.path
-  $('filename').textContent=focused||'No matching files'
+  const split=focused?.lastIndexOf('/')??-1
+  $('file-folder').textContent=split<0?'':focused.slice(0,split)
+  $('filename').textContent=focused?.slice(split+1)||'No matching files'
   $('size').textContent=doc?doc.bytes.toLocaleString()+' bytes':''
   $('content').textContent=doc?.content||''
   $('reader').scrollTop=0
@@ -748,13 +768,19 @@ function read(doc){
 function list(){
   const q=$('search').value.toLowerCase().trim()
   const docs=pack.documents.filter(d=>!q||d.path.toLowerCase().includes(q)||d.content.toLowerCase().includes(q))
-  $('input-summary').textContent=(q?docs.length+' matches · ':'')+pack.documents.length+' total'
+  $('input-summary').textContent=q?docs.length.toLocaleString()+' matches':''
+  $('files').scrollTop=0
   $('files').replaceChildren()
+  const folder=path=>path.slice(0,path.lastIndexOf('/')+1)
+  const firstFolder=folder(docs[0]?.path||'')
+  const showFolders=docs.some(doc=>folder(doc.path)!==firstFolder)
   for(const doc of docs){
     const button=add($('files'),'button','')
     button.dataset.path=button.title=doc.path
     button.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></svg>'
-    add(button,'span',doc.path)
+    const split=doc.path.lastIndexOf('/')
+    const name=add(button,'span',doc.path.slice(split+1))
+    if(split>=0&&showFolders)add(name,'small',doc.path.slice(0,split))
     const matches=result?.findings.filter(f=>f.paths.includes(doc.path))
     if(matches?.length)add(button,'i','',matches[0].severity).title=matches.length+' findings'
     button.onclick=()=>read(doc)
@@ -850,7 +876,7 @@ async function loadReport(scan){
 async function historyFor(auto){
   const area=$('history')
   const {history}=await api('history',source)
-  area.textContent=history.length?'':'No scans for this source'
+  area.replaceChildren()
   let latest
   for(const scan of history){
     const match=scan.fingerprint===pack.fingerprint
@@ -874,6 +900,7 @@ function setView(mode){
   $('focus-row').hidden=true
   $('audit-focus').value=''
   $('overview').setAttribute('aria-current',home?'page':'false')
+  if(demoProjectId)document.querySelector('.sidebar-more').hidden=!home
   $('home-view').hidden=!home
   $('workspace-view').hidden=home
   $('reports').hidden=home||!pack
@@ -1136,6 +1163,10 @@ async function renderHomeHooks(){
 }
 const plannerEnabled='__PLANNER__'==='enabled'
 const demoProjectId=Number('__AUTO_DEMO__')
+if(demoProjectId){
+  document.querySelector('.engine').hidden=true
+  document.querySelector('.sidebar-more').hidden=true
+}
 const promptInput=$('home-ask-input'), targetMenu=$('home-ask-target')
 const planDialog=$('plan-dialog'), planMessage=$('plan-message')
 $('home-ask-form').hidden=$('ask-tab').hidden=!plannerEnabled
@@ -1279,6 +1310,8 @@ $('home-refresh-projects').onclick=refreshProjects
 $('connections').addEventListener('close',()=>{if(!$('home-view').hidden)renderHomeHooks()})
 function renderProjectBar(){
   const bar=$('project-bar')
+  $('project-settings').hidden=!activeProject
+  $('project-settings').open=!!activeProject&&(activeProject.sources.length!==1||activeProject.id!==demoProjectId)
   if(!activeProject){bar.hidden=true;return}
   bar.hidden=false
   const scopes=$('project-scopes')
@@ -1333,6 +1366,7 @@ async function openProject(project,sourceId='all'){
     $('count').textContent='–'
     $('input-summary').textContent='No sources yet'
     $('files').replaceChildren()
+    $('file-folder').textContent=''
     $('filename').textContent='No sources added'
     $('size').textContent=''
     $('content').textContent='Select + Add source above to attach a GitHub repository, Google Drive folder, Gmail search, or local directory.'
@@ -1358,8 +1392,9 @@ async function openProject(project,sourceId='all'){
     const currentSource=sourceId==='all'?null:activeProject.sources.find(s=>s.id===sourceId)
     $('kind').textContent='Project · '+(sourceId==='all'?'All sources ('+activeProject.sources.length+')':(modeNames[data.mode]||data.mode)+': '+currentSource.label)
     $('title').textContent=activeProject.name
-    $('location').textContent=data.root
-    $('subtitle').textContent=activeProject.id===demoProjectId?'Offline demo · Run an audit to compare customer retention promises with Atlas policy.':sourceId==='all'?'Combined view across all sources attached to this project.':'Focused view on '+currentSource.label+'. Switch to All sources to audit everything together.'
+    $('location').textContent=currentSource?data.root:''
+    if(activeProject.id===demoProjectId)$('kind').textContent='Offline demo · Atlas work graph'
+    $('subtitle').textContent=activeProject.id===demoProjectId?'Run an audit to check whether customer promises match the retention policy.':sourceId==='all'?'Combined view across all sources attached to this project.':'Focused view on '+currentSource.label+'. Switch to All sources to audit everything together.'
     $('report-source').textContent=activeProject.name+(sourceId==='all'?' · All':' · '+currentSource.label)
     $('stats').replaceChildren()
     if($('ctx-fill'))$('ctx-fill').style.width='0%'
@@ -1369,7 +1404,7 @@ async function openProject(project,sourceId='all'){
       span.append(label)
     }
     if($('ctx-fill'))$('ctx-fill').style.width=Math.min(100,Math.max(data.documents.length?2:0,data.token_estimate/40000))+'%'
-    $('total').textContent=data.documents.length
+    $('total').textContent=data.documents.length.toLocaleString()
     $('input-summary').textContent=data.documents.length+' files · '+data.token_estimate.toLocaleString()+' estimated tokens'
     $('count').textContent='–'
     $('action').textContent='Run audit'
@@ -1382,7 +1417,7 @@ async function openProject(project,sourceId='all'){
     list()
     resetAsk()
     tab(false)
-    status(!data.documents.length?'No readable files found in the selected sources.':savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'Ready to audit or ask.')
+    status(!data.documents.length?'No readable files found in the selected sources.':savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'')
     await historyFor(true)
     return Boolean(data.documents.length)
   }catch(e){
@@ -1424,7 +1459,7 @@ async function preview(id){
       span.append(label)
     }
     if($('ctx-fill'))$('ctx-fill').style.width=Math.min(100,Math.max(data.documents.length?2:0,data.token_estimate/40000))+'%'
-    $('total').textContent=data.documents.length
+    $('total').textContent=data.documents.length.toLocaleString()
     $('input-summary').textContent=data.documents.length+' files · '+data.token_estimate.toLocaleString()+' estimated tokens'
     $('count').textContent='–'
     $('action').textContent='Run audit'
@@ -1437,7 +1472,7 @@ async function preview(id){
     list()
     resetAsk()
     tab(false)
-    status(!data.documents.length?'No readable files in this mode.':savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'Ready to audit or ask.')
+    status(!data.documents.length?'No readable files in this mode.':savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart to analyze.':'')
     await historyFor(true)
     return Boolean(data.documents.length)
   }catch(e){
