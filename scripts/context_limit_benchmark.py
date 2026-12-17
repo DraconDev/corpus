@@ -73,15 +73,25 @@ def offline_results() -> dict[str, object]:
             "rows": rows, "mode": "offline-replay"}
 
 
-def run(output: Path) -> dict[str, object]:
+def run(output: Path, human_report: Path | None = None) -> dict[str, object]:
     report = offline_results()
     output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if human_report is not None:
+        lines = ["# Context-limit benchmark", "", "Offline replay scaffold; live Savant calls require explicit `--live` preflight.", "",
+                 "| Context condition | Fixture tokens | Cases | Lane |", "|---|---:|---:|---|"]
+        for condition in report["conditions"]:
+            rows = [row for row in report["rows"] if row["context_limit"] == condition]
+            tokens = rows[0]["fixture_tokens"] if rows else 0
+            lines.append(f"| {condition} | {tokens:,} | {len(rows)} | BM25 |")
+        lines += ["", "## Invariants", "", f"Model: `{report['model']}`; system prompt hash: `{report['system_prompt_sha256']}`; live call cap: {report['live_call_cap']}.", "The same model/prompt metadata and scoring procedure are recorded for every condition. The offline rows validate fixture construction and replay; they do not claim live Savant quality.", "", "## Next evaluation", "", "Run the guarded live command only after endpoint credentials, model configuration, and call budget are independently confirmed."]
+        human_report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=Path("CONTEXT_LIMIT_RESULTS.json"))
+    parser.add_argument("--report", type=Path, default=Path("CONTEXT_LIMIT_REPORT.md"))
     parser.add_argument("--live", action="store_true")
     args = parser.parse_args()
     if args.live:
@@ -89,5 +99,5 @@ if __name__ == "__main__":
         if not status["ready"]:
             raise SystemExit(f"Live benchmark refused: {status['reason']}")
         raise SystemExit("Live submission is guarded but not enabled until request-schema validation is recorded")
-    result = run(args.output)
+    result = run(args.output, args.report)
     print(json.dumps({"mode": result["mode"], "conditions": result["conditions"], "rows": len(result["rows"])}))
