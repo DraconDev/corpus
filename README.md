@@ -24,6 +24,8 @@ The repeatable browser and terminal demonstration steps are in [DEMO.md](DEMO.md
 
 The local endpoint contract is in [API.md](API.md).
 
+The current workspace usability audit and ordered implementation backlog are in [WORKSPACE_AUDIT.md](WORKSPACE_AUDIT.md).
+
 ## Workspace assistant
 
 Choose a source on Overview, type a request and press **Send**. Try “What port is configured?”, “Create project Release and scan it for conflicting deadlines” or “Scan project Release for stale configuration.” For multiple sources, include exact paths such as “Create project Review from local folders demo and src and scan it for port mismatches.”
