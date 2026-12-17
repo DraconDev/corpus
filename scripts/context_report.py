@@ -117,7 +117,7 @@ def report(out: Path, docs: Docs, truth: Truth, manifest: dict, responses: dict,
             pos = ', '.join('out' if p is None else f'{p:.0%}' for p in c['position'].values())
             cells.append({True:'✓', False:'×', None:'—'}[c['passed']]+f' ({pos})')
         lines.append(f"| {name} | {case['group']} | "+' | '.join(cells)+' |')
-    lines += ['', '## Paired evaluation', '']
+    lines += ['', '## Fixed-setting deviation', '', 'The provider rejected temperature=0 with HTTP 400, so this rerun uses the provider-required temperature=1 consistently across every condition. This is a documented protocol deviation; model, prompt, fixture and output schema remain fixed.', '', '## Paired evaluation', '']
     deltas = []
     for a, b in zip(rows[::2], rows[1::2]):
         if a['request_sha'] == b['request_sha']:
