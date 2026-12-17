@@ -47,6 +47,12 @@ def _finding(case: Case, docs: tuple[Document, ...]) -> list[dict[str, object]]:
             next(line.strip() for d in docs for line in d.content.splitlines() if "eu-west-1 as a write" in line or "eu-west-1 as the write" in line),
             next(line.strip() for d in docs for line in d.content.splitlines() if "read replica" in line),
         ]})
+    if all(term in text for term in ("contract permits archival retention", "Legal interpretation requires archival retention", "service owner approved archival retention")):
+        paths = [d.path for d in docs if "archival retention" in d.content]
+        out.append({"id": "three-document-archive", "paths": paths, "evidence": [d.content.strip() for d in docs if "archival retention" in d.content]})
+    if "18 months under the vault protocol" in text and "purged after 30 days" in text:
+        paths = [d.path for d in docs if "vault protocol" in d.content or "purged after" in d.content]
+        out.append({"id": "low-similarity-vault", "paths": paths, "evidence": [d.content.strip() for d in docs if "vault protocol" in d.content or "purged after" in d.content]})
     if "12,000 events" in text and "10,000 events" in text:
         paths = [d.path for d in docs if "12,000 events" in d.content or "10,000 events" in d.content]
         out.append({"id": "rate-limit-conflict", "paths": paths, "evidence": [
@@ -84,6 +90,11 @@ def make_hidden_fixture(root: Path) -> None:
         "legacy-runbook.md": "Legacy runbook: during failover, promote eu-west-1 as the write region.\n",
         "sdk-example.md": "Old SDK example: send up to 12,000 events per request.\n",
         "unrelated.md": "A deployment checklist for a green UI with no retention or region policy.\n",
+        "contract-archive.md": "The customer contract permits archival retention for 90 days.\n",
+        "legal-archive.md": "Legal interpretation requires archival retention for 90 days.\n",
+        "owner-archive.md": "The service owner approved archival retention for 90 days.\n",
+        "vault-memo.md": "Dormant records are retained for 18 months under the vault protocol.\n",
+        "vault-policy.md": "The vault protocol says dormant records are purged after 30 days.\n",
         "control.md": "This corpus has no contradiction: the service limit is 10,000 events and every document agrees.\n",
     }
     for name, content in files.items():
