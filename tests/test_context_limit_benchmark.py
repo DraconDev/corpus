@@ -17,7 +17,9 @@ def test_context_conditions_are_stable_and_replayable(tmp_path, monkeypatch):
         if row['limit'] == 'uncapped':
             assert row['paths'] == list(docs)
         else:
-            assert row['limit'] * .94 <= row['estimated_input'] <= row['limit']
+            assert row['estimated_input'] <= row['limit']
+            if row['lane'] == 'full':
+                assert row['estimated_input'] >= row['limit'] * .94
     assert plan['rows'][0]['paths'] != plan['rows'][1]['paths']
     monkeypatch.setattr(runner, 'STORE', tmp_path / 'study')
     for name in ('SUBQ_MODEL', 'SUBQ_API_URL'):
@@ -26,7 +28,7 @@ def test_context_conditions_are_stable_and_replayable(tmp_path, monkeypatch):
 
     def mock(body, key):
         payload = json.loads(body)
-        assert payload['model'] == MODEL and payload['temperature'] == 1
+        assert payload['model'] == MODEL and payload['temperature'] == 0
         sent.append(payload['messages'][0]['content'])
         return 200, encode(dict(model=MODEL, usage=dict(prompt_tokens=100, completion_tokens=20),
                                 choices=[dict(finish_reason='stop', message=dict(content='{"findings":[]}'))]))
@@ -34,7 +36,7 @@ def test_context_conditions_are_stable_and_replayable(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, 'submit', mock)
     runner.collect(docs, plan, 10, [1, 2], 'test')
     runner.collect(docs, plan, 10, [1, 2], 'test')
-    assert len(sent) == len({r['request_sha'] for r in plan['rows']}) <= 10
+    assert len(sent) == len({r['request_sha'] for r in plan['rows']}) <= 12
     assert len(set(sent)) == 1
     monkeypatch.setattr(runner, 'submit', lambda *_: pytest.fail('network during replay'))
     report(tmp_path, docs, truth, plan, *runner.replay(plan))
@@ -48,13 +50,13 @@ def test_context_conditions_are_stable_and_replayable(tmp_path, monkeypatch):
 def test_preflight(monkeypatch):
     monkeypatch.delenv('SUBQ_API_URL', raising=False)
     monkeypatch.delenv('SUBQ_MODEL', raising=False)
-    for count, budget, rates, key in [(9, 10, [1, 2], ''), (9, 8, [1, 2], 'test'),
-                                      (11, 11, [1, 2], 'test'), (9, 10, [], 'test')]:
+    for count, budget, rates, key in [(9, 12, [1, 2], ''), (9, 8, [1, 2], 'test'),
+                                      (13, 13, [1, 2], 'test'), (9, 12, [], 'test')]:
         with pytest.raises(ValueError):
             runner.preflight(count, budget, rates, key)
     monkeypatch.setenv('SUBQ_API_URL', 'https://example.org')
     with pytest.raises(ValueError):
-        runner.preflight(9, 10, [1, 2], 'test')
+        runner.preflight(9, 12, [1, 2], 'test')
 
 
 def test_citations_require_all_visible_sources():

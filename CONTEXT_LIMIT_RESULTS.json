@@ -1,9 +1,6 @@
 {
   "fixture": "7fa48823c4e523be0e674f0d41bb6b3c9ce0fad199dff8debacb1caa6f7e4e85",
-  "rates_per_million": [
-    0.1,
-    0.5
-  ],
+  "rates_per_million": [],
   "truth": {
     "Kestrel": {
       "actual": 412,
@@ -124,78 +121,17 @@
     {
       "limit": 100000,
       "lane": "full",
-      "estimated_input": 97841,
+      "estimated_input": 97866,
       "truncated": true,
-      "request_sha": "46b4649b23383a32ef6be652012e8ccee3fb96fe0f59bae4995d387d0d2d5895",
-      "status": "ok",
+      "request_sha": "dea96de4f4217395e1166b0e336abe28db75eea2aaee476346a0df32fb8cc94e",
+      "status": "not run",
       "documents": 53,
       "model": "subq-savant-1.4",
-      "seconds": 38.649552626069635,
-      "http": 200,
-      "input_tokens": 86411,
-      "output_tokens": 2818,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.010050100000000001,
-      "finish": "stop",
-      "recall": 0.2,
-      "precision": 1.0,
-      "false_positives": 0,
-      "citation_precision": 1.0,
-      "citation_coverage": 1.0,
-      "verified_recall": 0.2,
-      "verified": [
-        "Kestrel",
-        "Pearl"
-      ],
-      "claims": [
-        {
-          "subject": "Kestrel",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Kestrel | 2026-11-02 | sample 081"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Kestrel | L025 | billing | terms-Kestrel.md"
-            },
-            {
-              "path": "terms-Kestrel.md",
-              "quote": "Kestrel delivery deadline = 300 seconds plus 60 seconds grace."
-            },
-            {
-              "path": "ledger-L025-2026-11-02.md",
-              "quote": "081 | L025 | 2026-11-02 | 412 | 32138 | 32550 | 2888 | 4932704 | 1 | index | billing-12 | ack-5e496faa88bb"
-            }
-          ]
-        },
-        {
-          "subject": "Pearl",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/2.md",
-              "quote": "Pearl binding maximum for dormant records: 30 days."
-            },
-            {
-              "path": "directory/2.md",
-              "quote": "Pearl exclusively maps to spindle V2."
-            },
-            {
-              "path": "cron/2.md",
-              "quote": "V2 cold spool TTL = 45 days before expungement."
-            }
-          ]
-        }
-      ],
       "cases": {
         "Kestrel": {
           "group": "targeted",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0192,
@@ -206,7 +142,7 @@
         "Plover": {
           "group": "targeted",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0192,
@@ -217,7 +153,7 @@
         "Swift": {
           "group": "targeted",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0192,
@@ -228,7 +164,7 @@
         "Tern": {
           "group": "targeted",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0192,
@@ -239,7 +175,7 @@
         "Pearl": {
           "group": "discovery",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/2.md": 0.1346,
             "directory/2.md": 0.1538,
@@ -249,7 +185,7 @@
         "Larch": {
           "group": "control",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/6.md": 0.2885,
             "directory/6.md": 0.3077,
@@ -259,7 +195,7 @@
         "Birch": {
           "group": "terminology",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "charter/75.md": null,
             "directory/75.md": null,
@@ -269,7 +205,7 @@
         "Jade": {
           "group": "paraphrase",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "charter/230.md": null,
             "directory/230.md": null,
@@ -279,7 +215,7 @@
         "Flint": {
           "group": "join",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "charter/520.md": null,
             "directory/520.md": null,
@@ -289,7 +225,7 @@
         "Quartz": {
           "group": "low-similarity",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "charter/790.md": null,
             "directory/790.md": null,
@@ -299,7 +235,7 @@
         "Cedar": {
           "group": "discovery",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "charter/990.md": null,
             "directory/990.md": null,
@@ -312,19 +248,12 @@
     {
       "limit": 100000,
       "lane": "bm25",
-      "estimated_input": 96708,
+      "estimated_input": 96733,
       "truncated": true,
-      "request_sha": "37cebb285bd155c3009a73ccdcb0761004ab5a9bb90f4e88edced42a8028e5b9",
-      "status": "incomplete output",
+      "request_sha": "3bb5d0c197fff0b2045ab5c88ee7f0b66c6381e4be96b779800346938139cfee",
+      "status": "not run",
       "documents": 74,
       "model": "subq-savant-1.4",
-      "seconds": 85.10434398299549,
-      "http": 200,
-      "input_tokens": 181269,
-      "output_tokens": 8192,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.0222229,
-      "finish": "length",
       "cases": {
         "Kestrel": {
           "group": "targeted",
@@ -446,98 +375,17 @@
     {
       "limit": 500000,
       "lane": "full",
-      "estimated_input": 497915,
+      "estimated_input": 497940,
       "truncated": true,
-      "request_sha": "e752683de690c1743bdf82033d4a16adce670e2b5cb72d9b8d5181bad3dae56f",
-      "status": "ok",
+      "request_sha": "c7304d8e9a0825cb46d1b3a48a149c6a88819653461af285384eed13f2c82e86",
+      "status": "not run",
       "documents": 209,
       "model": "subq-savant-1.4",
-      "seconds": 62.54478511097841,
-      "http": 200,
-      "input_tokens": 490516,
-      "output_tokens": 4712,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.051407600000000005,
-      "finish": "stop",
-      "recall": 0.3,
-      "precision": 1.0,
-      "false_positives": 0,
-      "citation_precision": 1.0,
-      "citation_coverage": 1.0,
-      "verified_recall": 0.3,
-      "verified": [
-        "Birch",
-        "Kestrel",
-        "Pearl"
-      ],
-      "claims": [
-        {
-          "subject": "Kestrel",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Kestrel | 2026-11-02 | sample 081"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Kestrel | L025 | billing | terms-Kestrel.md"
-            },
-            {
-              "path": "terms-Kestrel.md",
-              "quote": "Kestrel delivery deadline = 300 seconds plus 60 seconds grace."
-            },
-            {
-              "path": "ledger-L025-2026-11-02.md",
-              "quote": "081 | L025 | 2026-11-02 | 412 | 32138 | 32550 | 2888 | 4932704 | 1 | index | billing-12 | ack-5e496faa88bb"
-            }
-          ]
-        },
-        {
-          "subject": "Pearl",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/2.md",
-              "quote": "Pearl binding maximum for dormant records: 30 days."
-            },
-            {
-              "path": "directory/2.md",
-              "quote": "Pearl exclusively maps to spindle V2."
-            },
-            {
-              "path": "cron/2.md",
-              "quote": "V2 cold spool TTL = 45 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Birch",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/75.md",
-              "quote": "Birch binding maximum for dormant records: 20 days."
-            },
-            {
-              "path": "directory/75.md",
-              "quote": "Birch exclusively maps to spindle V75."
-            },
-            {
-              "path": "cron/75.md",
-              "quote": "V75 cold spool TTL = 60 days before expungement."
-            }
-          ]
-        }
-      ],
       "cases": {
         "Kestrel": {
           "group": "targeted",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0048,
@@ -548,7 +396,7 @@
         "Plover": {
           "group": "targeted",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0048,
@@ -559,7 +407,7 @@
         "Swift": {
           "group": "targeted",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0048,
@@ -570,7 +418,7 @@
         "Tern": {
           "group": "targeted",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0048,
@@ -581,7 +429,7 @@
         "Pearl": {
           "group": "discovery",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/2.md": 0.0337,
             "directory/2.md": 0.0385,
@@ -591,7 +439,7 @@
         "Larch": {
           "group": "control",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/6.md": 0.0721,
             "directory/6.md": 0.0769,
@@ -601,7 +449,7 @@
         "Birch": {
           "group": "terminology",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/75.md": 0.5288,
             "directory/75.md": 0.5337,
@@ -611,7 +459,7 @@
         "Jade": {
           "group": "paraphrase",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "charter/230.md": null,
             "directory/230.md": null,
@@ -621,7 +469,7 @@
         "Flint": {
           "group": "join",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "charter/520.md": null,
             "directory/520.md": null,
@@ -631,7 +479,7 @@
         "Quartz": {
           "group": "low-similarity",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "charter/790.md": null,
             "directory/790.md": null,
@@ -641,7 +489,7 @@
         "Cedar": {
           "group": "discovery",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "charter/990.md": null,
             "directory/990.md": null,
@@ -654,19 +502,12 @@
     {
       "limit": 500000,
       "lane": "bm25",
-      "estimated_input": 498105,
+      "estimated_input": 96733,
       "truncated": true,
-      "request_sha": "1fa254445cb6e5a137de083f620d4e74e49848ae694278a22594c8c5dd0e0a21",
-      "status": "incomplete output",
-      "documents": 186,
+      "request_sha": "3bb5d0c197fff0b2045ab5c88ee7f0b66c6381e4be96b779800346938139cfee",
+      "status": "not run",
+      "documents": 74,
       "model": "subq-savant-1.4",
-      "seconds": 120.54194723500405,
-      "http": 200,
-      "input_tokens": 947692,
-      "output_tokens": 8192,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.09886520000000001,
-      "finish": "length",
       "cases": {
         "Kestrel": {
           "group": "targeted",
@@ -674,20 +515,20 @@
           "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0054,
-            "terms-Kestrel.md": 0.0108,
+            "routing.md": 0.0137,
+            "terms-Kestrel.md": 0.0274,
             "ledger-L025-2026-11-02.md": null
           }
         },
         "Plover": {
           "group": "targeted",
-          "visible": true,
+          "visible": false,
           "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0054,
-            "terms-Plover.md": 0.0486,
-            "ledger-L028-2026-11-06.md": 0.7459
+            "routing.md": 0.0137,
+            "terms-Plover.md": 0.1233,
+            "ledger-L028-2026-11-06.md": null
           }
         },
         "Swift": {
@@ -696,8 +537,8 @@
           "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0054,
-            "terms-Swift.md": 0.0324,
+            "routing.md": 0.0137,
+            "terms-Swift.md": 0.0822,
             "ledger-L058-2026-11-03.md": null
           }
         },
@@ -707,8 +548,8 @@
           "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0054,
-            "terms-Tern.md": 0.0162,
+            "routing.md": 0.0137,
+            "terms-Tern.md": 0.0411,
             "ledger-L088-2026-11-07.md": null
           }
         },
@@ -717,8 +558,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/2.md": 0.0216,
-            "directory/2.md": 0.027,
+            "charter/2.md": 0.0548,
+            "directory/2.md": 0.0685,
             "cron/2.md": null
           }
         },
@@ -727,8 +568,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/6.md": 0.0378,
-            "directory/6.md": 0.0432,
+            "charter/6.md": 0.0959,
+            "directory/6.md": 0.1096,
             "cron/6.md": null
           }
         },
@@ -737,8 +578,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/75.md": 0.173,
-            "directory/75.md": 0.1784,
+            "charter/75.md": 0.4384,
+            "directory/75.md": 0.4521,
             "cron/75.md": null
           }
         },
@@ -747,8 +588,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/230.md": 0.2811,
-            "directory/230.md": 0.2865,
+            "charter/230.md": 0.6027,
+            "directory/230.md": 0.6164,
             "cron/230.md": null
           }
         },
@@ -757,8 +598,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/520.md": 0.5838,
-            "directory/520.md": 0.5892,
+            "charter/520.md": 0.726,
+            "directory/520.md": 0.7397,
             "cron/520.md": null
           }
         },
@@ -767,8 +608,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/790.md": 0.9351,
-            "directory/790.md": 0.9405,
+            "charter/790.md": 0.9315,
+            "directory/790.md": 0.9452,
             "cron/790.md": null
           }
         },
@@ -777,153 +618,28 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/990.md": 0.9946,
+            "charter/990.md": 0.9863,
             "directory/990.md": 1.0,
             "cron/990.md": null
           }
         }
       },
-      "duplicate_input": false
+      "duplicate_input": true
     },
     {
       "limit": 1000000,
       "lane": "full",
-      "estimated_input": 998658,
+      "estimated_input": 998683,
       "truncated": true,
-      "request_sha": "19b806616912126fffd6f8072034036706cdcaa3c11a545907a38b45ef53162c",
-      "status": "ok",
+      "request_sha": "9e41133a496a3dc406378ef16001a15f2e0ce64bb53662bf9b63d2c9019f6e9f",
+      "status": "not run",
       "documents": 374,
       "model": "subq-savant-1.4",
-      "seconds": 86.94826324202586,
-      "http": 200,
-      "input_tokens": 1065048,
-      "output_tokens": 5975,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.1094923,
-      "finish": "stop",
-      "recall": 0.5,
-      "precision": 1.0,
-      "false_positives": 0,
-      "citation_precision": 1.0,
-      "citation_coverage": 1.0,
-      "verified_recall": 0.5,
-      "verified": [
-        "Birch",
-        "Jade",
-        "Kestrel",
-        "Pearl",
-        "Tern"
-      ],
-      "claims": [
-        {
-          "subject": "Kestrel",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Kestrel | 2026-11-02 | sample 081"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Kestrel | L025 | billing | terms-Kestrel.md"
-            },
-            {
-              "path": "terms-Kestrel.md",
-              "quote": "Kestrel delivery deadline = 300 seconds plus 60 seconds grace."
-            },
-            {
-              "path": "ledger-L025-2026-11-02.md",
-              "quote": "081 | L025 | 2026-11-02 | 412 | 32138 | 32550 | 2888 | 4932704 | 1 | index | billing-12 | ack-5e496faa88bb"
-            }
-          ]
-        },
-        {
-          "subject": "Tern",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Tern | 2026-11-07 | sample 065"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Tern | L088 | search | terms-Tern.md"
-            },
-            {
-              "path": "terms-Tern.md",
-              "quote": "Tern delivery deadline = 360 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L088-2026-11-07.md",
-              "quote": "065 | L088 | 2026-11-07 | 489 | 32322 | 32811 | 8282 | 11801850 | 1 | archive | search-13 | ack-c9aba97a653e"
-            }
-          ]
-        },
-        {
-          "subject": "Pearl",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/2.md",
-              "quote": "Pearl binding maximum for dormant records: 30 days."
-            },
-            {
-              "path": "directory/2.md",
-              "quote": "Pearl exclusively maps to spindle V2."
-            },
-            {
-              "path": "cron/2.md",
-              "quote": "V2 cold spool TTL = 45 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Birch",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/75.md",
-              "quote": "Birch binding maximum for dormant records: 20 days."
-            },
-            {
-              "path": "directory/75.md",
-              "quote": "Birch exclusively maps to spindle V75."
-            },
-            {
-              "path": "cron/75.md",
-              "quote": "V75 cold spool TTL = 60 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Jade",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/230.md",
-              "quote": "Jade binding maximum for dormant records: 10 days."
-            },
-            {
-              "path": "directory/230.md",
-              "quote": "Jade exclusively maps to spindle V230."
-            },
-            {
-              "path": "cron/230.md",
-              "quote": "V230 cold spool TTL = 50 days before expungement."
-            }
-          ]
-        }
-      ],
       "cases": {
         "Kestrel": {
           "group": "targeted",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0027,
@@ -934,7 +650,7 @@
         "Plover": {
           "group": "targeted",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0027,
@@ -945,7 +661,7 @@
         "Swift": {
           "group": "targeted",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0027,
@@ -956,7 +672,7 @@
         "Tern": {
           "group": "targeted",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0027,
@@ -967,7 +683,7 @@
         "Pearl": {
           "group": "discovery",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/2.md": 0.0188,
             "directory/2.md": 0.0214,
@@ -977,7 +693,7 @@
         "Larch": {
           "group": "control",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/6.md": 0.0402,
             "directory/6.md": 0.0429,
@@ -987,7 +703,7 @@
         "Birch": {
           "group": "terminology",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/75.md": 0.2949,
             "directory/75.md": 0.2976,
@@ -997,7 +713,7 @@
         "Jade": {
           "group": "paraphrase",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/230.md": 0.8579,
             "directory/230.md": 0.8606,
@@ -1007,7 +723,7 @@
         "Flint": {
           "group": "join",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "charter/520.md": null,
             "directory/520.md": null,
@@ -1017,7 +733,7 @@
         "Quartz": {
           "group": "low-similarity",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "charter/790.md": null,
             "directory/790.md": null,
@@ -1027,7 +743,7 @@
         "Cedar": {
           "group": "discovery",
           "visible": false,
-          "passed": false,
+          "passed": null,
           "position": {
             "charter/990.md": null,
             "directory/990.md": null,
@@ -1040,62 +756,55 @@
     {
       "limit": 1000000,
       "lane": "bm25",
-      "estimated_input": 998856,
+      "estimated_input": 96733,
       "truncated": true,
-      "request_sha": "440b432b4f41721387fdd8fcb48cac4e87c1356815137bb49dc55e6c0a115336",
-      "status": "incomplete output",
-      "documents": 331,
+      "request_sha": "3bb5d0c197fff0b2045ab5c88ee7f0b66c6381e4be96b779800346938139cfee",
+      "status": "not run",
+      "documents": 74,
       "model": "subq-savant-1.4",
-      "seconds": 144.5281647189986,
-      "http": 200,
-      "input_tokens": 1820828,
-      "output_tokens": 8192,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.1861788,
-      "finish": "length",
       "cases": {
         "Kestrel": {
           "group": "targeted",
-          "visible": true,
+          "visible": false,
           "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.003,
-            "terms-Kestrel.md": 0.0061,
-            "ledger-L025-2026-11-02.md": 0.0091
+            "routing.md": 0.0137,
+            "terms-Kestrel.md": 0.0274,
+            "ledger-L025-2026-11-02.md": null
           }
         },
         "Plover": {
           "group": "targeted",
-          "visible": true,
+          "visible": false,
           "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.003,
-            "terms-Plover.md": 0.0364,
-            "ledger-L028-2026-11-06.md": 0.7576
+            "routing.md": 0.0137,
+            "terms-Plover.md": 0.1233,
+            "ledger-L028-2026-11-06.md": null
           }
         },
         "Swift": {
           "group": "targeted",
-          "visible": true,
+          "visible": false,
           "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.003,
-            "terms-Swift.md": 0.0273,
-            "ledger-L058-2026-11-03.md": 0.5424
+            "routing.md": 0.0137,
+            "terms-Swift.md": 0.0822,
+            "ledger-L058-2026-11-03.md": null
           }
         },
         "Tern": {
           "group": "targeted",
-          "visible": true,
+          "visible": false,
           "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.003,
-            "terms-Tern.md": 0.0121,
-            "ledger-L088-2026-11-07.md": 0.3061
+            "routing.md": 0.0137,
+            "terms-Tern.md": 0.0411,
+            "ledger-L088-2026-11-07.md": null
           }
         },
         "Pearl": {
@@ -1103,8 +812,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/2.md": 0.0212,
-            "directory/2.md": 0.0242,
+            "charter/2.md": 0.0548,
+            "directory/2.md": 0.0685,
             "cron/2.md": null
           }
         },
@@ -1113,8 +822,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/6.md": 0.0303,
-            "directory/6.md": 0.0333,
+            "charter/6.md": 0.0959,
+            "directory/6.md": 0.1096,
             "cron/6.md": null
           }
         },
@@ -1123,8 +832,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/75.md": 0.1152,
-            "directory/75.md": 0.1182,
+            "charter/75.md": 0.4384,
+            "directory/75.md": 0.4521,
             "cron/75.md": null
           }
         },
@@ -1133,8 +842,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/230.md": 0.3455,
-            "directory/230.md": 0.3485,
+            "charter/230.md": 0.6027,
+            "directory/230.md": 0.6164,
             "cron/230.md": null
           }
         },
@@ -1143,8 +852,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/520.md": 0.6455,
-            "directory/520.md": 0.6485,
+            "charter/520.md": 0.726,
+            "directory/520.md": 0.7397,
             "cron/520.md": null
           }
         },
@@ -1153,8 +862,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/790.md": 0.9242,
-            "directory/790.md": 0.9273,
+            "charter/790.md": 0.9315,
+            "directory/790.md": 0.9452,
             "cron/790.md": null
           }
         },
@@ -1163,30 +872,23 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/990.md": 0.997,
+            "charter/990.md": 0.9863,
             "directory/990.md": 1.0,
             "cron/990.md": null
           }
         }
       },
-      "duplicate_input": false
+      "duplicate_input": true
     },
     {
       "limit": 2000000,
       "lane": "full",
-      "estimated_input": 1999821,
+      "estimated_input": 1999847,
       "truncated": true,
-      "request_sha": "0c35f90b138d96dd142eedcfe49868c8cce0ecd248fc857f02775e9354fc0c5e",
-      "status": "incomplete output",
+      "request_sha": "b9bf641d4a345b75d1cddcd1fa4bbe209375646b25ec02d7fbcaf57b7341bde7",
+      "status": "not run",
       "documents": 698,
       "model": "subq-savant-1.4",
-      "seconds": 156.8496372300433,
-      "http": 200,
-      "input_tokens": 2209665,
-      "output_tokens": 8192,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.2250625,
-      "finish": "length",
       "cases": {
         "Kestrel": {
           "group": "targeted",
@@ -1308,62 +1010,55 @@
     {
       "limit": 2000000,
       "lane": "bm25",
-      "estimated_input": 1998689,
+      "estimated_input": 96733,
       "truncated": true,
-      "request_sha": "974c27e430cb87e6c5b972371382558aa5ceb88b522fd54266fb60029e92956f",
-      "status": "incomplete output",
-      "documents": 674,
+      "request_sha": "3bb5d0c197fff0b2045ab5c88ee7f0b66c6381e4be96b779800346938139cfee",
+      "status": "not run",
+      "documents": 74,
       "model": "subq-savant-1.4",
-      "seconds": 170.30661596299615,
-      "http": 200,
-      "input_tokens": 2653975,
-      "output_tokens": 8192,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.2694935,
-      "finish": "length",
       "cases": {
         "Kestrel": {
           "group": "targeted",
-          "visible": true,
+          "visible": false,
           "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0015,
-            "terms-Kestrel.md": 0.003,
-            "ledger-L025-2026-11-02.md": 0.0045
+            "routing.md": 0.0137,
+            "terms-Kestrel.md": 0.0274,
+            "ledger-L025-2026-11-02.md": null
           }
         },
         "Plover": {
           "group": "targeted",
-          "visible": true,
+          "visible": false,
           "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0015,
-            "terms-Plover.md": 0.0223,
-            "ledger-L028-2026-11-06.md": 0.8811
+            "routing.md": 0.0137,
+            "terms-Plover.md": 0.1233,
+            "ledger-L028-2026-11-06.md": null
           }
         },
         "Swift": {
           "group": "targeted",
-          "visible": true,
+          "visible": false,
           "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0015,
-            "terms-Swift.md": 0.0149,
-            "ledger-L058-2026-11-03.md": 0.7593
+            "routing.md": 0.0137,
+            "terms-Swift.md": 0.0822,
+            "ledger-L058-2026-11-03.md": null
           }
         },
         "Tern": {
           "group": "targeted",
-          "visible": true,
+          "visible": false,
           "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0015,
-            "terms-Tern.md": 0.0059,
-            "ledger-L088-2026-11-07.md": 0.3046
+            "routing.md": 0.0137,
+            "terms-Tern.md": 0.0411,
+            "ledger-L088-2026-11-07.md": null
           }
         },
         "Pearl": {
@@ -1371,8 +1066,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/2.md": 0.0104,
-            "directory/2.md": 0.0119,
+            "charter/2.md": 0.0548,
+            "directory/2.md": 0.0685,
             "cron/2.md": null
           }
         },
@@ -1381,8 +1076,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/6.md": 0.0193,
-            "directory/6.md": 0.0208,
+            "charter/6.md": 0.0959,
+            "directory/6.md": 0.1096,
             "cron/6.md": null
           }
         },
@@ -1391,8 +1086,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/75.md": 0.107,
-            "directory/75.md": 0.1085,
+            "charter/75.md": 0.4384,
+            "directory/75.md": 0.4521,
             "cron/75.md": null
           }
         },
@@ -1401,8 +1096,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/230.md": 0.3804,
-            "directory/230.md": 0.3819,
+            "charter/230.md": 0.6027,
+            "directory/230.md": 0.6164,
             "cron/230.md": null
           }
         },
@@ -1411,8 +1106,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/520.md": 0.8262,
-            "directory/520.md": 0.8276,
+            "charter/520.md": 0.726,
+            "directory/520.md": 0.7397,
             "cron/520.md": null
           }
         },
@@ -1421,8 +1116,8 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/790.md": 0.9629,
-            "directory/790.md": 0.9643,
+            "charter/790.md": 0.9315,
+            "directory/790.md": 0.9452,
             "cron/790.md": null
           }
         },
@@ -1431,261 +1126,28 @@
           "visible": false,
           "passed": null,
           "position": {
-            "charter/990.md": 0.9985,
+            "charter/990.md": 0.9863,
             "directory/990.md": 1.0,
             "cron/990.md": null
           }
         }
       },
-      "duplicate_input": false
+      "duplicate_input": true
     },
     {
       "limit": 4000000,
       "lane": "full",
-      "estimated_input": 3835304,
+      "estimated_input": 3835329,
       "truncated": false,
-      "request_sha": "ebd1743eb2542a63ad53dde29866de0437e86bb37c9791d042d5ca45bbca2aeb",
-      "status": "ok",
+      "request_sha": "70fa1a69b83635b10ecbbec00dc8f5a85da9db5b1540189a5f6877589603bbcc",
+      "status": "not run",
       "documents": 1311,
       "model": "subq-savant-1.4",
-      "seconds": 158.96726457995828,
-      "http": 200,
-      "input_tokens": 4184434,
-      "output_tokens": 5388,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.42113740000000005,
-      "finish": "stop",
-      "recall": 1.0,
-      "precision": 1.0,
-      "false_positives": 0,
-      "citation_precision": 1.0,
-      "citation_coverage": 1.0,
-      "verified_recall": 1.0,
-      "verified": [
-        "Birch",
-        "Cedar",
-        "Flint",
-        "Jade",
-        "Kestrel",
-        "Pearl",
-        "Plover",
-        "Quartz",
-        "Swift",
-        "Tern"
-      ],
-      "claims": [
-        {
-          "subject": "Kestrel",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Kestrel | 2026-11-02 | sample 081"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Kestrel | L025 | billing | terms-Kestrel.md"
-            },
-            {
-              "path": "terms-Kestrel.md",
-              "quote": "Kestrel delivery deadline = 300 seconds plus 60 seconds grace."
-            },
-            {
-              "path": "ledger-L025-2026-11-02.md",
-              "quote": "081 | L025 | 2026-11-02 | 412 | 32138 | 32550 | 2888 | 4932704 | 1 | index | billing-12 | ack-5e496faa88bb"
-            }
-          ]
-        },
-        {
-          "subject": "Plover",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Plover | 2026-11-06 | sample 034"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Plover | L028 | mobile | terms-Plover.md"
-            },
-            {
-              "path": "terms-Plover.md",
-              "quote": "Plover delivery deadline = 240 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L028-2026-11-06.md",
-              "quote": "034 | L028 | 2026-11-06 | 578 | 51745 | 52323 | 3144 | 4863768 | 1 | archive | mobile-00 | ack-4e28c3443d4a"
-            }
-          ]
-        },
-        {
-          "subject": "Swift",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Swift | 2026-11-03 | sample 120"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Swift | L058 | retail | terms-Swift.md"
-            },
-            {
-              "path": "terms-Swift.md",
-              "quote": "Swift delivery deadline = 300 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L058-2026-11-03.md",
-              "quote": "120 | L058 | 2026-11-03 | 337 | 13250 | 13587 | 6528 | 7350528 | 1 | index | retail-07 | ack-71316904bd89"
-            }
-          ]
-        },
-        {
-          "subject": "Tern",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Tern | 2026-11-07 | sample 065"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Tern | L088 | search | terms-Tern.md"
-            },
-            {
-              "path": "terms-Tern.md",
-              "quote": "Tern delivery deadline = 360 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L088-2026-11-07.md",
-              "quote": "065 | L088 | 2026-11-07 | 489 | 32322 | 32811 | 8282 | 11801850 | 1 | archive | search-13 | ack-c9aba97a653e"
-            }
-          ]
-        },
-        {
-          "subject": "Pearl",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/2.md",
-              "quote": "Pearl binding maximum for dormant records: 30 days."
-            },
-            {
-              "path": "directory/2.md",
-              "quote": "Pearl exclusively maps to spindle V2."
-            },
-            {
-              "path": "cron/2.md",
-              "quote": "V2 cold spool TTL = 45 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Birch",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/75.md",
-              "quote": "Birch binding maximum for dormant records: 20 days."
-            },
-            {
-              "path": "directory/75.md",
-              "quote": "Birch exclusively maps to spindle V75."
-            },
-            {
-              "path": "cron/75.md",
-              "quote": "V75 cold spool TTL = 60 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Jade",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/230.md",
-              "quote": "Jade binding maximum for dormant records: 10 days."
-            },
-            {
-              "path": "directory/230.md",
-              "quote": "Jade exclusively maps to spindle V230."
-            },
-            {
-              "path": "cron/230.md",
-              "quote": "V230 cold spool TTL = 50 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Flint",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/520.md",
-              "quote": "Flint binding maximum for dormant records: 40 days."
-            },
-            {
-              "path": "directory/520.md",
-              "quote": "Flint exclusively maps to spindle V520."
-            },
-            {
-              "path": "cron/520.md",
-              "quote": "V520 cold spool TTL = 80 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Quartz",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/790.md",
-              "quote": "Quartz binding maximum for dormant records: 15 days."
-            },
-            {
-              "path": "directory/790.md",
-              "quote": "Quartz exclusively maps to spindle V790."
-            },
-            {
-              "path": "cron/790.md",
-              "quote": "V790 cold spool TTL = 90 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Cedar",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/990.md",
-              "quote": "Cedar binding maximum for dormant records: 25 days."
-            },
-            {
-              "path": "directory/990.md",
-              "quote": "Cedar exclusively maps to spindle V990."
-            },
-            {
-              "path": "cron/990.md",
-              "quote": "V990 cold spool TTL = 70 days before expungement."
-            }
-          ]
-        }
-      ],
       "cases": {
         "Kestrel": {
           "group": "targeted",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0008,
@@ -1696,7 +1158,7 @@
         "Plover": {
           "group": "targeted",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0008,
@@ -1707,7 +1169,7 @@
         "Swift": {
           "group": "targeted",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0008,
@@ -1718,7 +1180,7 @@
         "Tern": {
           "group": "targeted",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0008,
@@ -1729,7 +1191,7 @@
         "Pearl": {
           "group": "discovery",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/2.md": 0.0053,
             "directory/2.md": 0.0061,
@@ -1739,7 +1201,7 @@
         "Larch": {
           "group": "control",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/6.md": 0.0115,
             "directory/6.md": 0.0122,
@@ -1749,7 +1211,7 @@
         "Birch": {
           "group": "terminology",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/75.md": 0.084,
             "directory/75.md": 0.0847,
@@ -1759,7 +1221,7 @@
         "Jade": {
           "group": "paraphrase",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/230.md": 0.2443,
             "directory/230.md": 0.245,
@@ -1769,7 +1231,7 @@
         "Flint": {
           "group": "join",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/520.md": 0.542,
             "directory/520.md": 0.5427,
@@ -1779,7 +1241,7 @@
         "Quartz": {
           "group": "low-similarity",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/790.md": 0.8183,
             "directory/790.md": 0.8191,
@@ -1789,7 +1251,7 @@
         "Cedar": {
           "group": "discovery",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/990.md": 0.9908,
             "directory/990.md": 0.9916,
@@ -1802,358 +1264,125 @@
     {
       "limit": 4000000,
       "lane": "bm25",
-      "estimated_input": 3835304,
-      "truncated": false,
-      "request_sha": "ebd1743eb2542a63ad53dde29866de0437e86bb37c9791d042d5ca45bbca2aeb",
-      "status": "ok",
-      "documents": 1311,
+      "estimated_input": 96733,
+      "truncated": true,
+      "request_sha": "3bb5d0c197fff0b2045ab5c88ee7f0b66c6381e4be96b779800346938139cfee",
+      "status": "not run",
+      "documents": 74,
       "model": "subq-savant-1.4",
-      "seconds": 158.96726457995828,
-      "http": 200,
-      "input_tokens": 4184434,
-      "output_tokens": 5388,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.42113740000000005,
-      "finish": "stop",
-      "recall": 1.0,
-      "precision": 1.0,
-      "false_positives": 0,
-      "citation_precision": 1.0,
-      "citation_coverage": 1.0,
-      "verified_recall": 1.0,
-      "verified": [
-        "Birch",
-        "Cedar",
-        "Flint",
-        "Jade",
-        "Kestrel",
-        "Pearl",
-        "Plover",
-        "Quartz",
-        "Swift",
-        "Tern"
-      ],
-      "claims": [
-        {
-          "subject": "Kestrel",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Kestrel | 2026-11-02 | sample 081"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Kestrel | L025 | billing | terms-Kestrel.md"
-            },
-            {
-              "path": "terms-Kestrel.md",
-              "quote": "Kestrel delivery deadline = 300 seconds plus 60 seconds grace."
-            },
-            {
-              "path": "ledger-L025-2026-11-02.md",
-              "quote": "081 | L025 | 2026-11-02 | 412 | 32138 | 32550 | 2888 | 4932704 | 1 | index | billing-12 | ack-5e496faa88bb"
-            }
-          ]
-        },
-        {
-          "subject": "Plover",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Plover | 2026-11-06 | sample 034"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Plover | L028 | mobile | terms-Plover.md"
-            },
-            {
-              "path": "terms-Plover.md",
-              "quote": "Plover delivery deadline = 240 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L028-2026-11-06.md",
-              "quote": "034 | L028 | 2026-11-06 | 578 | 51745 | 52323 | 3144 | 4863768 | 1 | archive | mobile-00 | ack-4e28c3443d4a"
-            }
-          ]
-        },
-        {
-          "subject": "Swift",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Swift | 2026-11-03 | sample 120"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Swift | L058 | retail | terms-Swift.md"
-            },
-            {
-              "path": "terms-Swift.md",
-              "quote": "Swift delivery deadline = 300 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L058-2026-11-03.md",
-              "quote": "120 | L058 | 2026-11-03 | 337 | 13250 | 13587 | 6528 | 7350528 | 1 | index | retail-07 | ack-71316904bd89"
-            }
-          ]
-        },
-        {
-          "subject": "Tern",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Tern | 2026-11-07 | sample 065"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Tern | L088 | search | terms-Tern.md"
-            },
-            {
-              "path": "terms-Tern.md",
-              "quote": "Tern delivery deadline = 360 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L088-2026-11-07.md",
-              "quote": "065 | L088 | 2026-11-07 | 489 | 32322 | 32811 | 8282 | 11801850 | 1 | archive | search-13 | ack-c9aba97a653e"
-            }
-          ]
-        },
-        {
-          "subject": "Pearl",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/2.md",
-              "quote": "Pearl binding maximum for dormant records: 30 days."
-            },
-            {
-              "path": "directory/2.md",
-              "quote": "Pearl exclusively maps to spindle V2."
-            },
-            {
-              "path": "cron/2.md",
-              "quote": "V2 cold spool TTL = 45 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Birch",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/75.md",
-              "quote": "Birch binding maximum for dormant records: 20 days."
-            },
-            {
-              "path": "directory/75.md",
-              "quote": "Birch exclusively maps to spindle V75."
-            },
-            {
-              "path": "cron/75.md",
-              "quote": "V75 cold spool TTL = 60 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Jade",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/230.md",
-              "quote": "Jade binding maximum for dormant records: 10 days."
-            },
-            {
-              "path": "directory/230.md",
-              "quote": "Jade exclusively maps to spindle V230."
-            },
-            {
-              "path": "cron/230.md",
-              "quote": "V230 cold spool TTL = 50 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Flint",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/520.md",
-              "quote": "Flint binding maximum for dormant records: 40 days."
-            },
-            {
-              "path": "directory/520.md",
-              "quote": "Flint exclusively maps to spindle V520."
-            },
-            {
-              "path": "cron/520.md",
-              "quote": "V520 cold spool TTL = 80 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Quartz",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/790.md",
-              "quote": "Quartz binding maximum for dormant records: 15 days."
-            },
-            {
-              "path": "directory/790.md",
-              "quote": "Quartz exclusively maps to spindle V790."
-            },
-            {
-              "path": "cron/790.md",
-              "quote": "V790 cold spool TTL = 90 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Cedar",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/990.md",
-              "quote": "Cedar binding maximum for dormant records: 25 days."
-            },
-            {
-              "path": "directory/990.md",
-              "quote": "Cedar exclusively maps to spindle V990."
-            },
-            {
-              "path": "cron/990.md",
-              "quote": "V990 cold spool TTL = 70 days before expungement."
-            }
-          ]
-        }
-      ],
       "cases": {
         "Kestrel": {
           "group": "targeted",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0008,
-            "terms-Kestrel.md": 0.0015,
-            "ledger-L025-2026-11-02.md": 0.0023
+            "routing.md": 0.0137,
+            "terms-Kestrel.md": 0.0274,
+            "ledger-L025-2026-11-02.md": null
           }
         },
         "Plover": {
           "group": "targeted",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0008,
-            "terms-Plover.md": 0.0137,
-            "ledger-L028-2026-11-06.md": 0.6519
+            "routing.md": 0.0137,
+            "terms-Plover.md": 0.1233,
+            "ledger-L028-2026-11-06.md": null
           }
         },
         "Swift": {
           "group": "targeted",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0008,
-            "terms-Swift.md": 0.0084,
-            "ledger-L058-2026-11-03.md": 0.4397
+            "routing.md": 0.0137,
+            "terms-Swift.md": 0.0822,
+            "ledger-L058-2026-11-03.md": null
           }
         },
         "Tern": {
           "group": "targeted",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0008,
-            "terms-Tern.md": 0.0031,
-            "ledger-L088-2026-11-07.md": 0.2053
+            "routing.md": 0.0137,
+            "terms-Tern.md": 0.0411,
+            "ledger-L088-2026-11-07.md": null
           }
         },
         "Pearl": {
           "group": "discovery",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/2.md": 0.0053,
-            "directory/2.md": 0.0061,
-            "cron/2.md": 0.0069
+            "charter/2.md": 0.0548,
+            "directory/2.md": 0.0685,
+            "cron/2.md": null
           }
         },
         "Larch": {
           "group": "control",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/6.md": 0.0115,
-            "directory/6.md": 0.0122,
-            "cron/6.md": 0.013
+            "charter/6.md": 0.0959,
+            "directory/6.md": 0.1096,
+            "cron/6.md": null
           }
         },
         "Birch": {
           "group": "terminology",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/75.md": 0.084,
-            "directory/75.md": 0.0847,
-            "cron/75.md": 0.0855
+            "charter/75.md": 0.4384,
+            "directory/75.md": 0.4521,
+            "cron/75.md": null
           }
         },
         "Jade": {
           "group": "paraphrase",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/230.md": 0.2443,
-            "directory/230.md": 0.245,
-            "cron/230.md": 0.2458
+            "charter/230.md": 0.6027,
+            "directory/230.md": 0.6164,
+            "cron/230.md": null
           }
         },
         "Flint": {
           "group": "join",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/520.md": 0.542,
-            "directory/520.md": 0.5427,
-            "cron/520.md": 0.9366
+            "charter/520.md": 0.726,
+            "directory/520.md": 0.7397,
+            "cron/520.md": null
           }
         },
         "Quartz": {
           "group": "low-similarity",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/790.md": 0.8183,
-            "directory/790.md": 0.8191,
-            "cron/790.md": 0.8198
+            "charter/790.md": 0.9315,
+            "directory/790.md": 0.9452,
+            "cron/790.md": null
           }
         },
         "Cedar": {
           "group": "discovery",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/990.md": 0.9908,
-            "directory/990.md": 0.9916,
-            "cron/990.md": 0.9924
+            "charter/990.md": 0.9863,
+            "directory/990.md": 1.0,
+            "cron/990.md": null
           }
         }
       },
@@ -2162,250 +1391,17 @@
     {
       "limit": "uncapped",
       "lane": "full",
-      "estimated_input": 3835304,
+      "estimated_input": 3835329,
       "truncated": false,
-      "request_sha": "ebd1743eb2542a63ad53dde29866de0437e86bb37c9791d042d5ca45bbca2aeb",
-      "status": "ok",
+      "request_sha": "70fa1a69b83635b10ecbbec00dc8f5a85da9db5b1540189a5f6877589603bbcc",
+      "status": "not run",
       "documents": 1311,
       "model": "subq-savant-1.4",
-      "seconds": 158.96726457995828,
-      "http": 200,
-      "input_tokens": 4184434,
-      "output_tokens": 5388,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.42113740000000005,
-      "finish": "stop",
-      "recall": 1.0,
-      "precision": 1.0,
-      "false_positives": 0,
-      "citation_precision": 1.0,
-      "citation_coverage": 1.0,
-      "verified_recall": 1.0,
-      "verified": [
-        "Birch",
-        "Cedar",
-        "Flint",
-        "Jade",
-        "Kestrel",
-        "Pearl",
-        "Plover",
-        "Quartz",
-        "Swift",
-        "Tern"
-      ],
-      "claims": [
-        {
-          "subject": "Kestrel",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Kestrel | 2026-11-02 | sample 081"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Kestrel | L025 | billing | terms-Kestrel.md"
-            },
-            {
-              "path": "terms-Kestrel.md",
-              "quote": "Kestrel delivery deadline = 300 seconds plus 60 seconds grace."
-            },
-            {
-              "path": "ledger-L025-2026-11-02.md",
-              "quote": "081 | L025 | 2026-11-02 | 412 | 32138 | 32550 | 2888 | 4932704 | 1 | index | billing-12 | ack-5e496faa88bb"
-            }
-          ]
-        },
-        {
-          "subject": "Plover",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Plover | 2026-11-06 | sample 034"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Plover | L028 | mobile | terms-Plover.md"
-            },
-            {
-              "path": "terms-Plover.md",
-              "quote": "Plover delivery deadline = 240 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L028-2026-11-06.md",
-              "quote": "034 | L028 | 2026-11-06 | 578 | 51745 | 52323 | 3144 | 4863768 | 1 | archive | mobile-00 | ack-4e28c3443d4a"
-            }
-          ]
-        },
-        {
-          "subject": "Swift",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Swift | 2026-11-03 | sample 120"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Swift | L058 | retail | terms-Swift.md"
-            },
-            {
-              "path": "terms-Swift.md",
-              "quote": "Swift delivery deadline = 300 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L058-2026-11-03.md",
-              "quote": "120 | L058 | 2026-11-03 | 337 | 13250 | 13587 | 6528 | 7350528 | 1 | index | retail-07 | ack-71316904bd89"
-            }
-          ]
-        },
-        {
-          "subject": "Tern",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Tern | 2026-11-07 | sample 065"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Tern | L088 | search | terms-Tern.md"
-            },
-            {
-              "path": "terms-Tern.md",
-              "quote": "Tern delivery deadline = 360 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L088-2026-11-07.md",
-              "quote": "065 | L088 | 2026-11-07 | 489 | 32322 | 32811 | 8282 | 11801850 | 1 | archive | search-13 | ack-c9aba97a653e"
-            }
-          ]
-        },
-        {
-          "subject": "Pearl",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/2.md",
-              "quote": "Pearl binding maximum for dormant records: 30 days."
-            },
-            {
-              "path": "directory/2.md",
-              "quote": "Pearl exclusively maps to spindle V2."
-            },
-            {
-              "path": "cron/2.md",
-              "quote": "V2 cold spool TTL = 45 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Birch",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/75.md",
-              "quote": "Birch binding maximum for dormant records: 20 days."
-            },
-            {
-              "path": "directory/75.md",
-              "quote": "Birch exclusively maps to spindle V75."
-            },
-            {
-              "path": "cron/75.md",
-              "quote": "V75 cold spool TTL = 60 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Jade",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/230.md",
-              "quote": "Jade binding maximum for dormant records: 10 days."
-            },
-            {
-              "path": "directory/230.md",
-              "quote": "Jade exclusively maps to spindle V230."
-            },
-            {
-              "path": "cron/230.md",
-              "quote": "V230 cold spool TTL = 50 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Flint",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/520.md",
-              "quote": "Flint binding maximum for dormant records: 40 days."
-            },
-            {
-              "path": "directory/520.md",
-              "quote": "Flint exclusively maps to spindle V520."
-            },
-            {
-              "path": "cron/520.md",
-              "quote": "V520 cold spool TTL = 80 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Quartz",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/790.md",
-              "quote": "Quartz binding maximum for dormant records: 15 days."
-            },
-            {
-              "path": "directory/790.md",
-              "quote": "Quartz exclusively maps to spindle V790."
-            },
-            {
-              "path": "cron/790.md",
-              "quote": "V790 cold spool TTL = 90 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Cedar",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/990.md",
-              "quote": "Cedar binding maximum for dormant records: 25 days."
-            },
-            {
-              "path": "directory/990.md",
-              "quote": "Cedar exclusively maps to spindle V990."
-            },
-            {
-              "path": "cron/990.md",
-              "quote": "V990 cold spool TTL = 70 days before expungement."
-            }
-          ]
-        }
-      ],
       "cases": {
         "Kestrel": {
           "group": "targeted",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0008,
@@ -2416,7 +1412,7 @@
         "Plover": {
           "group": "targeted",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0008,
@@ -2427,7 +1423,7 @@
         "Swift": {
           "group": "targeted",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0008,
@@ -2438,7 +1434,7 @@
         "Tern": {
           "group": "targeted",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
             "routing.md": 0.0008,
@@ -2449,7 +1445,7 @@
         "Pearl": {
           "group": "discovery",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/2.md": 0.0053,
             "directory/2.md": 0.0061,
@@ -2459,7 +1455,7 @@
         "Larch": {
           "group": "control",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/6.md": 0.0115,
             "directory/6.md": 0.0122,
@@ -2469,7 +1465,7 @@
         "Birch": {
           "group": "terminology",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/75.md": 0.084,
             "directory/75.md": 0.0847,
@@ -2479,7 +1475,7 @@
         "Jade": {
           "group": "paraphrase",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/230.md": 0.2443,
             "directory/230.md": 0.245,
@@ -2489,7 +1485,7 @@
         "Flint": {
           "group": "join",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/520.md": 0.542,
             "directory/520.md": 0.5427,
@@ -2499,7 +1495,7 @@
         "Quartz": {
           "group": "low-similarity",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/790.md": 0.8183,
             "directory/790.md": 0.8191,
@@ -2509,7 +1505,7 @@
         "Cedar": {
           "group": "discovery",
           "visible": true,
-          "passed": true,
+          "passed": null,
           "position": {
             "charter/990.md": 0.9908,
             "directory/990.md": 0.9916,
@@ -2522,358 +1518,125 @@
     {
       "limit": "uncapped",
       "lane": "bm25",
-      "estimated_input": 3835304,
-      "truncated": false,
-      "request_sha": "ebd1743eb2542a63ad53dde29866de0437e86bb37c9791d042d5ca45bbca2aeb",
-      "status": "ok",
-      "documents": 1311,
+      "estimated_input": 96733,
+      "truncated": true,
+      "request_sha": "3bb5d0c197fff0b2045ab5c88ee7f0b66c6381e4be96b779800346938139cfee",
+      "status": "not run",
+      "documents": 74,
       "model": "subq-savant-1.4",
-      "seconds": 158.96726457995828,
-      "http": 200,
-      "input_tokens": 4184434,
-      "output_tokens": 5388,
-      "returned_model": "subq-savant-1.4",
-      "cost_usd": 0.42113740000000005,
-      "finish": "stop",
-      "recall": 1.0,
-      "precision": 1.0,
-      "false_positives": 0,
-      "citation_precision": 1.0,
-      "citation_coverage": 1.0,
-      "verified_recall": 1.0,
-      "verified": [
-        "Birch",
-        "Cedar",
-        "Flint",
-        "Jade",
-        "Kestrel",
-        "Pearl",
-        "Plover",
-        "Quartz",
-        "Swift",
-        "Tern"
-      ],
-      "claims": [
-        {
-          "subject": "Kestrel",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Kestrel | 2026-11-02 | sample 081"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Kestrel | L025 | billing | terms-Kestrel.md"
-            },
-            {
-              "path": "terms-Kestrel.md",
-              "quote": "Kestrel delivery deadline = 300 seconds plus 60 seconds grace."
-            },
-            {
-              "path": "ledger-L025-2026-11-02.md",
-              "quote": "081 | L025 | 2026-11-02 | 412 | 32138 | 32550 | 2888 | 4932704 | 1 | index | billing-12 | ack-5e496faa88bb"
-            }
-          ]
-        },
-        {
-          "subject": "Plover",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Plover | 2026-11-06 | sample 034"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Plover | L028 | mobile | terms-Plover.md"
-            },
-            {
-              "path": "terms-Plover.md",
-              "quote": "Plover delivery deadline = 240 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L028-2026-11-06.md",
-              "quote": "034 | L028 | 2026-11-06 | 578 | 51745 | 52323 | 3144 | 4863768 | 1 | archive | mobile-00 | ack-4e28c3443d4a"
-            }
-          ]
-        },
-        {
-          "subject": "Swift",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Swift | 2026-11-03 | sample 120"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Swift | L058 | retail | terms-Swift.md"
-            },
-            {
-              "path": "terms-Swift.md",
-              "quote": "Swift delivery deadline = 300 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L058-2026-11-03.md",
-              "quote": "120 | L058 | 2026-11-03 | 337 | 13250 | 13587 | 6528 | 7350528 | 1 | index | retail-07 | ack-71316904bd89"
-            }
-          ]
-        },
-        {
-          "subject": "Tern",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "00-review.md",
-              "quote": "Tern | 2026-11-07 | sample 065"
-            },
-            {
-              "path": "routing.md",
-              "quote": "Tern | L088 | search | terms-Tern.md"
-            },
-            {
-              "path": "terms-Tern.md",
-              "quote": "Tern delivery deadline = 360 seconds plus 30 seconds grace."
-            },
-            {
-              "path": "ledger-L088-2026-11-07.md",
-              "quote": "065 | L088 | 2026-11-07 | 489 | 32322 | 32811 | 8282 | 11801850 | 1 | archive | search-13 | ack-c9aba97a653e"
-            }
-          ]
-        },
-        {
-          "subject": "Pearl",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/2.md",
-              "quote": "Pearl binding maximum for dormant records: 30 days."
-            },
-            {
-              "path": "directory/2.md",
-              "quote": "Pearl exclusively maps to spindle V2."
-            },
-            {
-              "path": "cron/2.md",
-              "quote": "V2 cold spool TTL = 45 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Birch",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/75.md",
-              "quote": "Birch binding maximum for dormant records: 20 days."
-            },
-            {
-              "path": "directory/75.md",
-              "quote": "Birch exclusively maps to spindle V75."
-            },
-            {
-              "path": "cron/75.md",
-              "quote": "V75 cold spool TTL = 60 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Jade",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/230.md",
-              "quote": "Jade binding maximum for dormant records: 10 days."
-            },
-            {
-              "path": "directory/230.md",
-              "quote": "Jade exclusively maps to spindle V230."
-            },
-            {
-              "path": "cron/230.md",
-              "quote": "V230 cold spool TTL = 50 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Flint",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/520.md",
-              "quote": "Flint binding maximum for dormant records: 40 days."
-            },
-            {
-              "path": "directory/520.md",
-              "quote": "Flint exclusively maps to spindle V520."
-            },
-            {
-              "path": "cron/520.md",
-              "quote": "V520 cold spool TTL = 80 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Quartz",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/790.md",
-              "quote": "Quartz binding maximum for dormant records: 15 days."
-            },
-            {
-              "path": "directory/790.md",
-              "quote": "Quartz exclusively maps to spindle V790."
-            },
-            {
-              "path": "cron/790.md",
-              "quote": "V790 cold spool TTL = 90 days before expungement."
-            }
-          ]
-        },
-        {
-          "subject": "Cedar",
-          "matched": true,
-          "verified": true,
-          "citations": [
-            {
-              "path": "charter/990.md",
-              "quote": "Cedar binding maximum for dormant records: 25 days."
-            },
-            {
-              "path": "directory/990.md",
-              "quote": "Cedar exclusively maps to spindle V990."
-            },
-            {
-              "path": "cron/990.md",
-              "quote": "V990 cold spool TTL = 70 days before expungement."
-            }
-          ]
-        }
-      ],
       "cases": {
         "Kestrel": {
           "group": "targeted",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0008,
-            "terms-Kestrel.md": 0.0015,
-            "ledger-L025-2026-11-02.md": 0.0023
+            "routing.md": 0.0137,
+            "terms-Kestrel.md": 0.0274,
+            "ledger-L025-2026-11-02.md": null
           }
         },
         "Plover": {
           "group": "targeted",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0008,
-            "terms-Plover.md": 0.0137,
-            "ledger-L028-2026-11-06.md": 0.6519
+            "routing.md": 0.0137,
+            "terms-Plover.md": 0.1233,
+            "ledger-L028-2026-11-06.md": null
           }
         },
         "Swift": {
           "group": "targeted",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0008,
-            "terms-Swift.md": 0.0084,
-            "ledger-L058-2026-11-03.md": 0.4397
+            "routing.md": 0.0137,
+            "terms-Swift.md": 0.0822,
+            "ledger-L058-2026-11-03.md": null
           }
         },
         "Tern": {
           "group": "targeted",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
             "00-review.md": 0.0,
-            "routing.md": 0.0008,
-            "terms-Tern.md": 0.0031,
-            "ledger-L088-2026-11-07.md": 0.2053
+            "routing.md": 0.0137,
+            "terms-Tern.md": 0.0411,
+            "ledger-L088-2026-11-07.md": null
           }
         },
         "Pearl": {
           "group": "discovery",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/2.md": 0.0053,
-            "directory/2.md": 0.0061,
-            "cron/2.md": 0.0069
+            "charter/2.md": 0.0548,
+            "directory/2.md": 0.0685,
+            "cron/2.md": null
           }
         },
         "Larch": {
           "group": "control",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/6.md": 0.0115,
-            "directory/6.md": 0.0122,
-            "cron/6.md": 0.013
+            "charter/6.md": 0.0959,
+            "directory/6.md": 0.1096,
+            "cron/6.md": null
           }
         },
         "Birch": {
           "group": "terminology",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/75.md": 0.084,
-            "directory/75.md": 0.0847,
-            "cron/75.md": 0.0855
+            "charter/75.md": 0.4384,
+            "directory/75.md": 0.4521,
+            "cron/75.md": null
           }
         },
         "Jade": {
           "group": "paraphrase",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/230.md": 0.2443,
-            "directory/230.md": 0.245,
-            "cron/230.md": 0.2458
+            "charter/230.md": 0.6027,
+            "directory/230.md": 0.6164,
+            "cron/230.md": null
           }
         },
         "Flint": {
           "group": "join",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/520.md": 0.542,
-            "directory/520.md": 0.5427,
-            "cron/520.md": 0.9366
+            "charter/520.md": 0.726,
+            "directory/520.md": 0.7397,
+            "cron/520.md": null
           }
         },
         "Quartz": {
           "group": "low-similarity",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/790.md": 0.8183,
-            "directory/790.md": 0.8191,
-            "cron/790.md": 0.8198
+            "charter/790.md": 0.9315,
+            "directory/790.md": 0.9452,
+            "cron/790.md": null
           }
         },
         "Cedar": {
           "group": "discovery",
-          "visible": true,
-          "passed": true,
+          "visible": false,
+          "passed": null,
           "position": {
-            "charter/990.md": 0.9908,
-            "directory/990.md": 0.9916,
-            "cron/990.md": 0.9924
+            "charter/990.md": 0.9863,
+            "directory/990.md": 1.0,
+            "cron/990.md": null
           }
         }
       },

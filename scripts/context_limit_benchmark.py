@@ -14,7 +14,7 @@ from .context_fixture import MODEL, ROOT, digest, encode, fixture, matrix, reque
 
 STORE = ROOT / 'generated/context-study'
 ENDPOINT = 'https://api.subq.ai/v1/chat/completions'
-CAP = 10
+CAP = 12
 
 
 def preflight(count: int, budget: int, rates: list[float], key: str) -> None:
