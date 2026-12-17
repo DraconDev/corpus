@@ -1,19 +1,70 @@
-from pathlib import Path
+import json
 
-from scripts.context_limit_benchmark import LIMITS, offline_results, preflight
+import pytest
 
-
-def test_context_conditions_are_stable_and_replayable():
-    result = offline_results()
-    assert result["conditions"] == [100_000, 500_000, 1_000_000, 2_000_000, 4_000_000, "uncapped"]
-    assert len(result["rows"]) == 30
-    fingerprints = {row["fixture_fingerprint"] for row in result["rows"]}
-    assert len(fingerprints) == len(LIMITS)
-    assert all(row["lane"] == "bm25" for row in result["rows"])
+from scripts import context_limit_benchmark as runner
+from scripts.context_fixture import LIMITS, MODEL, encode, fixture, matrix
+from scripts.context_report import report, score
 
 
-def test_live_preflight_refuses_without_key(monkeypatch):
-    monkeypatch.delenv("SUBQ_API_KEY", raising=False)
-    status = preflight()
-    assert status["ready"] is False
-    assert "not configured" in status["reason"]
+def test_context_conditions_are_stable_and_replayable(tmp_path, monkeypatch):
+    docs, truth = fixture()
+    plan = matrix(docs, truth)
+    assert matrix(*fixture()) == plan
+    assert [(r['limit'], r['lane']) for r in plan['rows']] == [
+        (n or 'uncapped', lane) for n in LIMITS for lane in ('full', 'bm25')]
+    for row in plan['rows']:
+        if row['limit'] == 'uncapped':
+            assert row['paths'] == list(docs)
+        else:
+            assert row['limit'] * .94 <= row['estimated_input'] <= row['limit']
+    assert plan['rows'][0]['paths'] != plan['rows'][1]['paths']
+    monkeypatch.setattr(runner, 'STORE', tmp_path / 'study')
+    for name in ('SUBQ_MODEL', 'SUBQ_API_URL'):
+        monkeypatch.delenv(name, raising=False)
+    sent = []
+
+    def mock(body, key):
+        payload = json.loads(body)
+        assert payload['model'] == MODEL and payload['temperature'] == 0
+        sent.append(payload['messages'][0]['content'])
+        return 200, encode(dict(model=MODEL, usage=dict(prompt_tokens=100, completion_tokens=20),
+                                choices=[dict(finish_reason='stop', message=dict(content='{"findings":[]}'))]))
+
+    monkeypatch.setattr(runner, 'submit', mock)
+    runner.collect(docs, plan, 10, [1, 2], 'test')
+    runner.collect(docs, plan, 10, [1, 2], 'test')
+    assert len(sent) == len({r['request_sha'] for r in plan['rows']}) <= 10
+    assert len(set(sent)) == 1
+    monkeypatch.setattr(runner, 'submit', lambda *_: pytest.fail('network during replay'))
+    report(tmp_path, docs, truth, plan, *runner.replay(plan))
+    rows = json.loads((tmp_path / 'CONTEXT_LIMIT_RESULTS.json').read_text())['rows']
+    assert all(r['status'] == 'ok' and r['cost_usd'] == pytest.approx(.00014) for r in rows)
+    next(runner.STORE.glob('*/response.bin')).write_bytes(b'changed')
+    with pytest.raises(ValueError, match='Corrupt'):
+        runner.replay(plan)
+
+
+def test_preflight(monkeypatch):
+    monkeypatch.delenv('SUBQ_API_URL', raising=False)
+    monkeypatch.delenv('SUBQ_MODEL', raising=False)
+    for count, budget, rates, key in [(9, 10, [1, 2], ''), (9, 8, [1, 2], 'test'),
+                                      (11, 11, [1, 2], 'test'), (9, 10, [], 'test')]:
+        with pytest.raises(ValueError):
+            runner.preflight(count, budget, rates, key)
+    monkeypatch.setenv('SUBQ_API_URL', 'https://example.org')
+    with pytest.raises(ValueError):
+        runner.preflight(9, 10, [1, 2], 'test')
+
+
+def test_citations_require_all_visible_sources():
+    docs, truth = fixture()
+    case = truth['Flint']
+    citations = [dict(path=p, quote=q) for p, q in case['evidence'].items()]
+    claim = dict(subject='Flint', actual=80, allowed=40, citations=citations)
+    assert score([claim], docs, truth)['verified'] == ['Flint']
+    for bad in [citations[:-1], citations + [dict(path='invented', quote='no')],
+                [dict(citations[0], quote='invented'), *citations[1:]]]:
+        assert not score([dict(claim, citations=bad)], docs, truth)['verified']
+    assert not score([claim], {}, truth)['verified']
+    assert score([dict(claim, actual=40)], docs, truth)['false_positives'] == 1

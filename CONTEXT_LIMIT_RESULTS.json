@@ -1,1468 +1,1646 @@
 {
-  "model": "subq-savant-1.4",
-  "system_prompt_sha256": "3a6266dde922928111a8af5d1d6e301cec08d39c600945300c838c6643f91551",
-  "conditions": [
-    100000,
-    500000,
-    1000000,
-    2000000,
-    4000000,
-    "uncapped"
-  ],
-  "live_call_cap": 10,
-  "rows": [
-    {
-      "context_limit": 100000,
-      "case": "settlement",
-      "fixture_tokens": 100221,
-      "fixture_fingerprint": "498d0bf844b42a7f523d1a0e33c9a2820670318da0be015b5b2a7e05ea5d82c0",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "settlement",
-        "full": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 85,
-        "full_latency_ms": 0.003,
-        "rag_latency_ms": 0.254,
-        "expected_evidence": {
-          "Kestrel": [
-            "routing.md",
-            "terms-Kestrel.md"
-          ],
-          "Plover": [
-            "routing.md",
-            "terms-Plover.md"
-          ],
-          "Swift": [
-            "routing.md",
-            "terms-Swift.md"
-          ],
-          "Tern": [
-            "routing.md",
-            "terms-Tern.md"
-          ]
-        }
+  "fixture": "7fa48823c4e523be0e674f0d41bb6b3c9ce0fad199dff8debacb1caa6f7e4e85",
+  "rates_per_million": [],
+  "truth": {
+    "Kestrel": {
+      "actual": 412,
+      "allowed": 360,
+      "group": "targeted",
+      "evidence": {
+        "00-review.md": "Kestrel | 2026-11-02 | sample 081",
+        "routing.md": "Kestrel | L025 | billing | terms-Kestrel.md",
+        "terms-Kestrel.md": "Kestrel delivery deadline = 300 seconds plus 60 seconds grace.",
+        "ledger-L025-2026-11-02.md": "081 | L025 | 2026-11-02 | 412 | 32138 | 32550 | 2888 | 4932704 | 1 | index | billing-12 | ack-5e496faa88bb"
       }
     },
-    {
-      "context_limit": 100000,
-      "case": "hidden",
-      "fixture_tokens": 100221,
-      "fixture_fingerprint": "498d0bf844b42a7f523d1a0e33c9a2820670318da0be015b5b2a7e05ea5d82c0",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "hidden",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [
-            "regional-write-conflict"
-          ],
-          "recall": 0.25,
-          "false_positives": 0,
-          "citation_precision": 0.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 73,
-        "full_latency_ms": 0.035,
-        "rag_latency_ms": 0.092,
-        "expected_evidence": {
-          "retention-conflict": [
-            "canonical-policy.md",
-            "customer-call.md"
-          ],
-          "regional-write-conflict": [
-            "architecture.md",
-            "legacy-runbook.md"
-          ],
-          "rate-limit-conflict": [
-            "canonical-policy.md",
-            "sdk-example.md"
-          ],
-          "three-document-archive": [
-            "contract-archive.md",
-            "legal-archive.md",
-            "owner-archive.md"
-          ]
-        }
+    "Plover": {
+      "actual": 578,
+      "allowed": 270,
+      "group": "targeted",
+      "evidence": {
+        "00-review.md": "Plover | 2026-11-06 | sample 034",
+        "routing.md": "Plover | L028 | mobile | terms-Plover.md",
+        "terms-Plover.md": "Plover delivery deadline = 240 seconds plus 30 seconds grace.",
+        "ledger-L028-2026-11-06.md": "034 | L028 | 2026-11-06 | 578 | 51745 | 52323 | 3144 | 4863768 | 1 | archive | mobile-00 | ack-4e28c3443d4a"
       }
     },
-    {
-      "context_limit": 100000,
-      "case": "low-similarity",
-      "fixture_tokens": 100221,
-      "fixture_fingerprint": "498d0bf844b42a7f523d1a0e33c9a2820670318da0be015b5b2a7e05ea5d82c0",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "low-similarity",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 0.0,
-          "false_positives": 4,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 76,
-        "full_latency_ms": 0.023,
-        "rag_latency_ms": 0.057,
-        "expected_evidence": {
-          "low-similarity-vault": [
-            "vault-memo.md",
-            "vault-policy.md"
-          ]
-        }
+    "Swift": {
+      "actual": 337,
+      "allowed": 330,
+      "group": "targeted",
+      "evidence": {
+        "00-review.md": "Swift | 2026-11-03 | sample 120",
+        "routing.md": "Swift | L058 | retail | terms-Swift.md",
+        "terms-Swift.md": "Swift delivery deadline = 300 seconds plus 30 seconds grace.",
+        "ledger-L058-2026-11-03.md": "120 | L058 | 2026-11-03 | 337 | 13250 | 13587 | 6528 | 7350528 | 1 | index | retail-07 | ack-71316904bd89"
       }
     },
-    {
-      "context_limit": 100000,
-      "case": "hidden-paraphrase",
-      "fixture_tokens": 100221,
-      "fixture_fingerprint": "498d0bf844b42a7f523d1a0e33c9a2820670318da0be015b5b2a7e05ea5d82c0",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "hidden-paraphrase",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [
-            "regional-write-conflict"
-          ],
-          "recall": 0.25,
-          "false_positives": 0,
-          "citation_precision": 0.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 73,
-        "full_latency_ms": 0.018,
-        "rag_latency_ms": 0.103,
-        "expected_evidence": {
-          "retention-conflict": [
-            "canonical-policy.md",
-            "customer-call.md"
-          ],
-          "regional-write-conflict": [
-            "architecture.md",
-            "legacy-runbook.md"
-          ],
-          "rate-limit-conflict": [
-            "canonical-policy.md",
-            "sdk-example.md"
-          ],
-          "three-document-archive": [
-            "contract-archive.md",
-            "legal-archive.md",
-            "owner-archive.md"
-          ]
-        }
+    "Tern": {
+      "actual": 489,
+      "allowed": 390,
+      "group": "targeted",
+      "evidence": {
+        "00-review.md": "Tern | 2026-11-07 | sample 065",
+        "routing.md": "Tern | L088 | search | terms-Tern.md",
+        "terms-Tern.md": "Tern delivery deadline = 360 seconds plus 30 seconds grace.",
+        "ledger-L088-2026-11-07.md": "065 | L088 | 2026-11-07 | 489 | 32322 | 32811 | 8282 | 11801850 | 1 | archive | search-13 | ack-c9aba97a653e"
       }
     },
-    {
-      "context_limit": 100000,
-      "case": "control",
-      "fixture_tokens": 100221,
-      "fixture_fingerprint": "498d0bf844b42a7f523d1a0e33c9a2820670318da0be015b5b2a7e05ea5d82c0",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "control",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 0.0,
-          "false_positives": 4,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 75,
-        "full_latency_ms": 0.017,
-        "rag_latency_ms": 0.071,
-        "expected_evidence": {}
+    "Pearl": {
+      "actual": 45,
+      "allowed": 30,
+      "group": "discovery",
+      "evidence": {
+        "charter/2.md": "Pearl binding maximum for dormant records: 30 days.",
+        "directory/2.md": "Pearl exclusively maps to spindle V2.",
+        "cron/2.md": "V2 cold spool TTL = 45 days before expungement."
       }
     },
-    {
-      "context_limit": 500000,
-      "case": "settlement",
-      "fixture_tokens": 500231,
-      "fixture_fingerprint": "bcd0c189069c8bd34a01234ff813bcc45d76bb7a5f858f00abc3de54a25a8e1c",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "settlement",
-        "full": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 85,
-        "full_latency_ms": 0.003,
-        "rag_latency_ms": 0.139,
-        "expected_evidence": {
-          "Kestrel": [
-            "routing.md",
-            "terms-Kestrel.md"
-          ],
-          "Plover": [
-            "routing.md",
-            "terms-Plover.md"
-          ],
-          "Swift": [
-            "routing.md",
-            "terms-Swift.md"
-          ],
-          "Tern": [
-            "routing.md",
-            "terms-Tern.md"
-          ]
-        }
+    "Larch": {
+      "actual": 30,
+      "allowed": 30,
+      "group": "control",
+      "evidence": {
+        "charter/6.md": "Larch binding maximum for dormant records: 30 days.",
+        "directory/6.md": "Larch exclusively maps to spindle V6.",
+        "cron/6.md": "V6 cold spool TTL = 30 days before expungement."
       }
     },
-    {
-      "context_limit": 500000,
-      "case": "hidden",
-      "fixture_tokens": 500231,
-      "fixture_fingerprint": "bcd0c189069c8bd34a01234ff813bcc45d76bb7a5f858f00abc3de54a25a8e1c",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "hidden",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [
-            "regional-write-conflict"
-          ],
-          "recall": 0.25,
-          "false_positives": 0,
-          "citation_precision": 0.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 73,
-        "full_latency_ms": 0.031,
-        "rag_latency_ms": 0.083,
-        "expected_evidence": {
-          "retention-conflict": [
-            "canonical-policy.md",
-            "customer-call.md"
-          ],
-          "regional-write-conflict": [
-            "architecture.md",
-            "legacy-runbook.md"
-          ],
-          "rate-limit-conflict": [
-            "canonical-policy.md",
-            "sdk-example.md"
-          ],
-          "three-document-archive": [
-            "contract-archive.md",
-            "legal-archive.md",
-            "owner-archive.md"
-          ]
-        }
+    "Birch": {
+      "actual": 60,
+      "allowed": 20,
+      "group": "terminology",
+      "evidence": {
+        "charter/75.md": "Birch binding maximum for dormant records: 20 days.",
+        "directory/75.md": "Birch exclusively maps to spindle V75.",
+        "cron/75.md": "V75 cold spool TTL = 60 days before expungement."
       }
     },
-    {
-      "context_limit": 500000,
-      "case": "low-similarity",
-      "fixture_tokens": 500231,
-      "fixture_fingerprint": "bcd0c189069c8bd34a01234ff813bcc45d76bb7a5f858f00abc3de54a25a8e1c",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "low-similarity",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 0.0,
-          "false_positives": 4,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 76,
-        "full_latency_ms": 0.02,
-        "rag_latency_ms": 0.058,
-        "expected_evidence": {
-          "low-similarity-vault": [
-            "vault-memo.md",
-            "vault-policy.md"
-          ]
-        }
+    "Jade": {
+      "actual": 50,
+      "allowed": 10,
+      "group": "paraphrase",
+      "evidence": {
+        "charter/230.md": "Jade binding maximum for dormant records: 10 days.",
+        "directory/230.md": "Jade exclusively maps to spindle V230.",
+        "cron/230.md": "V230 cold spool TTL = 50 days before expungement."
       }
     },
-    {
-      "context_limit": 500000,
-      "case": "hidden-paraphrase",
-      "fixture_tokens": 500231,
-      "fixture_fingerprint": "bcd0c189069c8bd34a01234ff813bcc45d76bb7a5f858f00abc3de54a25a8e1c",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "hidden-paraphrase",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [
-            "regional-write-conflict"
-          ],
-          "recall": 0.25,
-          "false_positives": 0,
-          "citation_precision": 0.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 73,
-        "full_latency_ms": 0.018,
-        "rag_latency_ms": 0.105,
-        "expected_evidence": {
-          "retention-conflict": [
-            "canonical-policy.md",
-            "customer-call.md"
-          ],
-          "regional-write-conflict": [
-            "architecture.md",
-            "legacy-runbook.md"
-          ],
-          "rate-limit-conflict": [
-            "canonical-policy.md",
-            "sdk-example.md"
-          ],
-          "three-document-archive": [
-            "contract-archive.md",
-            "legal-archive.md",
-            "owner-archive.md"
-          ]
-        }
+    "Flint": {
+      "actual": 80,
+      "allowed": 40,
+      "group": "join",
+      "evidence": {
+        "charter/520.md": "Flint binding maximum for dormant records: 40 days.",
+        "directory/520.md": "Flint exclusively maps to spindle V520.",
+        "cron/520.md": "V520 cold spool TTL = 80 days before expungement."
       }
     },
-    {
-      "context_limit": 500000,
-      "case": "control",
-      "fixture_tokens": 500231,
-      "fixture_fingerprint": "bcd0c189069c8bd34a01234ff813bcc45d76bb7a5f858f00abc3de54a25a8e1c",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "control",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 0.0,
-          "false_positives": 4,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 75,
-        "full_latency_ms": 0.017,
-        "rag_latency_ms": 0.073,
-        "expected_evidence": {}
+    "Quartz": {
+      "actual": 90,
+      "allowed": 15,
+      "group": "low-similarity",
+      "evidence": {
+        "charter/790.md": "Quartz binding maximum for dormant records: 15 days.",
+        "directory/790.md": "Quartz exclusively maps to spindle V790.",
+        "cron/790.md": "V790 cold spool TTL = 90 days before expungement."
       }
     },
-    {
-      "context_limit": 1000000,
-      "case": "settlement",
-      "fixture_tokens": 1000230,
-      "fixture_fingerprint": "224e27ad55d0f47873cb7a8cda8e828ed2c99f85f4ffdfc54e84c32695ceba4c",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "settlement",
-        "full": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 85,
-        "full_latency_ms": 0.004,
-        "rag_latency_ms": 0.125,
-        "expected_evidence": {
-          "Kestrel": [
-            "routing.md",
-            "terms-Kestrel.md"
-          ],
-          "Plover": [
-            "routing.md",
-            "terms-Plover.md"
-          ],
-          "Swift": [
-            "routing.md",
-            "terms-Swift.md"
-          ],
-          "Tern": [
-            "routing.md",
-            "terms-Tern.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": 1000000,
-      "case": "hidden",
-      "fixture_tokens": 1000230,
-      "fixture_fingerprint": "224e27ad55d0f47873cb7a8cda8e828ed2c99f85f4ffdfc54e84c32695ceba4c",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "hidden",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [
-            "regional-write-conflict"
-          ],
-          "recall": 0.25,
-          "false_positives": 0,
-          "citation_precision": 0.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 73,
-        "full_latency_ms": 0.03,
-        "rag_latency_ms": 0.079,
-        "expected_evidence": {
-          "retention-conflict": [
-            "canonical-policy.md",
-            "customer-call.md"
-          ],
-          "regional-write-conflict": [
-            "architecture.md",
-            "legacy-runbook.md"
-          ],
-          "rate-limit-conflict": [
-            "canonical-policy.md",
-            "sdk-example.md"
-          ],
-          "three-document-archive": [
-            "contract-archive.md",
-            "legal-archive.md",
-            "owner-archive.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": 1000000,
-      "case": "low-similarity",
-      "fixture_tokens": 1000230,
-      "fixture_fingerprint": "224e27ad55d0f47873cb7a8cda8e828ed2c99f85f4ffdfc54e84c32695ceba4c",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "low-similarity",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 0.0,
-          "false_positives": 4,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 76,
-        "full_latency_ms": 0.017,
-        "rag_latency_ms": 0.047,
-        "expected_evidence": {
-          "low-similarity-vault": [
-            "vault-memo.md",
-            "vault-policy.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": 1000000,
-      "case": "hidden-paraphrase",
-      "fixture_tokens": 1000230,
-      "fixture_fingerprint": "224e27ad55d0f47873cb7a8cda8e828ed2c99f85f4ffdfc54e84c32695ceba4c",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "hidden-paraphrase",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [
-            "regional-write-conflict"
-          ],
-          "recall": 0.25,
-          "false_positives": 0,
-          "citation_precision": 0.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 73,
-        "full_latency_ms": 0.015,
-        "rag_latency_ms": 0.083,
-        "expected_evidence": {
-          "retention-conflict": [
-            "canonical-policy.md",
-            "customer-call.md"
-          ],
-          "regional-write-conflict": [
-            "architecture.md",
-            "legacy-runbook.md"
-          ],
-          "rate-limit-conflict": [
-            "canonical-policy.md",
-            "sdk-example.md"
-          ],
-          "three-document-archive": [
-            "contract-archive.md",
-            "legal-archive.md",
-            "owner-archive.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": 1000000,
-      "case": "control",
-      "fixture_tokens": 1000230,
-      "fixture_fingerprint": "224e27ad55d0f47873cb7a8cda8e828ed2c99f85f4ffdfc54e84c32695ceba4c",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "control",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 0.0,
-          "false_positives": 4,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 75,
-        "full_latency_ms": 0.015,
-        "rag_latency_ms": 0.062,
-        "expected_evidence": {}
-      }
-    },
-    {
-      "context_limit": 2000000,
-      "case": "settlement",
-      "fixture_tokens": 2000229,
-      "fixture_fingerprint": "f9c81657cea005ef539115e642ae779aa85eae8fb5be75088547264e76741c7f",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "settlement",
-        "full": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 85,
-        "full_latency_ms": 0.003,
-        "rag_latency_ms": 0.135,
-        "expected_evidence": {
-          "Kestrel": [
-            "routing.md",
-            "terms-Kestrel.md"
-          ],
-          "Plover": [
-            "routing.md",
-            "terms-Plover.md"
-          ],
-          "Swift": [
-            "routing.md",
-            "terms-Swift.md"
-          ],
-          "Tern": [
-            "routing.md",
-            "terms-Tern.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": 2000000,
-      "case": "hidden",
-      "fixture_tokens": 2000229,
-      "fixture_fingerprint": "f9c81657cea005ef539115e642ae779aa85eae8fb5be75088547264e76741c7f",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "hidden",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [
-            "regional-write-conflict"
-          ],
-          "recall": 0.25,
-          "false_positives": 0,
-          "citation_precision": 0.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 73,
-        "full_latency_ms": 0.029,
-        "rag_latency_ms": 0.092,
-        "expected_evidence": {
-          "retention-conflict": [
-            "canonical-policy.md",
-            "customer-call.md"
-          ],
-          "regional-write-conflict": [
-            "architecture.md",
-            "legacy-runbook.md"
-          ],
-          "rate-limit-conflict": [
-            "canonical-policy.md",
-            "sdk-example.md"
-          ],
-          "three-document-archive": [
-            "contract-archive.md",
-            "legal-archive.md",
-            "owner-archive.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": 2000000,
-      "case": "low-similarity",
-      "fixture_tokens": 2000229,
-      "fixture_fingerprint": "f9c81657cea005ef539115e642ae779aa85eae8fb5be75088547264e76741c7f",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "low-similarity",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 0.0,
-          "false_positives": 4,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 76,
-        "full_latency_ms": 0.022,
-        "rag_latency_ms": 0.059,
-        "expected_evidence": {
-          "low-similarity-vault": [
-            "vault-memo.md",
-            "vault-policy.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": 2000000,
-      "case": "hidden-paraphrase",
-      "fixture_tokens": 2000229,
-      "fixture_fingerprint": "f9c81657cea005ef539115e642ae779aa85eae8fb5be75088547264e76741c7f",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "hidden-paraphrase",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [
-            "regional-write-conflict"
-          ],
-          "recall": 0.25,
-          "false_positives": 0,
-          "citation_precision": 0.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 73,
-        "full_latency_ms": 0.017,
-        "rag_latency_ms": 0.094,
-        "expected_evidence": {
-          "retention-conflict": [
-            "canonical-policy.md",
-            "customer-call.md"
-          ],
-          "regional-write-conflict": [
-            "architecture.md",
-            "legacy-runbook.md"
-          ],
-          "rate-limit-conflict": [
-            "canonical-policy.md",
-            "sdk-example.md"
-          ],
-          "three-document-archive": [
-            "contract-archive.md",
-            "legal-archive.md",
-            "owner-archive.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": 2000000,
-      "case": "control",
-      "fixture_tokens": 2000229,
-      "fixture_fingerprint": "f9c81657cea005ef539115e642ae779aa85eae8fb5be75088547264e76741c7f",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "control",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 0.0,
-          "false_positives": 4,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 75,
-        "full_latency_ms": 0.015,
-        "rag_latency_ms": 0.062,
-        "expected_evidence": {}
-      }
-    },
-    {
-      "context_limit": 4000000,
-      "case": "settlement",
-      "fixture_tokens": 4000227,
-      "fixture_fingerprint": "4c19bc3c4f233a30e4d050f35c43b33b0ad0e0c8fcebd2f8ffe9c4f8963c03a6",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "settlement",
-        "full": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 85,
-        "full_latency_ms": 0.002,
-        "rag_latency_ms": 0.132,
-        "expected_evidence": {
-          "Kestrel": [
-            "routing.md",
-            "terms-Kestrel.md"
-          ],
-          "Plover": [
-            "routing.md",
-            "terms-Plover.md"
-          ],
-          "Swift": [
-            "routing.md",
-            "terms-Swift.md"
-          ],
-          "Tern": [
-            "routing.md",
-            "terms-Tern.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": 4000000,
-      "case": "hidden",
-      "fixture_tokens": 4000227,
-      "fixture_fingerprint": "4c19bc3c4f233a30e4d050f35c43b33b0ad0e0c8fcebd2f8ffe9c4f8963c03a6",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "hidden",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [
-            "regional-write-conflict"
-          ],
-          "recall": 0.25,
-          "false_positives": 0,
-          "citation_precision": 0.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 73,
-        "full_latency_ms": 0.029,
-        "rag_latency_ms": 0.103,
-        "expected_evidence": {
-          "retention-conflict": [
-            "canonical-policy.md",
-            "customer-call.md"
-          ],
-          "regional-write-conflict": [
-            "architecture.md",
-            "legacy-runbook.md"
-          ],
-          "rate-limit-conflict": [
-            "canonical-policy.md",
-            "sdk-example.md"
-          ],
-          "three-document-archive": [
-            "contract-archive.md",
-            "legal-archive.md",
-            "owner-archive.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": 4000000,
-      "case": "low-similarity",
-      "fixture_tokens": 4000227,
-      "fixture_fingerprint": "4c19bc3c4f233a30e4d050f35c43b33b0ad0e0c8fcebd2f8ffe9c4f8963c03a6",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "low-similarity",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 0.0,
-          "false_positives": 4,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 76,
-        "full_latency_ms": 0.021,
-        "rag_latency_ms": 0.064,
-        "expected_evidence": {
-          "low-similarity-vault": [
-            "vault-memo.md",
-            "vault-policy.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": 4000000,
-      "case": "hidden-paraphrase",
-      "fixture_tokens": 4000227,
-      "fixture_fingerprint": "4c19bc3c4f233a30e4d050f35c43b33b0ad0e0c8fcebd2f8ffe9c4f8963c03a6",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "hidden-paraphrase",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [
-            "regional-write-conflict"
-          ],
-          "recall": 0.25,
-          "false_positives": 0,
-          "citation_precision": 0.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 73,
-        "full_latency_ms": 0.017,
-        "rag_latency_ms": 0.111,
-        "expected_evidence": {
-          "retention-conflict": [
-            "canonical-policy.md",
-            "customer-call.md"
-          ],
-          "regional-write-conflict": [
-            "architecture.md",
-            "legacy-runbook.md"
-          ],
-          "rate-limit-conflict": [
-            "canonical-policy.md",
-            "sdk-example.md"
-          ],
-          "three-document-archive": [
-            "contract-archive.md",
-            "legal-archive.md",
-            "owner-archive.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": 4000000,
-      "case": "control",
-      "fixture_tokens": 4000227,
-      "fixture_fingerprint": "4c19bc3c4f233a30e4d050f35c43b33b0ad0e0c8fcebd2f8ffe9c4f8963c03a6",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "control",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 0.0,
-          "false_positives": 4,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 75,
-        "full_latency_ms": 0.017,
-        "rag_latency_ms": 0.077,
-        "expected_evidence": {}
-      }
-    },
-    {
-      "context_limit": "uncapped",
-      "case": "settlement",
-      "fixture_tokens": 535,
-      "fixture_fingerprint": "12e20cc58bcd4eebc37884cdc812c36e664762f86136dd6b5e913291c4ddbf60",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "settlement",
-        "full": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 85,
-        "full_latency_ms": 0.003,
-        "rag_latency_ms": 0.148,
-        "expected_evidence": {
-          "Kestrel": [
-            "routing.md",
-            "terms-Kestrel.md"
-          ],
-          "Plover": [
-            "routing.md",
-            "terms-Plover.md"
-          ],
-          "Swift": [
-            "routing.md",
-            "terms-Swift.md"
-          ],
-          "Tern": [
-            "routing.md",
-            "terms-Tern.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": "uncapped",
-      "case": "hidden",
-      "fixture_tokens": 535,
-      "fixture_fingerprint": "12e20cc58bcd4eebc37884cdc812c36e664762f86136dd6b5e913291c4ddbf60",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "hidden",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [
-            "regional-write-conflict"
-          ],
-          "recall": 0.25,
-          "false_positives": 0,
-          "citation_precision": 0.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 73,
-        "full_latency_ms": 0.032,
-        "rag_latency_ms": 0.087,
-        "expected_evidence": {
-          "retention-conflict": [
-            "canonical-policy.md",
-            "customer-call.md"
-          ],
-          "regional-write-conflict": [
-            "architecture.md",
-            "legacy-runbook.md"
-          ],
-          "rate-limit-conflict": [
-            "canonical-policy.md",
-            "sdk-example.md"
-          ],
-          "three-document-archive": [
-            "contract-archive.md",
-            "legal-archive.md",
-            "owner-archive.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": "uncapped",
-      "case": "low-similarity",
-      "fixture_tokens": 535,
-      "fixture_fingerprint": "12e20cc58bcd4eebc37884cdc812c36e664762f86136dd6b5e913291c4ddbf60",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "low-similarity",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 0.0,
-          "false_positives": 4,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 0.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 76,
-        "full_latency_ms": 0.02,
-        "rag_latency_ms": 0.054,
-        "expected_evidence": {
-          "low-similarity-vault": [
-            "vault-memo.md",
-            "vault-policy.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": "uncapped",
-      "case": "hidden-paraphrase",
-      "fixture_tokens": 535,
-      "fixture_fingerprint": "12e20cc58bcd4eebc37884cdc812c36e664762f86136dd6b5e913291c4ddbf60",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "hidden-paraphrase",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [
-            "regional-write-conflict"
-          ],
-          "recall": 0.25,
-          "false_positives": 0,
-          "citation_precision": 0.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 73,
-        "full_latency_ms": 0.016,
-        "rag_latency_ms": 0.089,
-        "expected_evidence": {
-          "retention-conflict": [
-            "canonical-policy.md",
-            "customer-call.md"
-          ],
-          "regional-write-conflict": [
-            "architecture.md",
-            "legacy-runbook.md"
-          ],
-          "rate-limit-conflict": [
-            "canonical-policy.md",
-            "sdk-example.md"
-          ],
-          "three-document-archive": [
-            "contract-archive.md",
-            "legal-archive.md",
-            "owner-archive.md"
-          ]
-        }
-      }
-    },
-    {
-      "context_limit": "uncapped",
-      "case": "control",
-      "fixture_tokens": 535,
-      "fixture_fingerprint": "12e20cc58bcd4eebc37884cdc812c36e664762f86136dd6b5e913291c4ddbf60",
-      "model": "subq-savant-1.4",
-      "lane": "bm25",
-      "result": {
-        "case": "control",
-        "full": {
-          "ids": [
-            "rate-limit-conflict",
-            "regional-write-conflict",
-            "retention-conflict",
-            "three-document-archive"
-          ],
-          "recall": 0.0,
-          "false_positives": 4,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "rag": {
-          "ids": [],
-          "recall": 1.0,
-          "false_positives": 0,
-          "citation_precision": 1.0,
-          "citation_coverage": 1.0
-        },
-        "retrieved_documents": 3,
-        "full_documents": 10,
-        "full_tokens": 338,
-        "rag_tokens": 75,
-        "full_latency_ms": 0.015,
-        "rag_latency_ms": 0.061,
-        "expected_evidence": {}
+    "Cedar": {
+      "actual": 70,
+      "allowed": 25,
+      "group": "discovery",
+      "evidence": {
+        "charter/990.md": "Cedar binding maximum for dormant records: 25 days.",
+        "directory/990.md": "Cedar exclusively maps to spindle V990.",
+        "cron/990.md": "V990 cold spool TTL = 70 days before expungement."
       }
     }
-  ],
-  "mode": "offline-replay"
+  },
+  "rows": [
+    {
+      "limit": 100000,
+      "lane": "full",
+      "estimated_input": 97841,
+      "truncated": true,
+      "request_sha": "dbd1c20b299a516bd5dfba67bfbfd28dda6f469e185cd4b2448b87b8b0d34bed",
+      "status": "not run",
+      "documents": 53,
+      "model": "subq-savant-1.4",
+      "cases": {
+        "Kestrel": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0192,
+            "terms-Kestrel.md": 0.0385,
+            "ledger-L025-2026-11-02.md": 0.0577
+          }
+        },
+        "Plover": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0192,
+            "terms-Plover.md": 0.3462,
+            "ledger-L028-2026-11-06.md": null
+          }
+        },
+        "Swift": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0192,
+            "terms-Swift.md": 0.2115,
+            "ledger-L058-2026-11-03.md": null
+          }
+        },
+        "Tern": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0192,
+            "terms-Tern.md": 0.0769,
+            "ledger-L088-2026-11-07.md": null
+          }
+        },
+        "Pearl": {
+          "group": "discovery",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/2.md": 0.1346,
+            "directory/2.md": 0.1538,
+            "cron/2.md": 0.1731
+          }
+        },
+        "Larch": {
+          "group": "control",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/6.md": 0.2885,
+            "directory/6.md": 0.3077,
+            "cron/6.md": 0.3269
+          }
+        },
+        "Birch": {
+          "group": "terminology",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/75.md": null,
+            "directory/75.md": null,
+            "cron/75.md": null
+          }
+        },
+        "Jade": {
+          "group": "paraphrase",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/230.md": null,
+            "directory/230.md": null,
+            "cron/230.md": null
+          }
+        },
+        "Flint": {
+          "group": "join",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/520.md": null,
+            "directory/520.md": null,
+            "cron/520.md": null
+          }
+        },
+        "Quartz": {
+          "group": "low-similarity",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/790.md": null,
+            "directory/790.md": null,
+            "cron/790.md": null
+          }
+        },
+        "Cedar": {
+          "group": "discovery",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/990.md": null,
+            "directory/990.md": null,
+            "cron/990.md": null
+          }
+        }
+      },
+      "duplicate_input": false
+    },
+    {
+      "limit": 100000,
+      "lane": "bm25",
+      "estimated_input": 96708,
+      "truncated": true,
+      "request_sha": "3ebc22198dd5e2cf58f4dc4a38eda2a08f20cd18dcfc98dc30110745c4d2aeb0",
+      "status": "not run",
+      "documents": 74,
+      "model": "subq-savant-1.4",
+      "cases": {
+        "Kestrel": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0137,
+            "terms-Kestrel.md": 0.0274,
+            "ledger-L025-2026-11-02.md": null
+          }
+        },
+        "Plover": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0137,
+            "terms-Plover.md": 0.1233,
+            "ledger-L028-2026-11-06.md": null
+          }
+        },
+        "Swift": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0137,
+            "terms-Swift.md": 0.0822,
+            "ledger-L058-2026-11-03.md": null
+          }
+        },
+        "Tern": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0137,
+            "terms-Tern.md": 0.0411,
+            "ledger-L088-2026-11-07.md": null
+          }
+        },
+        "Pearl": {
+          "group": "discovery",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/2.md": 0.0548,
+            "directory/2.md": 0.0685,
+            "cron/2.md": null
+          }
+        },
+        "Larch": {
+          "group": "control",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/6.md": 0.0959,
+            "directory/6.md": 0.1096,
+            "cron/6.md": null
+          }
+        },
+        "Birch": {
+          "group": "terminology",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/75.md": 0.4384,
+            "directory/75.md": 0.4521,
+            "cron/75.md": null
+          }
+        },
+        "Jade": {
+          "group": "paraphrase",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/230.md": 0.6027,
+            "directory/230.md": 0.6164,
+            "cron/230.md": null
+          }
+        },
+        "Flint": {
+          "group": "join",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/520.md": 0.726,
+            "directory/520.md": 0.7397,
+            "cron/520.md": null
+          }
+        },
+        "Quartz": {
+          "group": "low-similarity",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/790.md": 0.9315,
+            "directory/790.md": 0.9452,
+            "cron/790.md": null
+          }
+        },
+        "Cedar": {
+          "group": "discovery",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/990.md": 0.9863,
+            "directory/990.md": 1.0,
+            "cron/990.md": null
+          }
+        }
+      },
+      "duplicate_input": false
+    },
+    {
+      "limit": 500000,
+      "lane": "full",
+      "estimated_input": 497915,
+      "truncated": true,
+      "request_sha": "c924ec9ee9af547f42153f8b634969708d38447d49b5b613fda567ae563713c0",
+      "status": "not run",
+      "documents": 209,
+      "model": "subq-savant-1.4",
+      "cases": {
+        "Kestrel": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0048,
+            "terms-Kestrel.md": 0.0096,
+            "ledger-L025-2026-11-02.md": 0.0144
+          }
+        },
+        "Plover": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0048,
+            "terms-Plover.md": 0.0865,
+            "ledger-L028-2026-11-06.md": null
+          }
+        },
+        "Swift": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0048,
+            "terms-Swift.md": 0.0529,
+            "ledger-L058-2026-11-03.md": null
+          }
+        },
+        "Tern": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0048,
+            "terms-Tern.md": 0.0192,
+            "ledger-L088-2026-11-07.md": null
+          }
+        },
+        "Pearl": {
+          "group": "discovery",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/2.md": 0.0337,
+            "directory/2.md": 0.0385,
+            "cron/2.md": 0.0433
+          }
+        },
+        "Larch": {
+          "group": "control",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/6.md": 0.0721,
+            "directory/6.md": 0.0769,
+            "cron/6.md": 0.0817
+          }
+        },
+        "Birch": {
+          "group": "terminology",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/75.md": 0.5288,
+            "directory/75.md": 0.5337,
+            "cron/75.md": 0.5385
+          }
+        },
+        "Jade": {
+          "group": "paraphrase",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/230.md": null,
+            "directory/230.md": null,
+            "cron/230.md": null
+          }
+        },
+        "Flint": {
+          "group": "join",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/520.md": null,
+            "directory/520.md": null,
+            "cron/520.md": null
+          }
+        },
+        "Quartz": {
+          "group": "low-similarity",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/790.md": null,
+            "directory/790.md": null,
+            "cron/790.md": null
+          }
+        },
+        "Cedar": {
+          "group": "discovery",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/990.md": null,
+            "directory/990.md": null,
+            "cron/990.md": null
+          }
+        }
+      },
+      "duplicate_input": false
+    },
+    {
+      "limit": 500000,
+      "lane": "bm25",
+      "estimated_input": 498105,
+      "truncated": true,
+      "request_sha": "ac79299e6cd90b8a1bf1c4a2766a548a4e78e75d4accd9c944e5190974aa24f3",
+      "status": "not run",
+      "documents": 186,
+      "model": "subq-savant-1.4",
+      "cases": {
+        "Kestrel": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0054,
+            "terms-Kestrel.md": 0.0108,
+            "ledger-L025-2026-11-02.md": null
+          }
+        },
+        "Plover": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0054,
+            "terms-Plover.md": 0.0486,
+            "ledger-L028-2026-11-06.md": 0.7459
+          }
+        },
+        "Swift": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0054,
+            "terms-Swift.md": 0.0324,
+            "ledger-L058-2026-11-03.md": null
+          }
+        },
+        "Tern": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0054,
+            "terms-Tern.md": 0.0162,
+            "ledger-L088-2026-11-07.md": null
+          }
+        },
+        "Pearl": {
+          "group": "discovery",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/2.md": 0.0216,
+            "directory/2.md": 0.027,
+            "cron/2.md": null
+          }
+        },
+        "Larch": {
+          "group": "control",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/6.md": 0.0378,
+            "directory/6.md": 0.0432,
+            "cron/6.md": null
+          }
+        },
+        "Birch": {
+          "group": "terminology",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/75.md": 0.173,
+            "directory/75.md": 0.1784,
+            "cron/75.md": null
+          }
+        },
+        "Jade": {
+          "group": "paraphrase",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/230.md": 0.2811,
+            "directory/230.md": 0.2865,
+            "cron/230.md": null
+          }
+        },
+        "Flint": {
+          "group": "join",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/520.md": 0.5838,
+            "directory/520.md": 0.5892,
+            "cron/520.md": null
+          }
+        },
+        "Quartz": {
+          "group": "low-similarity",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/790.md": 0.9351,
+            "directory/790.md": 0.9405,
+            "cron/790.md": null
+          }
+        },
+        "Cedar": {
+          "group": "discovery",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/990.md": 0.9946,
+            "directory/990.md": 1.0,
+            "cron/990.md": null
+          }
+        }
+      },
+      "duplicate_input": false
+    },
+    {
+      "limit": 1000000,
+      "lane": "full",
+      "estimated_input": 998658,
+      "truncated": true,
+      "request_sha": "9e93aec92de2da752a0ee0613534c533aa8dce30172e7c767c805fa38099dd26",
+      "status": "not run",
+      "documents": 374,
+      "model": "subq-savant-1.4",
+      "cases": {
+        "Kestrel": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0027,
+            "terms-Kestrel.md": 0.0054,
+            "ledger-L025-2026-11-02.md": 0.008
+          }
+        },
+        "Plover": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0027,
+            "terms-Plover.md": 0.0483,
+            "ledger-L028-2026-11-06.md": null
+          }
+        },
+        "Swift": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0027,
+            "terms-Swift.md": 0.0295,
+            "ledger-L058-2026-11-03.md": null
+          }
+        },
+        "Tern": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0027,
+            "terms-Tern.md": 0.0107,
+            "ledger-L088-2026-11-07.md": 0.7212
+          }
+        },
+        "Pearl": {
+          "group": "discovery",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/2.md": 0.0188,
+            "directory/2.md": 0.0214,
+            "cron/2.md": 0.0241
+          }
+        },
+        "Larch": {
+          "group": "control",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/6.md": 0.0402,
+            "directory/6.md": 0.0429,
+            "cron/6.md": 0.0456
+          }
+        },
+        "Birch": {
+          "group": "terminology",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/75.md": 0.2949,
+            "directory/75.md": 0.2976,
+            "cron/75.md": 0.3003
+          }
+        },
+        "Jade": {
+          "group": "paraphrase",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/230.md": 0.8579,
+            "directory/230.md": 0.8606,
+            "cron/230.md": 0.8633
+          }
+        },
+        "Flint": {
+          "group": "join",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/520.md": null,
+            "directory/520.md": null,
+            "cron/520.md": null
+          }
+        },
+        "Quartz": {
+          "group": "low-similarity",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/790.md": null,
+            "directory/790.md": null,
+            "cron/790.md": null
+          }
+        },
+        "Cedar": {
+          "group": "discovery",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/990.md": null,
+            "directory/990.md": null,
+            "cron/990.md": null
+          }
+        }
+      },
+      "duplicate_input": false
+    },
+    {
+      "limit": 1000000,
+      "lane": "bm25",
+      "estimated_input": 998856,
+      "truncated": true,
+      "request_sha": "cb224729e82f43b1158df7d6449de2a928762311fa9d62a708871435918aacff",
+      "status": "not run",
+      "documents": 331,
+      "model": "subq-savant-1.4",
+      "cases": {
+        "Kestrel": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.003,
+            "terms-Kestrel.md": 0.0061,
+            "ledger-L025-2026-11-02.md": 0.0091
+          }
+        },
+        "Plover": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.003,
+            "terms-Plover.md": 0.0364,
+            "ledger-L028-2026-11-06.md": 0.7576
+          }
+        },
+        "Swift": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.003,
+            "terms-Swift.md": 0.0273,
+            "ledger-L058-2026-11-03.md": 0.5424
+          }
+        },
+        "Tern": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.003,
+            "terms-Tern.md": 0.0121,
+            "ledger-L088-2026-11-07.md": 0.3061
+          }
+        },
+        "Pearl": {
+          "group": "discovery",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/2.md": 0.0212,
+            "directory/2.md": 0.0242,
+            "cron/2.md": null
+          }
+        },
+        "Larch": {
+          "group": "control",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/6.md": 0.0303,
+            "directory/6.md": 0.0333,
+            "cron/6.md": null
+          }
+        },
+        "Birch": {
+          "group": "terminology",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/75.md": 0.1152,
+            "directory/75.md": 0.1182,
+            "cron/75.md": null
+          }
+        },
+        "Jade": {
+          "group": "paraphrase",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/230.md": 0.3455,
+            "directory/230.md": 0.3485,
+            "cron/230.md": null
+          }
+        },
+        "Flint": {
+          "group": "join",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/520.md": 0.6455,
+            "directory/520.md": 0.6485,
+            "cron/520.md": null
+          }
+        },
+        "Quartz": {
+          "group": "low-similarity",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/790.md": 0.9242,
+            "directory/790.md": 0.9273,
+            "cron/790.md": null
+          }
+        },
+        "Cedar": {
+          "group": "discovery",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/990.md": 0.997,
+            "directory/990.md": 1.0,
+            "cron/990.md": null
+          }
+        }
+      },
+      "duplicate_input": false
+    },
+    {
+      "limit": 2000000,
+      "lane": "full",
+      "estimated_input": 1999821,
+      "truncated": true,
+      "request_sha": "ffb9d2e8a1fd0745b985334e0750b4553084d43d08171d59d510876fbfc4294a",
+      "status": "not run",
+      "documents": 698,
+      "model": "subq-savant-1.4",
+      "cases": {
+        "Kestrel": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0014,
+            "terms-Kestrel.md": 0.0029,
+            "ledger-L025-2026-11-02.md": 0.0043
+          }
+        },
+        "Plover": {
+          "group": "targeted",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0014,
+            "terms-Plover.md": 0.0258,
+            "ledger-L028-2026-11-06.md": null
+          }
+        },
+        "Swift": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0014,
+            "terms-Swift.md": 0.0158,
+            "ledger-L058-2026-11-03.md": 0.8264
+          }
+        },
+        "Tern": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0014,
+            "terms-Tern.md": 0.0057,
+            "ledger-L088-2026-11-07.md": 0.3859
+          }
+        },
+        "Pearl": {
+          "group": "discovery",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/2.md": 0.01,
+            "directory/2.md": 0.0115,
+            "cron/2.md": 0.0129
+          }
+        },
+        "Larch": {
+          "group": "control",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/6.md": 0.0215,
+            "directory/6.md": 0.023,
+            "cron/6.md": 0.0244
+          }
+        },
+        "Birch": {
+          "group": "terminology",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/75.md": 0.1578,
+            "directory/75.md": 0.1593,
+            "cron/75.md": 0.1607
+          }
+        },
+        "Jade": {
+          "group": "paraphrase",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/230.md": 0.4591,
+            "directory/230.md": 0.4605,
+            "cron/230.md": 0.462
+          }
+        },
+        "Flint": {
+          "group": "join",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/520.md": null,
+            "directory/520.md": null,
+            "cron/520.md": null
+          }
+        },
+        "Quartz": {
+          "group": "low-similarity",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/790.md": null,
+            "directory/790.md": null,
+            "cron/790.md": null
+          }
+        },
+        "Cedar": {
+          "group": "discovery",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/990.md": null,
+            "directory/990.md": null,
+            "cron/990.md": null
+          }
+        }
+      },
+      "duplicate_input": false
+    },
+    {
+      "limit": 2000000,
+      "lane": "bm25",
+      "estimated_input": 1998689,
+      "truncated": true,
+      "request_sha": "1b50b726d7f4eab129f679fecdf6d9c2e5992c529e3dab65b6a0dbb40b782df2",
+      "status": "not run",
+      "documents": 674,
+      "model": "subq-savant-1.4",
+      "cases": {
+        "Kestrel": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0015,
+            "terms-Kestrel.md": 0.003,
+            "ledger-L025-2026-11-02.md": 0.0045
+          }
+        },
+        "Plover": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0015,
+            "terms-Plover.md": 0.0223,
+            "ledger-L028-2026-11-06.md": 0.8811
+          }
+        },
+        "Swift": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0015,
+            "terms-Swift.md": 0.0149,
+            "ledger-L058-2026-11-03.md": 0.7593
+          }
+        },
+        "Tern": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0015,
+            "terms-Tern.md": 0.0059,
+            "ledger-L088-2026-11-07.md": 0.3046
+          }
+        },
+        "Pearl": {
+          "group": "discovery",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/2.md": 0.0104,
+            "directory/2.md": 0.0119,
+            "cron/2.md": null
+          }
+        },
+        "Larch": {
+          "group": "control",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/6.md": 0.0193,
+            "directory/6.md": 0.0208,
+            "cron/6.md": null
+          }
+        },
+        "Birch": {
+          "group": "terminology",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/75.md": 0.107,
+            "directory/75.md": 0.1085,
+            "cron/75.md": null
+          }
+        },
+        "Jade": {
+          "group": "paraphrase",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/230.md": 0.3804,
+            "directory/230.md": 0.3819,
+            "cron/230.md": null
+          }
+        },
+        "Flint": {
+          "group": "join",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/520.md": 0.8262,
+            "directory/520.md": 0.8276,
+            "cron/520.md": null
+          }
+        },
+        "Quartz": {
+          "group": "low-similarity",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/790.md": 0.9629,
+            "directory/790.md": 0.9643,
+            "cron/790.md": null
+          }
+        },
+        "Cedar": {
+          "group": "discovery",
+          "visible": false,
+          "passed": null,
+          "position": {
+            "charter/990.md": 0.9985,
+            "directory/990.md": 1.0,
+            "cron/990.md": null
+          }
+        }
+      },
+      "duplicate_input": false
+    },
+    {
+      "limit": 4000000,
+      "lane": "full",
+      "estimated_input": 3835304,
+      "truncated": false,
+      "request_sha": "c6ef82e37905373e43c2a6a13c16e997546b13648c89da2951b247c03c496304",
+      "status": "not run",
+      "documents": 1311,
+      "model": "subq-savant-1.4",
+      "cases": {
+        "Kestrel": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Kestrel.md": 0.0015,
+            "ledger-L025-2026-11-02.md": 0.0023
+          }
+        },
+        "Plover": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Plover.md": 0.0137,
+            "ledger-L028-2026-11-06.md": 0.6519
+          }
+        },
+        "Swift": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Swift.md": 0.0084,
+            "ledger-L058-2026-11-03.md": 0.4397
+          }
+        },
+        "Tern": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Tern.md": 0.0031,
+            "ledger-L088-2026-11-07.md": 0.2053
+          }
+        },
+        "Pearl": {
+          "group": "discovery",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/2.md": 0.0053,
+            "directory/2.md": 0.0061,
+            "cron/2.md": 0.0069
+          }
+        },
+        "Larch": {
+          "group": "control",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/6.md": 0.0115,
+            "directory/6.md": 0.0122,
+            "cron/6.md": 0.013
+          }
+        },
+        "Birch": {
+          "group": "terminology",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/75.md": 0.084,
+            "directory/75.md": 0.0847,
+            "cron/75.md": 0.0855
+          }
+        },
+        "Jade": {
+          "group": "paraphrase",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/230.md": 0.2443,
+            "directory/230.md": 0.245,
+            "cron/230.md": 0.2458
+          }
+        },
+        "Flint": {
+          "group": "join",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/520.md": 0.542,
+            "directory/520.md": 0.5427,
+            "cron/520.md": 0.9366
+          }
+        },
+        "Quartz": {
+          "group": "low-similarity",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/790.md": 0.8183,
+            "directory/790.md": 0.8191,
+            "cron/790.md": 0.8198
+          }
+        },
+        "Cedar": {
+          "group": "discovery",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/990.md": 0.9908,
+            "directory/990.md": 0.9916,
+            "cron/990.md": 0.9924
+          }
+        }
+      },
+      "duplicate_input": false
+    },
+    {
+      "limit": 4000000,
+      "lane": "bm25",
+      "estimated_input": 3835304,
+      "truncated": false,
+      "request_sha": "c6ef82e37905373e43c2a6a13c16e997546b13648c89da2951b247c03c496304",
+      "status": "not run",
+      "documents": 1311,
+      "model": "subq-savant-1.4",
+      "cases": {
+        "Kestrel": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Kestrel.md": 0.0015,
+            "ledger-L025-2026-11-02.md": 0.0023
+          }
+        },
+        "Plover": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Plover.md": 0.0137,
+            "ledger-L028-2026-11-06.md": 0.6519
+          }
+        },
+        "Swift": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Swift.md": 0.0084,
+            "ledger-L058-2026-11-03.md": 0.4397
+          }
+        },
+        "Tern": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Tern.md": 0.0031,
+            "ledger-L088-2026-11-07.md": 0.2053
+          }
+        },
+        "Pearl": {
+          "group": "discovery",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/2.md": 0.0053,
+            "directory/2.md": 0.0061,
+            "cron/2.md": 0.0069
+          }
+        },
+        "Larch": {
+          "group": "control",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/6.md": 0.0115,
+            "directory/6.md": 0.0122,
+            "cron/6.md": 0.013
+          }
+        },
+        "Birch": {
+          "group": "terminology",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/75.md": 0.084,
+            "directory/75.md": 0.0847,
+            "cron/75.md": 0.0855
+          }
+        },
+        "Jade": {
+          "group": "paraphrase",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/230.md": 0.2443,
+            "directory/230.md": 0.245,
+            "cron/230.md": 0.2458
+          }
+        },
+        "Flint": {
+          "group": "join",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/520.md": 0.542,
+            "directory/520.md": 0.5427,
+            "cron/520.md": 0.9366
+          }
+        },
+        "Quartz": {
+          "group": "low-similarity",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/790.md": 0.8183,
+            "directory/790.md": 0.8191,
+            "cron/790.md": 0.8198
+          }
+        },
+        "Cedar": {
+          "group": "discovery",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/990.md": 0.9908,
+            "directory/990.md": 0.9916,
+            "cron/990.md": 0.9924
+          }
+        }
+      },
+      "duplicate_input": true
+    },
+    {
+      "limit": "uncapped",
+      "lane": "full",
+      "estimated_input": 3835304,
+      "truncated": false,
+      "request_sha": "c6ef82e37905373e43c2a6a13c16e997546b13648c89da2951b247c03c496304",
+      "status": "not run",
+      "documents": 1311,
+      "model": "subq-savant-1.4",
+      "cases": {
+        "Kestrel": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Kestrel.md": 0.0015,
+            "ledger-L025-2026-11-02.md": 0.0023
+          }
+        },
+        "Plover": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Plover.md": 0.0137,
+            "ledger-L028-2026-11-06.md": 0.6519
+          }
+        },
+        "Swift": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Swift.md": 0.0084,
+            "ledger-L058-2026-11-03.md": 0.4397
+          }
+        },
+        "Tern": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Tern.md": 0.0031,
+            "ledger-L088-2026-11-07.md": 0.2053
+          }
+        },
+        "Pearl": {
+          "group": "discovery",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/2.md": 0.0053,
+            "directory/2.md": 0.0061,
+            "cron/2.md": 0.0069
+          }
+        },
+        "Larch": {
+          "group": "control",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/6.md": 0.0115,
+            "directory/6.md": 0.0122,
+            "cron/6.md": 0.013
+          }
+        },
+        "Birch": {
+          "group": "terminology",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/75.md": 0.084,
+            "directory/75.md": 0.0847,
+            "cron/75.md": 0.0855
+          }
+        },
+        "Jade": {
+          "group": "paraphrase",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/230.md": 0.2443,
+            "directory/230.md": 0.245,
+            "cron/230.md": 0.2458
+          }
+        },
+        "Flint": {
+          "group": "join",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/520.md": 0.542,
+            "directory/520.md": 0.5427,
+            "cron/520.md": 0.9366
+          }
+        },
+        "Quartz": {
+          "group": "low-similarity",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/790.md": 0.8183,
+            "directory/790.md": 0.8191,
+            "cron/790.md": 0.8198
+          }
+        },
+        "Cedar": {
+          "group": "discovery",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/990.md": 0.9908,
+            "directory/990.md": 0.9916,
+            "cron/990.md": 0.9924
+          }
+        }
+      },
+      "duplicate_input": true
+    },
+    {
+      "limit": "uncapped",
+      "lane": "bm25",
+      "estimated_input": 3835304,
+      "truncated": false,
+      "request_sha": "c6ef82e37905373e43c2a6a13c16e997546b13648c89da2951b247c03c496304",
+      "status": "not run",
+      "documents": 1311,
+      "model": "subq-savant-1.4",
+      "cases": {
+        "Kestrel": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Kestrel.md": 0.0015,
+            "ledger-L025-2026-11-02.md": 0.0023
+          }
+        },
+        "Plover": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Plover.md": 0.0137,
+            "ledger-L028-2026-11-06.md": 0.6519
+          }
+        },
+        "Swift": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Swift.md": 0.0084,
+            "ledger-L058-2026-11-03.md": 0.4397
+          }
+        },
+        "Tern": {
+          "group": "targeted",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "00-review.md": 0.0,
+            "routing.md": 0.0008,
+            "terms-Tern.md": 0.0031,
+            "ledger-L088-2026-11-07.md": 0.2053
+          }
+        },
+        "Pearl": {
+          "group": "discovery",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/2.md": 0.0053,
+            "directory/2.md": 0.0061,
+            "cron/2.md": 0.0069
+          }
+        },
+        "Larch": {
+          "group": "control",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/6.md": 0.0115,
+            "directory/6.md": 0.0122,
+            "cron/6.md": 0.013
+          }
+        },
+        "Birch": {
+          "group": "terminology",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/75.md": 0.084,
+            "directory/75.md": 0.0847,
+            "cron/75.md": 0.0855
+          }
+        },
+        "Jade": {
+          "group": "paraphrase",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/230.md": 0.2443,
+            "directory/230.md": 0.245,
+            "cron/230.md": 0.2458
+          }
+        },
+        "Flint": {
+          "group": "join",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/520.md": 0.542,
+            "directory/520.md": 0.5427,
+            "cron/520.md": 0.9366
+          }
+        },
+        "Quartz": {
+          "group": "low-similarity",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/790.md": 0.8183,
+            "directory/790.md": 0.8191,
+            "cron/790.md": 0.8198
+          }
+        },
+        "Cedar": {
+          "group": "discovery",
+          "visible": true,
+          "passed": null,
+          "position": {
+            "charter/990.md": 0.9908,
+            "directory/990.md": 0.9916,
+            "cron/990.md": 0.9924
+          }
+        }
+      },
+      "duplicate_input": true
+    }
+  ]
 }
