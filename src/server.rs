@@ -29,6 +29,7 @@ type OAuthStateCache = HashMap<String, (String, Instant, String)>;
 #[derive(Clone)]
 pub struct AppState {
     pub store: ScanStore,
+    pub demo_project_id: Option<i64>,
     pub connections: Arc<ConnectionStore>,
     pub jobs: JobManager,
     pub http: reqwest::Client,
@@ -40,6 +41,7 @@ impl AppState {
     pub fn new(store: ScanStore, connections: ConnectionStore) -> Result<Self, String> {
         Ok(Self {
             store,
+            demo_project_id: None,
             connections: Arc::new(connections),
             jobs: JobManager::new(2),
             http: http_client()?,
@@ -326,7 +328,7 @@ fn report_data(saved: &ScanRecord, previous: Option<&ScanRecord>) -> Value {
     })
 }
 
-async fn index() -> Html<String> {
+async fn index(State(state): State<AppState>) -> Html<String> {
     let offline = std::env::var("CORPUS_ANALYZER").ok().as_deref() == Some("fixture");
     let has_key = std::env::var("SUBQ_API_KEY").is_ok_and(|s| !s.trim().is_empty());
     let analyzer = if offline {
@@ -348,8 +350,6 @@ async fn index() -> Html<String> {
     } else {
         "Needs setup"
     };
-    let auto_demo = std::env::var("CORPUS_DEMO_PROJECT").ok().as_deref() == Some("1");
-
     let html = WORKSPACE_HTML
         .replace("__PLANNER__", "enabled")
         .replace("__ENGINE__", analyzer)
@@ -379,7 +379,10 @@ async fn index() -> Html<String> {
         )
         .replace("__SAVANT_STATUS__", savant_status)
         .replace("__SAVANT_PILL__", savant_pill)
-        .replace("__AUTO_DEMO__", if auto_demo { "yes" } else { "no" });
+        .replace(
+            "__AUTO_DEMO__",
+            &state.demo_project_id.unwrap_or_default().to_string(),
+        );
 
     Html(html)
 }
@@ -1067,6 +1070,32 @@ pub fn router(state: AppState) -> Router {
         .with_state(state)
 }
 
+pub fn ensure_demo_project(store: &ScanStore) -> Result<i64, String> {
+    let name = "Atlas heavy demo";
+    let path = "generated/atlas-megacorpus";
+    if !Path::new(path).is_dir() {
+        return Err("Run ./demo.sh to build the Atlas documents first.".into());
+    }
+    // Never auto-open additional sources a user attached to a project.
+    let projects = store.list_projects()?;
+    if let Some(project) = projects.iter().find(|p| {
+        p.name == name && matches!(p.sources.as_slice(), [s] if s.mode == "docs" && s.path == path)
+    }) {
+        return Ok(project.id);
+    }
+    let project = store.create_project(
+        name,
+        "Compare the retention period promised to customers with the standard Atlas policy.",
+        &[ProjectSource {
+            id: "atlas".into(),
+            label: "Atlas work graph".into(),
+            mode: "docs".into(),
+            path: path.into(),
+        }],
+    )?;
+    Ok(project.id)
+}
+
 fn load_default_subq_key() {
     let missing = std::env::var("SUBQ_API_KEY")
         .map(|s| s.trim().is_empty())
@@ -1149,34 +1178,14 @@ pub async fn run_cli() {
 
     std::env::set_var("CORPUS_PORT", port.to_string());
     let store = ScanStore::new(None).expect("failed to initialize SQLite scan store");
-    if std::env::var("CORPUS_DEMO_PROJECT").ok().as_deref() == Some("1")
-        && store
-            .list_projects()
-            .expect("failed to inspect demo projects")
-            .is_empty()
-    {
-        let path = if Path::new("generated/atlas-megacorpus").is_dir() {
-            "generated/atlas-megacorpus"
-        } else if Path::new("generated/atlas-knowledge").is_dir() {
-            "generated/atlas-knowledge"
-        } else {
-            "demo"
-        };
-        store
-            .create_project(
-                "Atlas heavy demo",
-                "A large local corpus for demonstrating whole-context scans, citations and contradictions.",
-                &[ProjectSource {
-                    id: String::new(),
-                    label: "Atlas work graph".to_string(),
-                    mode: "docs".to_string(),
-                    path: path.to_string(),
-                }],
-            )
-            .expect("failed to seed demo project");
-    }
     let connections = ConnectionStore::new(None);
-    let state = AppState::new(store, connections).expect("failed to initialize app state");
+    let mut state = AppState::new(store, connections).expect("failed to initialize app state");
+    if std::env::var("CORPUS_DEMO_PROJECT").as_deref() == Ok("1")
+        && std::env::var("CORPUS_ANALYZER").as_deref() == Ok("fixture")
+    {
+        state.demo_project_id =
+            Some(ensure_demo_project(&state.store).expect("failed to load Atlas demo"));
+    }
     let app = router(state);
 
     let addr = format!("{host}:{port}");

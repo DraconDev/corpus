@@ -71,7 +71,7 @@ This is a detailed working record for the **{team}** team and the **{stream}** w
 
 The platform baseline is the production API at `{BASELINE['api']}`, with {BASELINE['region']}. Standard event retention is {BASELINE['retention']}. Recovery objectives are RPO {BASELINE['rpo']} and RTO {BASELINE['rto']}. OIDC access tokens last {BASELINE['token']}. The normal event limit is {BASELINE['event_limit']}. Releases normally happen {BASELINE['release']}. Escalation goes to `{BASELINE['support']}`.
 
-The seed material that informed this record included the following Savant-generated context excerpt:
+This record uses the following Atlas reference excerpt:
 
 > {seed_excerpt}
 
@@ -122,7 +122,9 @@ def main() -> None:
         text = path.read_text(encoding="utf-8").replace("\n", " ")
         excerpts.append(f"{path.name}: {text[:360]}")
     if not excerpts:
-        raise SystemExit("Savant seed corpus is missing. Generate generated/atlas-knowledge first.")
+        excerpts = [
+            "Atlas operating policy. " + ". ".join(f"{key} = {value}" for key, value in BASELINE.items())
+        ]
     index = 0
     created = 0
     estimated = 0

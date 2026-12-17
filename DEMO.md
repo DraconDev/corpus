@@ -4,14 +4,12 @@
 
 This path needs no API key and exercises the browser, packer, background job, report, citations, and rescan storage.
 
-1. Install dependencies with `uv sync`.
-2. Start the app with `./demo.sh`.
-3. Open `http://127.0.0.1:8787`.
-4. Select the `demo/` directory and choose `Documents`.
-5. Preview the corpus, then start analysis.
-6. Show the high-severity port contradiction across `README.md`, `config.yaml`, and `src/service.py`.
+1. With Rust, Cargo and Python 3 installed, run `./demo.sh`. The local generator reuses existing Atlas records and fills in missing files up to roughly three million estimated tokens. It can build from the bundled policy alone.
+2. Open `http://127.0.0.1:8787` or set `CORPUS_PORT=8799` before launch if the regular app is running. The Atlas heavy demo project opens automatically. Loading the preview does not start an audit.
+3. Choose **Run audit**. The offline analyzer uses a deterministic rule to flag a 60-day customer promise against the 30-day policy. Open both citations to inspect the source records.
+4. Choose **Overview** to leave the project. The sidebar lets you return. The demo uses a separate local database unless you set `CORPUS_DB`.
 
-The same result is available from the terminal with `CORPUS_ANALYZER=fixture uv run corpus-smoke demo`.
+For the smaller port contradiction, select **Samples → Demo files** and run an audit. Try it from the terminal with `CORPUS_ANALYZER=fixture cargo run --bin corpus-launcher -- --smoke demo`.
 
 ## Savant demo
 

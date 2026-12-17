@@ -44,7 +44,7 @@ The MVP is local and user-triggered. Connections supports provider sign-in. Sche
 
 The first vertical slice now includes deterministic repository packing, repository, mail, and document-folder modes, PDF, DOCX, PPTX, ODT, and RTF text extraction, source-only default exclusions, token estimates, content fingerprints, a browser preview endpoint, cancellable analysis jobs, a Savant adapter, validated findings parsing, local SQLite persistence, rescan comparison, and a browser report view with file severity markers. A live Savant smoke test has been verified against the demo corpus.
 
-To test locally, run `cargo test` (or `PYTHONPATH=src python3 -m pytest -q` for the legacy Python suite). Start the native Rust web service with `cargo r` (or `cargo run --bin corpus-launcher`), then open `http://127.0.0.1:8787` in a browser. For an offline end-to-end UI demo, run `CORPUS_ANALYZER=fixture cargo r` or `./demo.sh`.
+To test locally, run `cargo test` (or `PYTHONPATH=src python3 -m pytest -q` for the legacy Python suite). Start the native Rust web service with `cargo r` (or `cargo run --bin corpus-launcher`), then open `http://127.0.0.1:8787` in a browser. Run [the offline Atlas demo](DEMO.md) with `./demo.sh`. Python 3 prepares roughly three million estimated tokens locally and the browser opens the project preview automatically.
 
 The shortest launch commands are `cargo r` / `./run.sh` for the real Savant-backed Rust server and `./demo.sh` for the offline demo. Both serve `http://127.0.0.1:8787` by default and automatically read `~/.config/subq/key` if `SUBQ_API_KEY` is unset. Set `CORPUS_PORT` when another port is needed.
 

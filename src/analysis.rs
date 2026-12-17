@@ -174,6 +174,27 @@ pub fn fixture_findings(pack: &PackResult) -> Vec<Finding> {
     if pack.documents.is_empty() {
         return Vec::new();
     }
+    let policy = "Standard event retention is 30 days.";
+    let promise = "the account team quoted a 60-day retention window.";
+    let baseline = pack
+        .documents
+        .iter()
+        .find(|d| d.path.contains("retention-requirements-") && d.content.contains(policy));
+    let call = pack.documents.iter().find(|d| {
+        d.path.contains("support-retention-customer-call-") && d.content.contains(promise)
+    });
+    if let (Some(baseline), Some(call)) = (baseline, call) {
+        return vec![Finding {
+            id: "fixture-atlas-retention".into(),
+            severity: "high".into(),
+            category: "contradiction".into(),
+            summary: "Support quoted 60 days of retention against a 30-day policy".into(),
+            explanation: "Offline demo finding. Confirm whether this customer has an approved exception before relying on the longer retention window.".into(),
+            paths: vec![baseline.path.clone(), call.path.clone()],
+            evidence: vec![format!("{}: {policy}", baseline.path), format!("{}: {promise}", call.path)],
+            confidence: "high".into(),
+        }];
+    }
     let port_docs: Vec<_> = pack
         .documents
         .iter()

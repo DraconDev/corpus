@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(dirname "$0")"
+python3 scripts/build_mega_corpus.py --target-tokens 3000000
 export CORPUS_ANALYZER=fixture
 export CORPUS_DEMO_PROJECT=1
 # Keep offline fixture history separate from live scans unless the caller
