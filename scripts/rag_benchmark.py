@@ -93,6 +93,8 @@ def make_hidden_fixture(root: Path) -> None:
 def settlement_findings(pack: PackResult) -> list[dict[str, object]]:
     """Independently verify the existing atlas_trial routing/terms/ledger join."""
     by = {d.path: d for d in pack.documents}
+    if "00-review.md" not in by or "routing.md" not in by:
+        return []
     routes = {}
     for line in by["routing.md"].content.splitlines()[2:]:
         account, lane, team, terms = line.split(" | ")
@@ -111,8 +113,8 @@ def settlement_findings(pack: PackResult) -> list[dict[str, object]]:
 
 def build_cases(pack: PackResult) -> list[Case]:
     return [
-        Case("settlement", "audit every disputed settlement against its signed terms and receipt", ("Kestrel", "Plover", "Swift", "Tern"), {
-            account: ("settlement-review.md", "terms.md", "receipts.md") for account in ("Kestrel", "Plover", "Swift", "Tern")
+        Case("settlement", "audit all disputed delivery acknowledgements against signed terms and exact receipt elapsed time", ("Kestrel", "Plover", "Swift", "Tern"), {
+            account: ("routing.md", f"terms-{account}.md") for account in ("Kestrel", "Plover", "Swift", "Tern")
         }),
         Case("hidden", "audit retention, region failover, and request limits", (
             "retention-conflict", "regional-write-conflict", "rate-limit-conflict"), {
@@ -131,9 +133,13 @@ def validate_citations(findings: list[dict[str, object]], allowed_paths: set[str
 
 def evaluate(pack: PackResult, case: Case, top_k: int) -> dict[str, object]:
     started = time.perf_counter()
-    full = _finding(case, pack.documents)
+    full_started = time.perf_counter()
+    full = settlement_findings(pack) if case.case_id == "settlement" else _finding(case, pack.documents)
+    full_latency = (time.perf_counter() - full_started) * 1000
+    rag_started = time.perf_counter()
     retrieval = retrieve(pack, case.question, top_k)
-    rag = _finding(case, retrieval)
+    rag = settlement_findings(PackResult(pack.root, retrieval, (), 0, "", "")) if case.case_id == "settlement" else _finding(case, retrieval)
+    rag_latency = (time.perf_counter() - rag_started) * 1000
     allowed = {d.path for d in pack.documents}
     if not validate_citations(full, allowed) or not validate_citations(rag, {d.path for d in retrieval}):
         raise ValueError("benchmark produced an invented citation")
@@ -143,11 +149,13 @@ def evaluate(pack: PackResult, case: Case, top_k: int) -> dict[str, object]:
         tp = ids & expected
         citations = sum(1 for f in found if set(f["paths"]) >= set(case.evidence.get(str(f["id"]), ())))
         return {"ids": sorted(ids), "recall": len(tp) / len(expected) if expected else (1.0 if not ids else 0.0),
-                "false_positives": len(ids - expected), "citation_precision": citations / len(found) if found else 1.0}
+                "false_positives": len(ids - expected), "citation_precision": citations / len(found) if found else 1.0,
+                "citation_coverage": sum(bool(f.get("evidence")) for f in found) / len(found) if found else 1.0}
     return {"case": case.case_id, "full": score(full), "rag": score(rag),
             "retrieved_documents": len(retrieval), "full_documents": len(pack.documents),
             "full_tokens": pack.token_estimate, "rag_tokens": sum(len(d.content) for d in retrieval) // 4,
-            "latency_ms": round((time.perf_counter() - started) * 1000, 3)}
+            "full_latency_ms": round(full_latency, 3), "rag_latency_ms": round(rag_latency, 3),
+            "expected_evidence": case.evidence}
 
 
 def run(output: Path, top_k: int) -> dict[str, object]:
@@ -158,7 +166,9 @@ def run(output: Path, top_k: int) -> dict[str, object]:
         control_dir = root / "control"
         hidden_dir.mkdir(); settlement_dir.mkdir(); control_dir.mkdir()
         make_hidden_fixture(hidden_dir)
-        make_settlement_fixture(settlement_dir)
+        selected = ["00-review.md", "routing.md"] + [p.name for p in OPS.iterdir() if p.name.startswith(("terms-", "ledger-"))]
+        for name in selected:
+            shutil.copy2(OPS / name, settlement_dir / name)
         (control_dir / "control.md").write_text("This corpus has no contradiction: the service limit is 10,000 events and every document agrees.\n", encoding="utf-8")
         hidden_pack = pack_directory(str(hidden_dir), "docs")
         settlement_pack = pack_directory(str(settlement_dir), "docs")
@@ -171,9 +181,9 @@ def run(output: Path, top_k: int) -> dict[str, object]:
               "limitations": ["The lanes use deterministic audit rules rather than an LLM.",
                               "This measures retrieval coverage and evidence assembly, not universal model quality."]}
     lines = ["# Full-context vs deterministic RAG benchmark", "", f"Top-k retrieval: {top_k}", "",
-             "| Case | Full recall | RAG recall | Full tokens | RAG tokens | RAG false positives |", "|---|---:|---:|---:|---:|---:|"]
+             "| Case | Full recall | RAG recall | Full FP | RAG FP | Full citation coverage | RAG citation coverage | Full ms | RAG ms | Full tokens | RAG tokens |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for row in results:
-        lines.append(f"| {row['case']} | {row['full']['recall']:.2f} | {row['rag']['recall']:.2f} | {row['full_tokens']} | {row['rag_tokens']} | {row['rag']['false_positives']} |")
+        lines.append(f"| {row['case']} | {row['full']['recall']:.2f} | {row['rag']['recall']:.2f} | {row['full']['false_positives']} | {row['rag']['false_positives']} | {row['full']['citation_coverage']:.2f} | {row['rag']['citation_coverage']:.2f} | {row['full_latency_ms']:.3f} | {row['rag_latency_ms']:.3f} | {row['full_tokens']} | {row['rag_tokens']} |")
     lines += ["", "## Interpretation", "", "This offline benchmark evaluates retrieval coverage with identical deterministic rules in both lanes. It is evidence for the tested fixture only; it does not disprove strong hybrid or agentic RAG systems.", "", "## Raw results", "", "```json", json.dumps(report, indent=2), "```"]
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return report
