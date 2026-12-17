@@ -5,12 +5,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 const INSTRUCTIONS: &str = r#"Plan a Corpus workspace action. Return only JSON:
-{"action":"create"|"scan"|"create_scan"|"clarify","name":"","sources":[{"mode":"repo"|"docs"|"mixed"|"mail"|"github"|"drive"|"gmail","path":""}],"focus":"","question":""}
-Use create for a new project, scan for an audit, create_scan for both. Use name for the requested new or existing project, copied exactly from the request. For the selected target leave name and sources empty. Only include sources explicitly provided verbatim, never guess, expand, or translate a path. GitHub uses owner/repo, Drive uses a folder ID, Gmail a search query. Use mixed for generic local folders. For the selected source use an empty sources array. A scan of multiple sources needs a named project. Put only the requested audit topic in focus. For unclear requests, unsupported actions, deletion, editing, or ordinary questions use clarify and a short question suggesting the next step. Never claim an action ran."#;
+{"action":"ask"|"create"|"scan"|"create_scan"|"clarify","name":"","sources":[{"mode":"repo"|"docs"|"mixed"|"mail"|"github"|"drive"|"gmail","path":""}],"focus":"","question":""}
+Use ask for questions, explanations, summaries, or comparisons about the selected files. For ask return only {"action":"ask"}. The original user text and selected files will be sent together for an answer. Never use ask to perform an operation, choose another target, answer an unrelated question, or handle ambiguous requests. If a question requires a different project or path, ask the user to select it using clarify.
+Use create for a new project, scan for an explicit request to run an audit, create_scan for both. "What does the scan code do?" is ask. "Can you scan this for drift?" is scan. Use name for the requested new or existing project, copied exactly from the request. For the selected target leave name and sources empty. Only include sources explicitly provided verbatim, never guess, expand, or translate a path. GitHub uses owner/repo, Drive uses a folder ID, Gmail a search query. Use mixed for generic local folders. For the selected source use an empty sources array. A scan of multiple sources needs a named project. Put only the requested audit topic in focus. For unclear requests, unsupported actions, deletion, or editing use clarify and a short question suggesting the next step. Never claim an action ran."#;
 
 #[derive(Debug, Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum Action {
+    Ask,
     Create,
     Scan,
     CreateScan,
@@ -42,6 +44,18 @@ impl Plan {
     fn validate(mut self, prompt: &str) -> Result<Self, String> {
         self.name = self.name.trim().to_owned();
         self.focus = self.focus.trim().to_owned();
+        if self.action == Action::Ask {
+            if !self.sources.is_empty()
+                || !self.name.is_empty()
+                || !self.focus.is_empty()
+                || !self.question.is_empty()
+            {
+                return Err(
+                    "Questions use your selected source. Select a target and try again.".into(),
+                );
+            }
+            return Ok(self);
+        }
         if self.action == Action::Clarify {
             if self.question.trim().is_empty() || self.question.len() > 600 {
                 return Err("Please specify a project or scan.".into());
@@ -80,38 +94,86 @@ impl Plan {
 }
 
 fn fixture(prompt: &str) -> Plan {
-    let lower = prompt.to_lowercase();
-    let create = lower.starts_with("create ") || lower.starts_with("make ");
-    let scan = lower
-        .split_whitespace()
-        .any(|s| matches!(s, "scan" | "audit" | "rescan"));
-    let mut plan=Plan{action:Action::Clarify,name:String::new(),sources:vec![],focus:String::new(),question:"In demo mode, try ‘Create project Demo and scan it’ or ‘Scan the selected source for port conflicts’.".into()};
-    if create
-        || lower.starts_with("scan ")
-        || lower.starts_with("audit ")
-        || lower.starts_with("rescan ")
-    {
-        plan.action = match (create, scan) {
-            (true, true) => Action::CreateScan,
-            (true, false) => Action::Create,
-            _ => Action::Scan,
+    // The demo recognises a small vocabulary without a provider connection.
+    let mut plan = Plan {
+        action: Action::Clarify,
+        name: String::new(),
+        sources: Vec::new(),
+        focus: String::new(),
+        question: "Try a question about the selected files, “Create project Demo” or “Scan the selected source for port conflicts”.".into(),
+    };
+    let text = prompt.trim_end_matches(['?', '.', '!']).trim();
+    let lower = text.to_ascii_lowercase();
+    let command = ["please ", "can you ", "could you ", "would you "]
+        .iter()
+        .find_map(|prefix| lower.strip_prefix(prefix))
+        .unwrap_or(&lower);
+    let create = [
+        "create project ",
+        "make project ",
+        "create a project ",
+        "make a project ",
+    ]
+    .iter()
+    .any(|prefix| command.starts_with(prefix));
+    let scan = ["scan ", "audit ", "rescan ", "run a scan", "run an audit"]
+        .iter()
+        .any(|prefix| command.starts_with(prefix));
+    if create || scan {
+        plan.action = if !create {
+            Action::Scan
+        } else if [" and scan", " and audit", " and run a scan"]
+            .iter()
+            .any(|part| command.contains(part))
+        {
+            Action::CreateScan
+        } else {
+            Action::Create
         };
-        if let Some((_, tail)) = prompt.split_once("project ") {
-            plan.name = tail
-                .split(" and ")
-                .next()
-                .unwrap_or_default()
-                .split(" for ")
-                .next()
-                .unwrap_or_default()
-                .trim_matches('"')
-                .to_owned();
+        if !command.contains("selected project") {
+            if let Some(start) = lower.find("project ") {
+                let start = start + "project ".len();
+                let tail = &lower[start..];
+                let end = [" and ", " for "]
+                    .iter()
+                    .filter_map(|part| tail.find(part))
+                    .min()
+                    .unwrap_or(tail.len());
+                plan.name = text[start..start + end].trim().trim_matches('"').to_owned();
+            }
         }
-        if let Some((_, focus)) = prompt.split_once(" for ") {
-            plan.focus = focus.to_owned();
+        if let Some(start) = lower.find(" for ") {
+            plan.focus = text[start + 5..].trim().to_owned();
         }
-        plan.question.clear();
+    } else if [
+        "what ",
+        "where ",
+        "why ",
+        "how ",
+        "which ",
+        "when ",
+        "who ",
+        "does ",
+        "do these ",
+        "do the ",
+        "is ",
+        "are ",
+        "summarize ",
+        "summarise ",
+        "explain ",
+        "compare ",
+        "list ",
+        "show ",
+        "find ",
+    ]
+    .iter()
+    .any(|prefix| command.starts_with(prefix))
+    {
+        plan.action = Action::Ask;
+    } else {
+        return plan;
     }
+    plan.question.clear();
     plan
 }
 
@@ -149,6 +211,33 @@ pub async fn propose(client: &reqwest::Client, prompt: &str) -> Result<Plan, Str
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn distinguishes_questions_from_actions() {
+        for prompt in [
+            "What port is configured?",
+            "Explain the scan code",
+            "Summarize these files",
+        ] {
+            assert_eq!(fixture(prompt).action, Action::Ask);
+        }
+        assert_eq!(fixture("Can you scan this for drift?").action, Action::Scan);
+        assert_eq!(
+            fixture("Create a project Alpha and scan it").action,
+            Action::CreateScan
+        );
+        assert_eq!(fixture("Delete this project").action, Action::Clarify);
+        assert_eq!(fixture("Do it").action, Action::Clarify);
+        for raw in [
+            r#"{"action":"ask","sources":[{"mode":"docs","path":"demo"}]}"#,
+            r#"{"action":"ask","name":"Other"}"#,
+            r#"{"action":"ask","question":"Rewrite"}"#,
+        ] {
+            assert!(serde_json::from_str::<Plan>(raw)
+                .unwrap()
+                .validate("What about demo and Other?")
+                .is_err());
+        }
+    }
     #[test]
     fn validates_actions_and_explicit_sources() {
         assert!(serde_json::from_str::<Plan>(r#"{"action":"delete"}"#).is_err());

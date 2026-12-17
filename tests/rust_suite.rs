@@ -304,6 +304,7 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
     assert!(html.contains("id=\"home-open\""));
     assert!(html.contains("id=\"home-projects\""));
     assert!(html.contains("id=\"home-ask-form\""));
+    assert!(!html.contains("assistant-mode"));
     assert!(html.contains("id=\"home-local-items\""));
     assert!(html.contains("id=\"ask-tab\""));
     assert!(html.contains("id=\"ask-panel\""));
@@ -557,6 +558,10 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
         .route("/v1/chat/completions", axum::routing::post(|Json(body): Json<Value>| async move {
             let sys = body["messages"][0]["content"].as_str().unwrap_or("");
             if sys.starts_with("Plan a Corpus") {
+                assert_eq!(body["messages"].as_array().unwrap().len(),2);
+                if body["messages"][1]["content"]=="What port is configured?"{
+                    return Json(json!({"choices":[{"message":{"content":r#"{"action":"ask"}"#}}]}));
+                }
                 assert_eq!(body["messages"][1]["content"],"Create project Alpha and scan it");
                 return Json(json!({"choices":[{"message":{"content":r#"{"action":"create_scan","name":"Alpha","focus":"port drift"}"#}}]}));
             }
@@ -621,6 +626,19 @@ async fn test_oauth_cloud_and_savant_http_mocks() {
             .unwrap(),
     )
     .await;
+    let question = body_json(
+        app.clone()
+            .oneshot(req_json(
+                Method::POST,
+                "/api/plan",
+                json!({"prompt":"What port is configured?"}),
+            ))
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(question["action"], "ask");
+    assert_eq!(question["sources"], json!([]));
     assert_eq!(plan["action"], "create_scan");
     assert_eq!(plan["focus"], "port drift");
     assert!(state.store.list_projects().unwrap().is_empty());
