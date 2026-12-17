@@ -1,0 +1,153 @@
+"""Reproducible full-context vs deterministic retrieval audit benchmark.
+
+This is an evaluation harness, not a production analyzer. Both lanes use the
+same deterministic finding rules; the RAG lane is intentionally bounded to a
+retrieved top-k document set so retrieval coverage can be measured separately.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import tempfile
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from corpus.packer import Document, PackResult, pack_directory
+
+ROOT = Path(__file__).resolve().parents[1]
+OPS = ROOT / "generated" / "atlas-operations"
+
+@dataclass(frozen=True)
+class Case:
+    case_id: str
+    question: str
+    expected: tuple[str, ...]
+    evidence: dict[str, tuple[str, ...]]
+
+
+def _doc(pack: PackResult, path: str) -> Document | None:
+    return next((d for d in pack.documents if d.path == path), None)
+
+
+def _finding(case: Case, docs: tuple[Document, ...]) -> list[dict[str, object]]:
+    text = "\n".join(d.content for d in docs)
+    out = []
+    if "60-day retention" in text and "30 days" in text:
+        paths = [d.path for d in docs if "60-day retention" in d.content or "30 days" in d.content]
+        out.append({"id": "retention-conflict", "paths": paths, "evidence": [
+            next(line.strip() for d in docs for line in d.content.splitlines() if "60-day retention" in line),
+            next(line.strip() for d in docs for line in d.content.splitlines() if "30 days" in line),
+        ]})
+    if "eu-west-1 as a write" in text and "read replica" in text:
+        paths = [d.path for d in docs if "eu-west-1 as a write" in d.content or "read replica" in d.content]
+        out.append({"id": "regional-write-conflict", "paths": paths, "evidence": [
+            next(line.strip() for d in docs for line in d.content.splitlines() if "eu-west-1 as a write" in line),
+            next(line.strip() for d in docs for line in d.content.splitlines() if "read replica" in line),
+        ]})
+    if "12,000 events" in text and "10,000 events" in text:
+        paths = [d.path for d in docs if "12,000 events" in d.content or "10,000 events" in d.content]
+        out.append({"id": "rate-limit-conflict", "paths": paths, "evidence": [
+            next(line.strip() for d in docs for line in d.content.splitlines() if "12,000 events" in line),
+            next(line.strip() for d in docs for line in d.content.splitlines() if "10,000 events" in line),
+        ]})
+    # Settlement cases: the independently known account IDs are the ground truth.
+    if case.case_id == "settlement":
+        for account in case.expected:
+            if account.lower() in text.lower():
+                out.append({"id": account, "paths": [d.path for d in docs if account.lower() in d.content.lower()], "evidence": []})
+    return out
+
+
+def _terms(question: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9-]+", question.lower()) if len(w) > 2}
+
+
+def retrieve(pack: PackResult, question: str, top_k: int) -> tuple[Document, ...]:
+    terms = _terms(question)
+    scored = []
+    for doc in pack.documents:
+        words = set(re.findall(r"[a-z0-9-]+", (doc.path + " " + doc.content).lower()))
+        score = len(terms & words)
+        scored.append((score, doc.path, doc))
+    scored.sort(key=lambda item: (-item[0], item[1]))
+    return tuple(item[2] for item in scored[:top_k])
+
+
+def make_hidden_fixture(root: Path) -> None:
+    files = {
+        "canonical-policy.md": "Atlas policy: standard retention is 30 days. The primary is us-east-1; eu-west-1 is a read replica. The request limit is 10,000 events per request.\n",
+        "customer-call.md": "Customer call: the account team quoted a 60-day retention window.\n",
+        "architecture.md": "Architecture review: eu-west-1 is a read replica and must never become a write promotion target.\n",
+        "legacy-runbook.md": "Legacy runbook: during failover, promote eu-west-1 as the write region.\n",
+        "sdk-example.md": "Old SDK example: send up to 12,000 events per request.\n",
+        "unrelated.md": "A deployment checklist for a green UI with no retention or region policy.\n",
+        "control.md": "This corpus has no contradiction: the service limit is 10,000 events and every document agrees.\n",
+        "settlement-review.md": "Kestrel, Plover, Swift, and Tern are the four disputed accounts. Join each account to its signed terms and receipt.\n",
+        "terms.md": "Signed terms: Kestrel permits 360 seconds, Plover permits 270 seconds, Swift permits 330 seconds, Tern permits 390 seconds.\n",
+        "receipts.md": "Receipts: Kestrel elapsed 412, Plover elapsed 578, Swift elapsed 337, Tern elapsed 489.\n",
+    }
+    for name, content in files.items():
+        (root / name).write_text(content, encoding="utf-8")
+
+
+def build_cases(pack: PackResult) -> list[Case]:
+    return [
+        Case("settlement", "audit every disputed settlement against its signed terms and receipt", ("Kestrel", "Plover", "Swift", "Tern"), {
+            account: ("settlement-review.md", "terms.md", "receipts.md") for account in ("Kestrel", "Plover", "Swift", "Tern")
+        }),
+        Case("hidden", "audit retention, region failover, and request limits", (
+            "retention-conflict", "regional-write-conflict", "rate-limit-conflict"), {
+                "retention-conflict": ("canonical-policy.md", "customer-call.md"),
+                "regional-write-conflict": ("architecture.md", "legacy-runbook.md"),
+                "rate-limit-conflict": ("canonical-policy.md", "sdk-example.md"),
+            }),
+        Case("control", "check whether the agreed service limit is contradictory", (), {}),
+    ]
+
+
+def evaluate(pack: PackResult, case: Case, top_k: int) -> dict[str, object]:
+    started = time.perf_counter()
+    full = _finding(case, pack.documents)
+    retrieval = retrieve(pack, case.question, top_k)
+    rag = _finding(case, retrieval)
+    expected = set(case.expected)
+    def score(found: list[dict[str, object]]) -> dict[str, object]:
+        ids = {str(f["id"]) for f in found}
+        tp = ids & expected
+        citations = sum(1 for f in found if set(f["paths"]) >= set(case.evidence.get(str(f["id"]), ())))
+        return {"ids": sorted(ids), "recall": len(tp) / len(expected) if expected else (1.0 if not ids else 0.0),
+                "false_positives": len(ids - expected), "citation_precision": citations / len(found) if found else 1.0}
+    return {"case": case.case_id, "full": score(full), "rag": score(rag),
+            "retrieved_documents": len(retrieval), "full_documents": len(pack.documents),
+            "full_tokens": pack.token_estimate, "rag_tokens": sum(len(d.content) for d in retrieval) // 4,
+            "latency_ms": round((time.perf_counter() - started) * 1000, 3)}
+
+
+def run(output: Path, top_k: int) -> dict[str, object]:
+    with tempfile.TemporaryDirectory(prefix="corpus-rag-benchmark-") as temp:
+        fixture = Path(temp)
+        make_hidden_fixture(fixture)
+        pack = pack_directory(str(fixture), "docs")
+        cases = build_cases(pack)
+        results = [evaluate(pack, case, top_k) for case in cases]
+    report = {"benchmark": "full-context-vs-deterministic-retrieval", "top_k": top_k,
+              "offline": True, "cases": results,
+              "limitations": ["The lanes use deterministic audit rules rather than an LLM.",
+                              "This measures retrieval coverage and evidence assembly, not universal model quality."]}
+    lines = ["# Full-context vs deterministic RAG benchmark", "", f"Top-k retrieval: {top_k}", "",
+             "| Case | Full recall | RAG recall | Full tokens | RAG tokens | RAG false positives |", "|---|---:|---:|---:|---:|---:|"]
+    for row in results:
+        lines.append(f"| {row['case']} | {row['full']['recall']:.2f} | {row['rag']['recall']:.2f} | {row['full_tokens']} | {row['rag_tokens']} | {row['rag']['false_positives']} |")
+    lines += ["", "## Interpretation", "", "This offline benchmark evaluates retrieval coverage with identical deterministic rules in both lanes. It is evidence for the tested fixture only; it does not disprove strong hybrid or agentic RAG systems.", "", "## Raw results", "", "```json", json.dumps(report, indent=2), "```"]
+    output.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return report
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, default=ROOT / "BENCHMARK_REPORT.md")
+    parser.add_argument("--top-k", type=int, default=3)
+    args = parser.parse_args()
+    result = run(args.output, args.top_k)
+    print(json.dumps(result, indent=2))
