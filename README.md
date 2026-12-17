@@ -24,13 +24,13 @@ The repeatable browser and terminal demonstration steps are in [DEMO.md](DEMO.md
 
 The local endpoint contract is in [API.md](API.md).
 
-## Plan projects and scans
+## Workspace assistant
 
-In the Rust workspace, choose **Plan** and a target on Overview. Try “Create project Release and scan it for conflicting deadlines” or “Scan project Release for stale configuration.” To combine sources, give the exact paths, for example “Create project Review from local folders demo and src and scan it for port mismatches.”
+Choose a source on Overview, type a request and press **Send**. Try “What port is configured?”, “Create project Release and scan it for conflicting deadlines” or “Scan project Release for stale configuration.” For multiple sources, include exact paths such as “Create project Review from local folders demo and src and scan it for port mismatches.”
 
-**Review** sends your typed request to the configured Savant endpoint. Include only details you want to share. Corpus resolves project names locally and uses the selected target when the request omits sources. Check the proposed paths and edit the project name or audit focus before applying. Creating a project saves it locally, even if loading the preview later fails. **Run audit** sends the previewed files and focus to Savant in a separate request. Both requests may incur usage charges.
+The Rust workspace sends your prompt to Savant to determine the next step. For questions it then sends the original question and selected files for a cited answer. Follow-up questions in the Ask tab use the loaded files directly. For actions, check the proposed sources and edit the project name or audit focus before applying. Creating a project saves it locally even if preview fails. **Run audit** sends the previewed files and focus to Savant. Each provider request may incur usage charges.
 
-Switch to **Ask** for a direct answer using the selected corpus. Ask sends the file contents with your question. The offline demo uses a limited local planner for the example prompts and simulated findings.
+The offline demo uses limited local rules and simulated answers. Run the isolated browser check with Chromium installed using `cargo test --locked --test workspace -- --ignored`.
 
 ## Product direction
 

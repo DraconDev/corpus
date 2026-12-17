@@ -16,7 +16,7 @@ The response lists included documents, ignored paths, the estimated token count,
 
 ## `POST /api/plan` (Rust)
 
-Send `{"prompt":"Create project Release and scan it for drift"}` with up to 2,000 characters. Returns a proposal with `action` (`create`, `scan`, `create_scan`, or `clarify`), `name`, `sources`, `focus` and `question`. Only the prompt and planning instructions go to Savant. No source is read or project saved by this endpoint. Empty sources refer to the selected target, or to the named existing project for a scan. The client resolves these locally and requests review before applying the plan.
+Send `{"prompt":"Create project Release and scan it for drift"}` with up to 2,000 characters. Returns a proposal with `action` (`ask`, `create`, `scan`, `create_scan`, or `clarify`), `name`, `sources`, `focus` and `question`. Only the prompt and planning instructions go to Savant. No source is read or project saved by this endpoint. For `ask`, the browser uses the original question with the selected target only. A response trying to change the question or target is rejected. For actions, empty sources refer to the selected target, or to the named existing project for a scan. The client resolves these locally and requests review before applying the plan.
 
 ## `POST /api/analyze/start`
 

@@ -375,9 +375,7 @@ aside .sidebar-more{order:2}
 }
 @media(max-width:650px){
  .dashboard-title button,.column-labels,.scan-row svg{display:none}
- .home-ask{display:grid;grid-template-columns:22px 1fr auto;padding:10px}
- .home-ask input{grid-column:2/-1;font-size:14px}
- .home-ask select{grid-column:1/3;width:100%;max-width:none}
+ .home-ask input{font-size:14px}
  .scan-row{grid-template-columns:1fr auto;gap:5px;font-size:12px}
  .scan-date{grid-column:1;grid-row:2}
  .scan-tokens,.scan-count{text-align:right}
@@ -447,15 +445,15 @@ aside .sidebar-more{order:2}
 </div>
 <form class="home-ask" id="home-ask-form">
 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3ZM19 2v5m-2.5-2.5h5"/></svg>
-<input id="home-ask-input" maxlength="2000" aria-label="Workspace request" placeholder="Ask about your files, create a project or run a scan…" autocomplete="off">
+<input id="home-ask-input" maxlength="2000" aria-label="Workspace request" placeholder="Ask a question or start a task…" autocomplete="off">
 <select id="home-ask-target" aria-label="Target corpus"></select>
 <button type="submit" id="home-ask-btn">Send <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
 </form>
 <div id="plan-help" hidden>
 <button type="button">What do these files say?</button>
-<button type="button">Create project Release and scan it</button>
-<button type="button">Scan the selected source for contradictions</button>
-<small id="plan-disclosure">Savant receives your prompt and, for questions, the selected files. Review actions before applying.</small>
+<button type="button">Create project Release</button>
+<button type="button">Scan for contradictions</button>
+<small id="plan-disclosure">Savant receives your prompt and, for questions, the selected files.</small>
 </div>
 <div id="plan-message" role="status"></div>
 <div class="home-grid">
@@ -871,8 +869,8 @@ async function historyFor(auto){
 let viewGeneration=0
 function setView(mode){
   viewGeneration++
-  $('plan-message').textContent=home&&savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart Corpus to enable Savant.':''
   const home=mode==='home'
+  $('plan-message').textContent=home&&savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart Corpus to enable Savant.':''
   $('focus-row').hidden=true
   $('audit-focus').value=''
   $('overview').setAttribute('aria-current',home?'page':'false')
