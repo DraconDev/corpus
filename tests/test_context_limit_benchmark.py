@@ -14,7 +14,7 @@ def test_context_conditions_are_stable_and_replayable(tmp_path, monkeypatch):
     assert [(r['limit'], r['lane']) for r in plan['rows']] == [
         (n or 'uncapped', lane) for n in LIMITS for lane in ('full', 'bm25')]
     for row in plan['rows']:
-        if row['limit'] == 'uncapped':
+        if row['limit'] == 'uncapped' and row['lane'] == 'full':
             assert row['paths'] == list(docs)
         else:
             assert row['estimated_input'] <= row['limit']
