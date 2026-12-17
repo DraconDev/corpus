@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import tempfile
 import time
 from dataclasses import dataclass
@@ -89,14 +90,23 @@ def make_hidden_fixture(root: Path) -> None:
         (root / name).write_text(content, encoding="utf-8")
 
 
-def make_settlement_fixture(root: Path) -> None:
-    files = {
-        "settlement-review.md": "Kestrel, Plover, Swift, and Tern are the four disputed accounts. Join each account to its signed terms and receipt.\n",
-        "terms.md": "Signed terms: Kestrel permits 360 seconds, Plover permits 270 seconds, Swift permits 330 seconds, Tern permits 390 seconds.\n",
-        "receipts.md": "Receipts: Kestrel elapsed 412, Plover elapsed 578, Swift elapsed 337, Tern elapsed 489.\n",
-    }
-    for name, content in files.items():
-        (root / name).write_text(content, encoding="utf-8")
+def settlement_findings(pack: PackResult) -> list[dict[str, object]]:
+    """Independently verify the existing atlas_trial routing/terms/ledger join."""
+    by = {d.path: d for d in pack.documents}
+    routes = {}
+    for line in by["routing.md"].content.splitlines()[2:]:
+        account, lane, team, terms = line.split(" | ")
+        routes[account] = (lane, terms)
+    findings = []
+    for line in by["00-review.md"].content.splitlines()[3:]:
+        account, date, sample = line.split(" | ")
+        lane, terms = routes[account]
+        permitted = sum(map(int, re.findall(r"(\d+) seconds", by[terms].content.splitlines()[2])))
+        ledger = by[f"ledger-{lane}-{date}.md"].content.splitlines()[3:]
+        row = next(row for row in ledger if row.startswith(sample.split()[1] + " | "))
+        if int(row.split(" | ")[3]) > permitted:
+            findings.append({"id": account, "paths": ["routing.md", terms, f"ledger-{lane}-{date}.md"], "evidence": [line, by[terms].content.splitlines()[2], row]})
+    return findings
 
 
 def build_cases(pack: PackResult) -> list[Case]:
