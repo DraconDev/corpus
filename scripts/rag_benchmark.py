@@ -122,6 +122,13 @@ def settlement_findings(pack: PackResult) -> list[dict[str, object]]:
     return findings
 
 
+def make_low_fixture(root: Path) -> None:
+    (root / "vault-memo.md").write_text("Dormant records are retained for 18 months under the vault protocol.\n", encoding="utf-8")
+    (root / "vault-policy.md").write_text("The vault protocol says dormant records are purged after 30 days.\n", encoding="utf-8")
+    for index in range(5):
+        (root / f"noise-{index}.md").write_text("Quarterly deployment notes for interface polish and build health.\n", encoding="utf-8")
+
+
 def build_cases(pack: PackResult) -> list[Case]:
     return [
         Case("settlement", "audit all disputed delivery acknowledgements against signed terms and exact receipt elapsed time", ("Kestrel", "Plover", "Swift", "Tern"), {
@@ -190,8 +197,10 @@ def run(output: Path, top_k: int) -> dict[str, object]:
         hidden_dir = root / "hidden"
         settlement_dir = root / "settlement"
         control_dir = root / "control"
-        hidden_dir.mkdir(); settlement_dir.mkdir(); control_dir.mkdir()
+        low_dir = root / "low"
+        hidden_dir.mkdir(); settlement_dir.mkdir(); control_dir.mkdir(); low_dir.mkdir()
         make_hidden_fixture(hidden_dir)
+        make_low_fixture(low_dir)
         selected = ["00-review.md", "routing.md"] + [p.name for p in OPS.iterdir() if p.name.startswith(("terms-", "ledger-"))]
         for name in selected:
             shutil.copy2(OPS / name, settlement_dir / name)
@@ -199,8 +208,9 @@ def run(output: Path, top_k: int) -> dict[str, object]:
         hidden_pack = pack_directory(str(hidden_dir), "docs")
         settlement_pack = pack_directory(str(settlement_dir), "docs")
         control_pack = pack_directory(str(control_dir), "docs")
+        low_pack = pack_directory(str(low_dir), "docs")
         cases = build_cases(hidden_pack)
-        packs = {"settlement": settlement_pack, "hidden": hidden_pack, "hidden-paraphrase": hidden_pack, "low-similarity": hidden_pack, "control": control_pack}
+        packs = {"settlement": settlement_pack, "hidden": hidden_pack, "hidden-paraphrase": hidden_pack, "low-similarity": low_pack, "control": control_pack}
         results = [evaluate(packs[case.case_id], case, top_k) for case in cases]
     report = {"benchmark": "full-context-vs-deterministic-retrieval", "top_k": top_k,
               "offline": True, "cases": results,

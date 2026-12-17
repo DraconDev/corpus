@@ -6,7 +6,7 @@ from scripts.rag_benchmark import run, validate_citations
 def test_benchmark_reports_full_and_rag_lanes(tmp_path: Path):
     report = run(tmp_path / "report.md", top_k=3)
     assert report["offline"] is True
-    assert {case["case"] for case in report["cases"]} == {"settlement", "hidden", "hidden-paraphrase", "control"}
+    assert {case["case"] for case in report["cases"]} == {"settlement", "hidden", "hidden-paraphrase", "low-similarity", "control"}
     assert all("full" in case and "rag" in case and "full_latency_ms" in case and "rag_latency_ms" in case for case in report["cases"])
     text = (tmp_path / "report.md").read_text()
     assert "Full-context vs deterministic RAG benchmark" in text
@@ -25,3 +25,5 @@ def test_benchmark_catches_retrieval_loss(tmp_path: Path):
     assert hidden["full"]["recall"] == 1
     assert hidden["rag"]["recall"] < hidden["full"]["recall"]
     assert hidden["full"]["citation_coverage"] == 1
+    low = next(case for case in report["cases"] if case["case"] == "low-similarity")
+    assert low["full"]["recall"] == 1 and low["rag"]["recall"] < 1
