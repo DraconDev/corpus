@@ -40,10 +40,10 @@ def _finding(case: Case, docs: tuple[Document, ...]) -> list[dict[str, object]]:
             next(line.strip() for d in docs for line in d.content.splitlines() if "60-day retention" in line),
             next(line.strip() for d in docs for line in d.content.splitlines() if "30 days" in line),
         ]})
-    if "eu-west-1 as a write" in text and "read replica" in text:
-        paths = [d.path for d in docs if "eu-west-1 as a write" in d.content or "read replica" in d.content]
+    if ("eu-west-1 as a write" in text or "eu-west-1 as the write" in text) and "read replica" in text:
+        paths = [d.path for d in docs if "eu-west-1 as a write" in d.content or "eu-west-1 as the write" in d.content or "read replica" in d.content]
         out.append({"id": "regional-write-conflict", "paths": paths, "evidence": [
-            next(line.strip() for d in docs for line in d.content.splitlines() if "eu-west-1 as a write" in line),
+            next(line.strip() for d in docs for line in d.content.splitlines() if "eu-west-1 as a write" in line or "eu-west-1 as the write" in line),
             next(line.strip() for d in docs for line in d.content.splitlines() if "read replica" in line),
         ]})
     if "12,000 events" in text and "10,000 events" in text:
@@ -84,6 +84,13 @@ def make_hidden_fixture(root: Path) -> None:
         "sdk-example.md": "Old SDK example: send up to 12,000 events per request.\n",
         "unrelated.md": "A deployment checklist for a green UI with no retention or region policy.\n",
         "control.md": "This corpus has no contradiction: the service limit is 10,000 events and every document agrees.\n",
+    }
+    for name, content in files.items():
+        (root / name).write_text(content, encoding="utf-8")
+
+
+def make_settlement_fixture(root: Path) -> None:
+    files = {
         "settlement-review.md": "Kestrel, Plover, Swift, and Tern are the four disputed accounts. Join each account to its signed terms and receipt.\n",
         "terms.md": "Signed terms: Kestrel permits 360 seconds, Plover permits 270 seconds, Swift permits 330 seconds, Tern permits 390 seconds.\n",
         "receipts.md": "Receipts: Kestrel elapsed 412, Plover elapsed 578, Swift elapsed 337, Tern elapsed 489.\n",
@@ -127,11 +134,20 @@ def evaluate(pack: PackResult, case: Case, top_k: int) -> dict[str, object]:
 
 def run(output: Path, top_k: int) -> dict[str, object]:
     with tempfile.TemporaryDirectory(prefix="corpus-rag-benchmark-") as temp:
-        fixture = Path(temp)
-        make_hidden_fixture(fixture)
-        pack = pack_directory(str(fixture), "docs")
-        cases = build_cases(pack)
-        results = [evaluate(pack, case, top_k) for case in cases]
+        root = Path(temp)
+        hidden_dir = root / "hidden"
+        settlement_dir = root / "settlement"
+        control_dir = root / "control"
+        hidden_dir.mkdir(); settlement_dir.mkdir(); control_dir.mkdir()
+        make_hidden_fixture(hidden_dir)
+        make_settlement_fixture(settlement_dir)
+        (control_dir / "control.md").write_text("This corpus has no contradiction: the service limit is 10,000 events and every document agrees.\n", encoding="utf-8")
+        hidden_pack = pack_directory(str(hidden_dir), "docs")
+        settlement_pack = pack_directory(str(settlement_dir), "docs")
+        control_pack = pack_directory(str(control_dir), "docs")
+        cases = build_cases(hidden_pack)
+        packs = {"settlement": settlement_pack, "hidden": hidden_pack, "control": control_pack}
+        results = [evaluate(packs[case.case_id], case, top_k) for case in cases]
     report = {"benchmark": "full-context-vs-deterministic-retrieval", "top_k": top_k,
               "offline": True, "cases": results,
               "limitations": ["The lanes use deterministic audit rules rather than an LLM.",
