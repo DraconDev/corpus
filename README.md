@@ -117,6 +117,10 @@ export CORPUS_GOOGLE_CLIENT_SECRET="..."
 ./run.sh
 ```
 
+## Benchmarking full-context audits against retrieval
+
+Run the offline benchmark from a clean checkout with `PYTHONPATH=src .venv/bin/python scripts/rag_benchmark.py --output BENCHMARK_REPORT.md --top-k 3`. It copies the existing generated Atlas settlement routing, signed terms, review queue, and linked ledgers into a temporary workspace, independently joins each disputed account to its exact receipt, and adds hidden terminology-drift, three-document contradiction, paraphrased-question, low-similarity, and no-violation controls. No database, API key, or paid provider is required. The generated report includes both lanes' recall, false positives, citation precision and coverage, separate latency, token/context usage, expected evidence paths, a product recommendation, and an ordered follow-up backlog. The benchmark is an offline retrieval-coverage evaluation, not a claim about all hybrid or agentic RAG systems.
+
 ## Settlement audit
 
 [Read the verified comparison](ATLAS_REPORT.md). The local workspace opens **Settlement audit** when the generated folder exists. Select **Report** to compare the saved findings, or **Files** to inspect individual receipts. Reanalyze sends the full folder with the same four-dispute question. The earlier Atlas work graph is a template stress test with broken references and repeated prose.
