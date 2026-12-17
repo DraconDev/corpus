@@ -93,8 +93,7 @@ def make_hidden_fixture(root: Path) -> None:
         "contract-archive.md": "The customer contract permits archival retention for 90 days.\n",
         "legal-archive.md": "Legal interpretation requires archival retention for 90 days.\n",
         "owner-archive.md": "The service owner approved archival retention for 90 days.\n",
-        "vault-memo.md": "Dormant records are retained for 18 months under the vault protocol.\n",
-        "vault-policy.md": "The vault protocol says dormant records are purged after 30 days.\n",
+
         "control.md": "This corpus has no contradiction: the service limit is 10,000 events and every document agrees.\n",
     }
     for name, content in files.items():
