@@ -54,6 +54,7 @@ def offline_results() -> dict[str, object]:
             variant = Path(temp) / ("uncapped" if limit is None else str(limit))
             variant.mkdir()
             make_variant(variant, limit)
+            root_pack = pack_directory(str(variant), "docs")
             pack = pack_directory(str(variant / "hidden"), "docs")
             cases = build_cases(pack)
             # Evaluate the deterministic BM25 lane against every case; live Savant
@@ -61,7 +62,7 @@ def offline_results() -> dict[str, object]:
             for case in cases:
                 result = evaluate(pack, case, top_k=3)
                 rows.append({"context_limit": limit or "uncapped", "case": case.case_id,
-                             "fixture_tokens": pack.token_estimate, "fixture_fingerprint": pack.fingerprint,
+                             "fixture_tokens": root_pack.token_estimate, "fixture_fingerprint": root_pack.fingerprint,
                              "model": MODEL, "lane": "bm25", "result": result})
     return {"model": MODEL, "system_prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),
             "conditions": [limit or "uncapped" for limit in LIMITS], "live_call_cap": MAX_LIVE_CALLS,
