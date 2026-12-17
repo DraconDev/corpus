@@ -1,11 +1,11 @@
 # Savant context study
 
-subq-savant-1.4 · 0 saved attempts. Dashes mean unavailable, not zero.
+subq-savant-1.4 · 1 saved attempts. Dashes mean unavailable, not zero.
 Input ceilings use estimated tokens. Truncated means documents were omitted locally. Latency is provider round trip.
 
 | limit | lane | status | estimated_input | truncated | documents | recall | precision | false_positives | citation_precision | citation_coverage | verified_recall | input_tokens | output_tokens | cost_usd | seconds | duplicate_input |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 100000 | full | not run | 97841 | True | 53 | — | — | — | — | — | — | — | — | — | — | False |
+| 100000 | full | request failed | 97841 | True | 53 | — | — | — | — | — | — | — | — | — | 0.05724006402306259 | False |
 | 100000 | bm25 | not run | 96708 | True | 74 | — | — | — | — | — | — | — | — | — | — | False |
 | 500000 | full | not run | 497915 | True | 209 | — | — | — | — | — | — | — | — | — | — | False |
 | 500000 | bm25 | not run | 498105 | True | 186 | — | — | — | — | — | — | — | — | — | — | False |

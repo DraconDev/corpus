@@ -1,6 +1,9 @@
 {
   "fixture": "7fa48823c4e523be0e674f0d41bb6b3c9ce0fad199dff8debacb1caa6f7e4e85",
-  "rates_per_million": [],
+  "rates_per_million": [
+    0.1,
+    0.5
+  ],
   "truth": {
     "Kestrel": {
       "actual": 412,
@@ -124,9 +127,11 @@
       "estimated_input": 97841,
       "truncated": true,
       "request_sha": "dbd1c20b299a516bd5dfba67bfbfd28dda6f469e185cd4b2448b87b8b0d34bed",
-      "status": "not run",
+      "status": "request failed",
       "documents": 53,
       "model": "subq-savant-1.4",
+      "seconds": 0.05724006402306259,
+      "http": 0,
       "cases": {
         "Kestrel": {
           "group": "targeted",
