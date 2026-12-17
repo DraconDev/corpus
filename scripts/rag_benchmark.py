@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import shutil
 import tempfile
@@ -71,13 +72,32 @@ def _terms(question: str) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9-]+", question.lower()) if len(w) > 2}
 
 
+def _tokens(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9-]+", text.lower())
+
+
+def bm25_score(query: set[str], tokens: list[str], document_frequency: dict[str, int], document_count: int,
+               average_length: float, *, k1: float = 1.2, b: float = 0.75) -> float:
+    """Deterministic BM25 score with standard tf, idf and length normalization."""
+    counts = {term: tokens.count(term) for term in query}
+    length_factor = 1 - b + b * len(tokens) / max(average_length, 1.0)
+    score = 0.0
+    for term, frequency in counts.items():
+        if not frequency:
+            continue
+        idf = math.log(1 + (document_count - document_frequency.get(term, 0) + 0.5) /
+                       (document_frequency.get(term, 0) + 0.5))
+        score += idf * (frequency * (k1 + 1)) / (frequency + k1 * length_factor)
+    return score
+
+
 def retrieve(pack: PackResult, question: str, top_k: int) -> tuple[Document, ...]:
-    terms = _terms(question)
-    scored = []
-    for doc in pack.documents:
-        words = set(re.findall(r"[a-z0-9-]+", (doc.path + " " + doc.content).lower()))
-        score = len(terms & words)
-        scored.append((score, doc.path, doc))
+    query = _terms(question)
+    tokenized = [(doc, _tokens(doc.path + " " + doc.content)) for doc in pack.documents]
+    frequencies = {term: sum(term in tokens for _, tokens in tokenized) for term in query}
+    average_length = sum(len(tokens) for _, tokens in tokenized) / max(len(tokenized), 1)
+    scored = [(bm25_score(query, tokens, frequencies, len(tokenized), average_length), doc.path, doc)
+              for doc, tokens in tokenized]
     scored.sort(key=lambda item: (-item[0], item[1]))
     return tuple(item[2] for item in scored[:top_k])
 

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from scripts.rag_benchmark import run, validate_citations
+from scripts.rag_benchmark import bm25_score, run, validate_citations
 
 
 def test_benchmark_reports_full_and_rag_lanes(tmp_path: Path):
@@ -11,6 +11,16 @@ def test_benchmark_reports_full_and_rag_lanes(tmp_path: Path):
     text = (tmp_path / "report.md").read_text()
     assert "Full-context vs deterministic RAG benchmark" in text
     assert "Product recommendation" in text and "Ordered follow-up backlog" in text
+
+
+def test_bm25_uses_term_frequency_idf_and_length_normalization():
+    query = {"policy"}
+    short = bm25_score(query, ["policy", "policy"], {"policy": 2}, 3, 4)
+    long = bm25_score(query, ["policy"] + ["noise"] * 20, {"policy": 2}, 3, 4)
+    rare = bm25_score({"rare"}, ["rare"], {"rare": 1}, 3, 4)
+    common = bm25_score({"common"}, ["common"], {"common": 3}, 3, 4)
+    assert short > long
+    assert rare > common
 
 
 def test_citation_gate_accepts_expected_and_rejects_invented():
