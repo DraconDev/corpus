@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from scripts.rag_benchmark import run
+from scripts.rag_benchmark import run, validate_citations
 
 
 def test_benchmark_reports_full_and_rag_lanes(tmp_path: Path):
@@ -9,6 +9,11 @@ def test_benchmark_reports_full_and_rag_lanes(tmp_path: Path):
     assert {case["case"] for case in report["cases"]} == {"settlement", "hidden", "control"}
     assert all("full" in case and "rag" in case for case in report["cases"])
     assert "Full-context vs deterministic RAG benchmark" in (tmp_path / "report.md").read_text()
+
+
+def test_citation_gate_rejects_invented_paths():
+    assert validate_citations([{"paths": ["known.md"]}], {"known.md"})
+    assert not validate_citations([{"paths": ["invented.md"]}], {"known.md"})
 
 
 def test_benchmark_catches_retrieval_loss(tmp_path: Path):

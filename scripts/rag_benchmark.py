@@ -114,11 +114,19 @@ def build_cases(pack: PackResult) -> list[Case]:
     ]
 
 
+def validate_citations(findings: list[dict[str, object]], allowed_paths: set[str]) -> bool:
+    """Reject invented source paths before a finding enters the report."""
+    return all(set(f.get("paths", ())) <= allowed_paths for f in findings)
+
+
 def evaluate(pack: PackResult, case: Case, top_k: int) -> dict[str, object]:
     started = time.perf_counter()
     full = _finding(case, pack.documents)
     retrieval = retrieve(pack, case.question, top_k)
     rag = _finding(case, retrieval)
+    allowed = {d.path for d in pack.documents}
+    if not validate_citations(full, allowed) or not validate_citations(rag, {d.path for d in retrieval}):
+        raise ValueError("benchmark produced an invented citation")
     expected = set(case.expected)
     def score(found: list[dict[str, object]]) -> dict[str, object]:
         ids = {str(f["id"]) for f in found}
