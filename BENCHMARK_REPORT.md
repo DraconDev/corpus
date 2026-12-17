@@ -48,7 +48,7 @@ This offline benchmark evaluates retrieval coverage with identical deterministic
       "full_documents": 3,
       "full_tokens": 157,
       "rag_tokens": 82,
-      "latency_ms": 0.126
+      "latency_ms": 0.15
     },
     {
       "case": "hidden",
@@ -74,7 +74,7 @@ This offline benchmark evaluates retrieval coverage with identical deterministic
       "full_documents": 7,
       "full_tokens": 264,
       "rag_tokens": 73,
-      "latency_ms": 0.07
+      "latency_ms": 0.11
     },
     {
       "case": "control",
@@ -94,7 +94,7 @@ This offline benchmark evaluates retrieval coverage with identical deterministic
       "full_documents": 1,
       "full_tokens": 81,
       "rag_tokens": 24,
-      "latency_ms": 0.014
+      "latency_ms": 0.013
     }
   ],
   "limitations": [
