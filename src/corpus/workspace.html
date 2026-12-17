@@ -409,10 +409,6 @@ aside .sidebar-more{order:2}
  .ws-hero{padding:14px}
  .ws-hero-meta{width:100%}
 }
-#plan-help{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:-8px}
-#plan-help small{margin-left:auto}
-#plan-help button{height:30px;background:transparent;color:#bbb;font-size:12px;font-weight:450}
-#plan-help button:hover{color:var(--teal)}
 #plan-message:empty,#plan-error:empty{display:none}
 #plan-message,#plan-error{font-size:13px;color:var(--teal-bright);overflow-wrap:anywhere}
 #plan-error{color:#ffb4bd;margin-bottom:12px}
@@ -422,7 +418,6 @@ aside .sidebar-more{order:2}
 #plan-apply{width:auto;margin:0}
 #focus-row{margin:0;grid-template-columns:auto 1fr;align-items:center}
 @media(max-width:800px){
- #plan-help small{margin:0;width:100%}
  .home-ask{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px}
  .home-ask>svg{display:none}
  .home-ask input{grid-column:1/-1;grid-row:1}
@@ -466,12 +461,6 @@ aside .sidebar-more{order:2}
 <select id="home-ask-target" aria-label="Target corpus"></select>
 <button type="submit" id="home-ask-btn">Send <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
 </form>
-<div id="plan-help" hidden>
-<button type="button">What do these files say?</button>
-<button type="button">Create project Release</button>
-<button type="button">Scan for contradictions</button>
-<small id="plan-disclosure">Savant receives your prompt and, for questions, the selected files.</small>
-</div>
 <div id="plan-message" role="status"></div>
 <div class="home-grid">
 <div class="home-card sources-card">
@@ -1170,12 +1159,8 @@ if(demoProjectId){
 const promptInput=$('home-ask-input'), targetMenu=$('home-ask-target')
 const planDialog=$('plan-dialog'), planMessage=$('plan-message')
 $('home-ask-form').hidden=$('ask-tab').hidden=!plannerEnabled
-$('plan-help').hidden=!plannerEnabled
 if(plannerEnabled&&savantPill==='Needs setup')planMessage.textContent='Set SUBQ_API_KEY and restart Corpus to enable Savant.'
 $('home-ask-btn').disabled=savantPill==='Needs setup'
-for(const example of $('plan-help').querySelectorAll('button')){
-  example.onclick=()=>{if(!promptInput.disabled){promptInput.value=example.textContent;promptInput.focus()}}
-}
 function describeTarget(target,plan){
   if(plan.sources.length)return {sources:plan.sources}
   let project
@@ -1271,7 +1256,7 @@ async function handleRequest(prompt,target){
 planDialog.oncancel=e=>{if($('plan-apply').disabled)e.preventDefault()}
 $('plan-cancel').onclick=()=>planDialog.close()
 
-if(offline)$('plan-disclosure').textContent='Demo mode uses local examples. No files leave your computer.'
+$('home-ask-btn').title=offline?'Local demo. No files leave your computer.':'Sends your request to Savant. Questions also share the selected files.'
 $('home-ask-form').onsubmit=async e=>{
   e.preventDefault()
   const q=$('home-ask-input').value.trim()
