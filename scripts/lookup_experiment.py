@@ -52,20 +52,54 @@ def call(messages: list[dict], token: str) -> dict:
     content = payload["choices"][0]["message"].get("content")
     if not content:
         raise SystemExit("empty response from the provider")
-    return json.loads(content[content.index("{"):content.rindex("}") + 1])
+    return parse_reply(content)
+
+
+def parse_reply(content: str) -> dict:
+    """Read one JSON object out of a reply that may add prose or extra objects."""
+    decoder = json.JSONDecoder()
+    for index, char in enumerate(content):
+        if char != "{":
+            continue
+        try:
+            value, _ = decoder.raw_decode(content[index:])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict) and "action" in value:
+            return value
+        if isinstance(value, dict) and "answer" in value:
+            return {"action": "answer", **value}
+    raise SystemExit(f"no JSON action in reply: {content[:160]!r}")
 
 
 def search(docs: list[tuple[str, str]], query: str, limit: int = 12) -> str:
+    """Literal search that returns distinct matching lines.
+
+    Deduplicating by line text matters: thousands of records share the same
+    boilerplate sentence, so a first-match-per-file search fills its budget with
+    copies of one baseline line and hides the exception that disagrees with it.
+    """
     terms = [t for t in re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]+", query.lower()) if len(t) > 2]
     if not terms:
         return "no usable search terms"
-    hits = []
-    for name, text in docs:
+    seen: set[str] = set()
+    hits: list[str] = []
+    # Walk with a stride so a match late in the corpus is not starved by the
+    # alphabet: retrieval bias is the failure mode under test, not a bug to
+    # bake into the tool.
+    stride = max(1, len(docs) // 40)
+    ordered = docs[::stride] + [d for index, d in enumerate(docs) if index % stride == 0]
+    for name, text in ordered:
         for line in text.splitlines():
             low = line.lower()
-            if any(term in low for term in terms):
-                hits.append(f"{name}: {line.strip()[:220]}")
+            if not any(term in low for term in terms):
+                continue
+            body = line.strip()[:220]
+            if body in seen:
                 break
+            seen.add(body)
+            hits.append(f"{name}: {body}")
+            break
         if len(hits) >= limit:
             break
     return "\n".join(hits) if hits else "no matches anywhere in the corpus"
@@ -89,7 +123,10 @@ def main() -> int:
         messages = [{"role": "system", "content": SYSTEM},
                     {"role": "user", "content": f"{question}\nThe corpus has {len(docs)} records."}]
         log = []
-        for round_index in range(args.rounds):
+        for round_index in range(args.rounds + 1):
+            if round_index == args.rounds:
+                messages.append({"role": "user", "content":
+                                 "No searches left. Answer from what you have, and say what you could not check."})
             reply = call(messages, token)
             action = reply.get("action")
             log.append({"round": round_index + 1, "reply": reply})
