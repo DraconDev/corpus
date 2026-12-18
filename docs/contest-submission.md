@@ -10,23 +10,32 @@ Entry counts only with **both** an X post **and** the entry form.
 - Form: <https://subq.ai/contextmax>
 - Ready-to-post images: `~/Pictures/corpus-post/01-report-live-5-findings.png`, `02-findings-list.png`
 
-## X post — ready to paste (268 chars)
+## X post — ready to paste (273 chars)
 
 ```
-Pointed @subquadratic Savant at 2,327 ops records — 2.63M tokens, one request. No chunking, no RAG.
+Everyone quotes the 30-day retention policy. Nobody read the five exception records — spread 1.92M tokens apart — that contradict it.
 
-It found a 60-day retention promise against a 30-day policy, plus 4 more contradictions, each citing both sides.
+2.63M tokens in one @subquadratic Savant request joined all six and cited each one.
 
 github.com/DraconDev/corpus
 #BuiltWithSavant #contest
 ```
 
-Alternative openers (both under 280):
+Alternatives under 280:
 
 ```
-2,327 ops records → 2.63M tokens in one @subquadratic Savant request. No chunking, no RAG.
+One finding needed a 1.92M-token window: five records spread 64% of the corpus apart, jointly breaking a 30-day policy nobody checked them against.
 
-5 contradictions in 48s, each quoting both sides, e.g. a 60-day retention promise vs the 30-day policy.
+One 2.63M-token @subquadratic Savant request caught it, with five citations.
+
+github.com/DraconDev/corpus
+#BuiltWithSavant #contest
+```
+
+```
+2,327 records. 2.63M tokens in one @subquadratic Savant request. No chunking, no RAG.
+
+It joined five exception records 1.92M tokens apart and showed they break the 30-day retention policy. 5 findings, 48s, each citing both sides.
 
 github.com/DraconDev/corpus
 #BuiltWithSavant #contest
@@ -34,16 +43,9 @@ github.com/DraconDev/corpus
 
 ## Optional follow-up reply
 
-> The awkward part is what a summariser would have destroyed: the 60-day quote is one line inside a customer call, the 30-day rule is one sentence inside an audit packet. Neither is wrong on its own. Both are wrong together.
+> Why distance is the point: the five records sit from 174K to 2.09M tokens into the corpus. A 1M window holds one side of that. BM25 top-3 ranked them separately — on this repo's measured set retrieval found 0/10 of the contradictions whole context found, because no single record contains a "policy violation" line to rank.
 >
-> Whole-corpus scan: 2,327 records, 2,630,121 input tokens, 0 ignored. Demo corpus is committed, `cargo run --bin corpus-launcher -- --demo` reproduces the offline path.
-
-## Suggested recording (30–45s)
-
-1. Open <http://127.0.0.1:8787>, show the project header: **2,327 files · 2,630,121 input tokens · 76.2% of 4M context · 0 ignored**.
-2. Press **Reanalyze** (or Run audit) and let the five findings land.
-3. Open the first HIGH finding, show the quoted line, click a citation chip and show it opens `support-retention-customer-call-0752.md`.
-4. Cut.
+> Reproduce: `python3 scripts/finding_spans.py demo/atlas-work-graph evidence/scan-9.json`
 
 ## Entry form fields
 
