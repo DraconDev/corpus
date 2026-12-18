@@ -1379,7 +1379,7 @@ async function openProject(project,sourceId='all'){
     $('kind').textContent='Project · '+(sourceId==='all'?'All sources ('+activeProject.sources.length+')':(modeNames[data.mode]||data.mode)+': '+currentSource.label)
     $('title').textContent=activeProject.name
     $('location').textContent=currentSource?data.root:''
-    if(activeProject.id===demoProjectId)$('kind').textContent='Offline demo · Atlas work graph'
+    if(activeProject.id===demoProjectId)$('kind').textContent=(offline?'Offline demo':'Demo project')+' · Atlas work graph'
     $('subtitle').textContent=activeProject.id===demoProjectId?'Run an audit to check whether customer promises match the retention policy.':sourceId==='all'?'Combined view across all sources attached to this project.':'Focused view on '+currentSource.label+'. Switch to All sources to audit everything together.'
     $('report-source').textContent=activeProject.name+(sourceId==='all'?' · All':' · '+currentSource.label)
     $('stats').replaceChildren()
