@@ -23,6 +23,9 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 const WORKSPACE_HTML: &str = include_str!("corpus/workspace.html");
+
+/// Committed demo corpus: roughly 3.05M estimated tokens across 2,327 records.
+pub const DEMO_CORPUS: &str = "demo/atlas-work-graph";
 type SnapshotCache = Vec<(String, Vec<String>, Instant, PackResult)>;
 type OAuthStateCache = HashMap<String, (String, Instant, String)>;
 
@@ -371,7 +374,7 @@ async fn index(State(state): State<AppState>) -> Html<String> {
         )
         .replace(
             "__MEGA__",
-            if Path::new("generated/atlas-megacorpus").is_dir() {
+            if Path::new(DEMO_CORPUS).is_dir() {
                 "yes"
             } else {
                 "no"
@@ -1072,9 +1075,11 @@ pub fn router(state: AppState) -> Router {
 
 pub fn ensure_demo_project(store: &ScanStore) -> Result<i64, String> {
     let name = "Atlas heavy demo";
-    let path = "generated/atlas-megacorpus";
+    let path = DEMO_CORPUS;
     if !Path::new(path).is_dir() {
-        return Err("Run ./demo.sh to build the Atlas documents first.".into());
+        return Err(format!(
+            "The demo corpus is missing. Restore {path} from the repository."
+        ));
     }
     // Never auto-open additional sources a user attached to a project.
     let projects = store.list_projects()?;
@@ -1120,6 +1125,7 @@ pub async fn run_cli() {
         .and_then(|s| s.parse().ok())
         .unwrap_or(8787);
     let mut smoke_target: Option<String> = None;
+    let mut offline_demo = false;
 
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -1135,10 +1141,15 @@ pub async fn run_cli() {
                 }
             }
             "--smoke" => {
-                smoke_target = Some(args.next().unwrap_or_else(|| "demo".to_string()));
+                smoke_target = Some(args.next().unwrap_or_else(|| DEMO_CORPUS.to_string()));
             }
+            "--demo" => offline_demo = true,
             _ => {}
         }
+    }
+
+    if offline_demo {
+        std::env::set_var("CORPUS_ANALYZER", "fixture");
     }
 
     if let Some(target) = smoke_target {
@@ -1180,11 +1191,11 @@ pub async fn run_cli() {
     let store = ScanStore::new(None).expect("failed to initialize SQLite scan store");
     let connections = ConnectionStore::new(None);
     let mut state = AppState::new(store, connections).expect("failed to initialize app state");
-    if std::env::var("CORPUS_DEMO_PROJECT").as_deref() == Ok("1")
-        && std::env::var("CORPUS_ANALYZER").as_deref() == Ok("fixture")
-    {
-        state.demo_project_id =
-            Some(ensure_demo_project(&state.store).expect("failed to load Atlas demo"));
+    if Path::new(DEMO_CORPUS).is_dir() {
+        match ensure_demo_project(&state.store) {
+            Ok(id) => state.demo_project_id = Some(id),
+            Err(e) => eprintln!("demo project unavailable: {e}"),
+        }
     }
     let app = router(state);
 

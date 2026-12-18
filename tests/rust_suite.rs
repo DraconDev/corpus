@@ -232,7 +232,7 @@ fn test_parse_findings_and_demo_fixture() {
     let allowed: HashSet<String> = ["README.md".to_string()].into_iter().collect();
     assert!(parse_findings(r#"{"findings":[{"id":"f1","severity":"high","category":"drift","summary":"s","explanation":"e","paths":["outside.txt"],"evidence":["x"],"confidence":"high"}]}"#, Some(&allowed)).is_err());
 
-    let demo_pack = pack_directory("demo", "docs").unwrap();
+    let demo_pack = pack_directory("demo/port-mismatch", "docs").unwrap();
     let demo_findings = fixture_findings(&demo_pack);
     assert_eq!(demo_findings[0].id, "fixture-port-drift");
 }
@@ -299,7 +299,7 @@ fn offline_findings_quote_the_packed_corpus() {
 #[test]
 fn test_storage_scans_and_projects_and_comparisons() {
     let dir = temp_dir("storage");
-    let pack = pack_directory("demo", "docs").unwrap();
+    let pack = pack_directory("demo/port-mismatch", "docs").unwrap();
     let finding = fixture_findings(&pack);
     let store = ScanStore::new(Some(dir.join("scans.sqlite3"))).unwrap();
 
@@ -329,7 +329,7 @@ fn test_storage_scans_and_projects_and_comparisons() {
                 id: "".into(),
                 label: "".into(),
                 mode: "docs".into(),
-                path: "demo".into(),
+                path: "demo/port-mismatch".into(),
             }],
         )
         .unwrap();
@@ -509,7 +509,7 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
 
     let ask_bad_fp = app
         .clone()
-        .oneshot(req_json(Method::POST, "/api/ask", json!({"path": "demo", "mode": "docs", "fingerprint": "wrong", "question": "What port?"})))
+        .oneshot(req_json(Method::POST, "/api/ask", json!({"path": "demo/port-mismatch", "mode": "docs", "fingerprint": "wrong", "question": "What port?"})))
         .await
         .unwrap();
     assert_eq!(ask_bad_fp.status(), StatusCode::CONFLICT);
@@ -520,7 +520,7 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
                 Method::POST,
                 "/api/ask",
                 json!({
-                    "path": "demo",
+                    "path": "demo/port-mismatch",
                     "mode": "docs",
                     "question": "Which port disagrees?",
                     "history": [{"role": "user", "content": "Hello"}, {"role": "assistant", "content": "Ready."}]
@@ -537,7 +537,7 @@ async fn test_router_serves_html_projects_jobs_security_and_browsers() {
     assert!(!asked["paths"].as_array().unwrap().is_empty());
     assert!(!asked["citations"].as_array().unwrap().is_empty());
 
-    let demo_pack = pack_directory("demo", "docs").unwrap();
+    let demo_pack = pack_directory("demo/port-mismatch", "docs").unwrap();
     let (fx_ans, fx_paths, _) = fixture_ask_answer(&demo_pack, "port 8080");
     assert!(fx_ans.contains("Offline fixture response"));
     assert!(!fx_paths.is_empty());
