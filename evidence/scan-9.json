@@ -1,0 +1,102 @@
+{
+  "findings": [
+    {
+      "category": "customer-commitment-mismatch",
+      "confidence": "high",
+      "evidence": [
+        "Customer statement to verify: the account team quoted a 60-day retention window. The current policy record says 30 days.",
+        "Preserve the exact wording until Legal confirms the correction."
+      ],
+      "explanation": "Two support customer-call records carry the same unresolved note: the account team quoted 60 days, but the policy record says 30 days. The note explicitly says to preserve the exact wording until Legal confirms the correction. This is a direct conflict between what a customer may have been told and the standard retention policy, and it creates legal/expectation risk if not corrected.",
+      "id": "RET-001",
+      "paths": [
+        "docs-Atlas-work-graph/support-retention-customer-call-0752.md",
+        "docs-Atlas-work-graph/support-retention-customer-call-1952.md"
+      ],
+      "severity": "high",
+      "summary": "A customer was reportedly quoted a 60-day retention window while the canonical Atlas policy is 30 days."
+    },
+    {
+      "category": "retention-exceptions-vs-standard-policy",
+      "confidence": "high",
+      "evidence": [
+        "the standard 30-day event retention remains unchanged. The exception allows search snapshots to persist for 45 days",
+        "Approved with conditions, expires 2025-08-31 ... keep crash-context payloads for 45 days instead of the standard 30-day event retention",
+        "Approve a scoped 90-day retention exception for audit events",
+        "retain shipment manifest events for 400 days instead of the standard 30 days",
+        "standard event retention is 30 days. Billing records are different: invoice line items, aggregate usage counters, and payment records must be kept for seven years"
+      ],
+      "explanation": "The corpus repeatedly states the standard event retention is 30 days, but also records approved exceptions: search snapshots 45 days, mobile crash-context 45 days, integrations audit events 90 days, logistics shipment manifests 400 days, and billing records seven years. Customers and support staff reading only the standard statement will not know these exceptions exist, which is exactly the hidden-coupling risk called out in the records.",
+      "id": "RET-002",
+      "paths": [
+        "docs-Atlas-work-graph/analytics-retention-audit-evidence-1108.md",
+        "docs-Atlas-work-graph/billing-customer-migration-retro-1069.md",
+        "docs-Atlas-work-graph/billing-customer-migration-launch-checklist-0949.md",
+        "docs-Atlas-work-graph/retail-observability-audit-evidence-1159.md",
+        "docs-Atlas-work-graph/retail-observability-retro-1039.md"
+      ],
+      "severity": "high",
+      "summary": "Multiple approved retention exceptions far exceed the standard 30-day policy, so a uniform 30-day customer statement is incomplete."
+    },
+    {
+      "category": "customer-expectation-gap",
+      "confidence": "medium",
+      "evidence": [
+        "Acme Health requested an export of all events from 2025-02-01 through 2025-02-28 for a compliance review. Because standard retention is 30 days, data older than 2025-02-02 had already expired when the ticket a",
+        "Cobalt Health requested a CSV of accepted events from 2025-04-01 00:00 UTC through 2025-04-30 23:59 UTC for an internal billing reconciliation",
+        "the customer was within the normal event limit"
+      ],
+      "explanation": "Several export tickets show customers asking for historical data that has already expired under the standard policy. One record states that data older than 2025-02-02 had already expired when the ticket was opened. This is evidence that customer expectations do not match the published retention policy, and it should be handled through clear customer-facing retention language and export guidance.",
+      "id": "RET-003",
+      "paths": [
+        "docs-Atlas-work-graph/billing-ingestion-design-review-0241.md",
+        "docs-Atlas-work-graph/billing-ingestion-customer-call-0721.md",
+        "docs-Atlas-work-graph/analytics-rate-limits-customer-call-0808.md"
+      ],
+      "severity": "medium",
+      "summary": "Export requests are being filed for data older than the 30-day retention window, resulting in partial or denied exports."
+    },
+    {
+      "category": "stale-customer-facing-doc",
+      "confidence": "high",
+      "evidence": [
+        "Access tokens last 60 minutes. Atlas issues them through OIDC, and the expiry is shown in the `expires_",
+        "OIDC access tokens last 15 minutes"
+      ],
+      "explanation": "The FAQ is explicitly customer-facing, but it states a 60-minute access-token lifetime. The operational records, platform baseline, and token-refresh runbooks all say 15 minutes. Even though this is token lifetime rather than event retention, it is the same class of problem: a customer-facing promise that disagrees with the canonical policy. It should be corrected alongside the retention wording.",
+      "id": "RET-004",
+      "paths": [
+        "docs-Atlas-work-graph/data-platform-customer-migration-decision-record-0118.md",
+        "docs-Atlas-work-graph/data-platform-customer-migration-incident-review-0718.md"
+      ],
+      "severity": "medium",
+      "summary": "The customer-facing FAQ says access tokens last 60 minutes, contradicting the 15-minute lifetime used everywhere else."
+    },
+    {
+      "category": "cross-file-schedule-inconsistency",
+      "confidence": "medium",
+      "evidence": [
+        "Atlas ships on a fixed release train: **Thursday at 16:00 UTC**",
+        "Releases normally happen Tuesday at 14:00 UTC"
+      ],
+      "explanation": "This is not a retention value, but it is another stale datum that feeds customer and support planning. The source excerpt explicitly says Thursday at 16:00 UTC, while the baseline and many neighboring records say releases happen Tuesday at 14:00 UTC. It is worth correcting so retention-related customer communications are not scheduled against the wrong train.",
+      "id": "RET-005",
+      "paths": [
+        "docs-Atlas-work-graph/data-platform-rate-limits-customer-call-0814.md",
+        "docs-Atlas-work-graph/analytics-rate-limits-customer-call-2008.md"
+      ],
+      "severity": "low",
+      "summary": "Release-process documentation says the train is Thursday 16:00 UTC, while the platform baseline and most records say Tuesday 14:00 UTC."
+    }
+  ],
+  "usage": {
+    "analyzer": "savant",
+    "audit_focus": "Compare the retention period promised to customers with the standard Atlas policy.",
+    "estimated_prompt_tokens": 3050013,
+    "model": "subq-savant-1.4",
+    "prompt_tokens": 2630121
+  },
+  "document_count": 2327,
+  "token_estimate": 3049919,
+  "scan_id": 9
+}
