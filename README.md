@@ -107,7 +107,7 @@ cargo fmt --all -- --check
 python3 -m pytest -q                 # legacy Python packer/scoring suite
 ```
 
-CI runs all three on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+A GitHub Actions workflow with the same three steps is included in [.github/workflows/ci.yml](.github/workflows/ci.yml); Actions is disabled on this repo for now, so run the commands above locally.
 
 ## Limits we know about
 
