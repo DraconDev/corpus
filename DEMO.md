@@ -5,8 +5,8 @@
 This path needs no API key and exercises the browser, packer, background job, report, citations, and rescan storage.
 
 1. With Rust, Cargo and Python 3 installed, run `./demo.sh`. The local generator reuses existing Atlas records and fills in missing files up to roughly three million estimated tokens. It can build from the bundled policy alone.
-2. Open `http://127.0.0.1:8787` or set `CORPUS_PORT=8799` before launch if the regular app is running. The Atlas heavy demo project opens automatically. Loading the preview does not start an audit.
-3. Choose **Run audit**. The offline analyzer uses a deterministic rule to flag a 60-day customer promise against the 30-day policy. Open both citations to inspect the source records.
+2. Open `http://127.0.0.1:8787` or set `CORPUS_PORT=8799` before launch if the regular app is running. The Atlas heavy demo project opens automatically with about 3.05M estimated tokens across 2,327 records. Loading the preview does not start an audit.
+3. Choose **Run audit**. The offline analyzer returns three contradictions that exist in the packed corpus: a 60-day customer promise against the 30-day policy, a failover runbook that names `eu-west-1` as a write promotion target while the baseline keeps it a read replica, and an SDK example allowing 12,000 events per request against the 10,000 platform limit. Every evidence line quotes text from the cited records, so each citation opens a document that really says that.
 4. Choose **Overview** to leave the project. The sidebar lets you return. The demo uses a separate local database unless you set `CORPUS_DB`.
 
 For the smaller port contradiction, select **Samples → Demo files** and run an audit. Try it from the terminal with `CORPUS_ANALYZER=fixture cargo run --bin corpus-launcher -- --smoke demo`.
