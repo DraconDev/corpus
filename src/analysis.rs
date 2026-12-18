@@ -201,11 +201,7 @@ pub fn fixture_findings(pack: &PackResult) -> Vec<Finding> {
         ),
     ];
     for (id, summary, drift, topic, baseline) in drifts {
-        let Some(stated) = pack
-            .documents
-            .iter()
-            .find(|d| d.content.contains(drift))
-        else {
+        let Some(stated) = pack.documents.iter().find(|d| d.content.contains(drift)) else {
             continue;
         };
         let Some(rule) = pack
