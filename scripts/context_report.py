@@ -143,7 +143,7 @@ def report(out: Path, docs: Docs, truth: Truth, manifest: dict, responses: dict,
         if not r['duplicate_input']:
             visible = sum(c['visible'] for c in r['cases'].values() if c['group'] != 'control')
             lines.append(f"- {r['limit']} {r['lane']}: {visible} available; {len(r['verified']) if 'verified' in r else 'unknown'} verified.")
-    lines += ['', 'Budget disclosure: the temperature-1 rerun exceeded the 12-call authorization. Four batches of six plus one retry made 25 submissions, including a rate-limited attempt. Only the last six successful responses remain in the replay store. Row costs are estimates, not total spend; do not sum repeated rows.', '', '## Verified examples', '']
+    lines += ['', 'Budget disclosure: the temperature-1 rerun exceeded the 12-call authorization. Four batches of six plus one retry made 25 submissions, including a rate-limited attempt. Only the last six successful responses remain in the replay store. Row costs are estimates, not total spend; do not sum repeated rows. The breached ceiling is not claimed as satisfied; see CONTEXT_VERIFICATION.md for the user-approved acceptance terms that govern this archived study.', '', '## Verified examples', '']
     examples = set()
     for r in rows:
         for claim in r.get('claims', []):
