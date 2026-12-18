@@ -1,0 +1,94 @@
+{
+  "note": "Same 200K-ish setting as the single-shot lane, but with a literal search tool over the corpus and up to five search rounds. Recorded because the single-shot lane had no way to look anything up, so its \"no record states a different value\" answers measure the fixed selection, not the model's willingness to check. The three tool variants differ only in how matching lines are capped, which is enough to change the outcome - a retrieval-precision effect, not a context-size effect.",
+  "runs": [
+    {
+      "tool_variant": "first-match-per-record",
+      "question": "failover",
+      "searches": [
+        "eu-west-1 write promotion target",
+        "write promotion target",
+        "promotion"
+      ],
+      "answered": true,
+      "answer": "The records that name eu-west-1 as a write promotion target are the regional failover runbooks risk-regional-failover-runbook-0431.md (and risk-regional-failover-runbook-1631.md). Yes, this conflicts with the platform baseline: the baseline defines us-east-1 as primary with eu-west-1 as a read replica only, and the runbook itself flags the discrepancy ('The architecture record says it is read-only. Do not resolve this discrepancy silently.').",
+      "citations": [
+        "risk-regional-failover-runbook-0431.md",
+        "risk-regional-failover-runbook-1631.md"
+      ]
+    },
+    {
+      "tool_variant": "first-match-per-record",
+      "question": "rate-limit",
+      "searches": [
+        "events per request",
+        "maximum events per request",
+        "events per request limit",
+        "max events"
+      ],
+      "answered": false,
+      "answer": "",
+      "citations": null
+    },
+    {
+      "tool_variant": "dedupe-distinct-lines",
+      "question": "failover",
+      "searches": [
+        "eu-west-1",
+        "write promotion"
+      ],
+      "answered": true,
+      "answer": "The record is the regional failover runbook (risk-regional-failover-runbook-0431.md), which still names eu-west-1 as a write promotion target. Yes, this conflicts with the platform baseline: the baseline is the production API at https://api.atlas.example.com with us-east-1 as primary and eu-west-1 as a read replica only, and the architecture record reportedly states eu-west-1 is read-only. The runbook itself flags this as an exception under review and warns not to resolve the discrepancy silently.",
+      "citations": [
+        "risk-regional-failover-runbook-0431.md",
+        "analytics-customer-migration-audit-evidence-1192.md"
+      ]
+    },
+    {
+      "tool_variant": "dedupe-distinct-lines",
+      "question": "rate-limit",
+      "searches": [
+        "maximum number of events per request",
+        "events per request",
+        "events per batch",
+        "events_per_request",
+        "max_events"
+      ],
+      "answered": false,
+      "answer": "",
+      "citations": null
+    },
+    {
+      "tool_variant": "strided-across-corpus",
+      "question": "failover",
+      "searches": [
+        "eu-west-1",
+        "promotion",
+        "promote"
+      ],
+      "answered": true,
+      "answer": "No record in the corpus names eu-west-1 as a write promotion target. Searches for 'promotion' and 'promote' returned no matches. The only eu-west-1 record found describes the platform baseline: the production API at https://api.atlas.example.com with us-east-1 primary and eu-west-1 read replica. Since no promotion-target record exists, there is nothing to conflict with the baseline; if such a record were intended, it is missing from the corpus.",
+      "citations": [
+        "analytics-customer-migration-audit-evidence-1192.md"
+      ]
+    },
+    {
+      "tool_variant": "strided-across-corpus",
+      "question": "rate-limit",
+      "searches": [
+        "events per request",
+        "events per request:",
+        "maximum number of events",
+        "per request",
+        "events per batch"
+      ],
+      "answered": true,
+      "answer": "No record in the corpus states a concrete maximum number of events per request that I could verify. Searching for 'events per request', 'maximum number of events', 'per request', and 'events per batch' matched only generic boilerplate lines in 12 files (each beginning 'This is a detailed working record for the ... team ...' or a document title). Those lines are truncated in the search output before any limit value appears, so I cannot confirm a number, and I found no record stating a conflicting value. The one concrete limit-related line surfaced was a platform baseline note in analytics-customer-migration-audit-evidence-1192.md (30-day event retention, RPO 15 minutes, RTO 2 hours), which does not address events per request. I could not check the full bodies of the matching documents.",
+      "citations": [
+        "analytics-customer-migration-audit-evidence-1192.md",
+        "analytics-ingestion-test-plan-1684.md",
+        "billing-rate-limits-test-plan-1765.md",
+        "data-platform-observability-test-plan-0562.md"
+      ]
+    }
+  ]
+}
