@@ -119,11 +119,16 @@ def report(out: Path, docs: Docs, truth: Truth, manifest: dict, responses: dict,
         lines.append(f"| {name} | {case['group']} | "+' | '.join(cells)+' |')
     lines += ['', '## Fixed-setting deviation', '', 'The provider rejected temperature=0 with HTTP 400, so this rerun uses the provider-required temperature=1 consistently across every condition. This is a documented protocol deviation; model, prompt, fixture and output schema remain fixed.', '', '## Paired evaluation', '']
     deltas = []
+    pairs = set()
     for a, b in zip(rows[::2], rows[1::2]):
-        if a['request_sha'] == b['request_sha']:
+        pair = (a['request_sha'], b['request_sha'])
+        if pair in pairs:
+            reason = 'reused pair, not an independent observation'
+        elif a['request_sha'] == b['request_sha']:
             reason = 'identical inputs; no independent comparison'
         elif a['status'] == b['status'] == 'ok':
             delta = len(a['verified'])-len(b['verified'])
+            pairs.add(pair)
             deltas.append(delta)
             reason = f'{delta:+} verified findings for source order versus BM25'
         else:
@@ -133,7 +138,12 @@ def report(out: Path, docs: Docs, truth: Truth, manifest: dict, responses: dict,
     if deltas:
         verdict = f'Source order won {sum(d>0 for d in deltas)} of {len(deltas)} distinct pairs on verified findings. '
         verdict += 'A descriptive advantage in this sample only.' if all(d>0 for d in deltas) else 'No consistent source-order advantage established.'
-    lines += ['', verdict, '', '## Verified examples', '']
+    lines += ['', verdict, '', 'BM25 uses a fixed 32K estimated budget; all six rows share one response. The comparison measures evidence selection, not reasoning quality at equal input. Complete evidence sets available for the ten violations:', '']
+    for r in rows:
+        if not r['duplicate_input']:
+            visible = sum(c['visible'] for c in r['cases'].values() if c['group'] != 'control')
+            lines.append(f"- {r['limit']} {r['lane']}: {visible} available; {len(r['verified']) if 'verified' in r else 'unknown'} verified.")
+    lines += ['', 'Budget disclosure: the temperature-1 rerun exceeded the 12-call authorization. Four batches of six plus one retry made 25 submissions, including a rate-limited attempt. Only the last six successful responses remain in the replay store. Row costs are estimates, not total spend; do not sum repeated rows.', '', '## Verified examples', '']
     examples = set()
     for r in rows:
         for claim in r.get('claims', []):

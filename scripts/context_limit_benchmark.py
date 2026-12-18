@@ -15,6 +15,8 @@ from .context_fixture import MODEL, ROOT, digest, encode, fixture, matrix, reque
 STORE = ROOT / 'generated/context-study'
 ENDPOINT = 'https://api.subq.ai/v1/chat/completions'
 CAP = 12
+# Historical submissions include discarded runs. Never reset this with the cache.
+PRIOR_SUBMISSIONS = 25
 
 
 def preflight(count: int, budget: int, rates: list[float], key: str) -> None:
@@ -22,7 +24,7 @@ def preflight(count: int, budget: int, rates: list[float], key: str) -> None:
         raise ValueError('Unexpected endpoint or model')
     if not key.strip() or not key.isascii() or any(c.isspace() for c in key):
         raise ValueError('Missing or invalid credential')
-    if not 0 < count <= budget <= CAP:
+    if not 0 < count <= budget <= CAP or PRIOR_SUBMISSIONS + count > CAP:
         raise ValueError('Missing or insufficient call allowance')
     if len(rates) != 2 or not all(math.isfinite(r) and r >= 0 for r in rates):
         raise ValueError('Supply confirmed input and output USD per million')
