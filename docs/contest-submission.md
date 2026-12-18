@@ -1,4 +1,6 @@
-# Contest submission package
+# Contest submission notes
+
+This file is submission logistics, not the product README. See [../README.md](../README.md) for what Corpus is.
 
 Deadline: **Friday, 18 December 2026, 11:59 p.m. PT** (= 19 Dec 07:59 UTC).
 Entry counts only with **both** an X post **and** the entry form.
