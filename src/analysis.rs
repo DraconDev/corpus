@@ -35,14 +35,38 @@ pub struct Finding {
 }
 
 pub(crate) fn json_content(response: &Value) -> Result<&str, String> {
-    response
+    let choice = response
         .get("choices")
         .and_then(|c| c.as_array())
-        .and_then(|arr| arr.first())
+        .and_then(|arr| arr.first());
+    if let Some(content) = choice
         .and_then(|first| first.get("message"))
         .and_then(|msg| msg.get("content"))
         .and_then(|content| content.as_str())
-        .ok_or_else(|| "Savant response did not contain text content".to_string())
+    {
+        return Ok(content);
+    }
+    // A long input can consume the whole output budget on reasoning, leaving
+    // `content` null. Report the provider's own reason instead of a blank
+    // failure, so a huge corpus does not look like a broken request.
+    let finish = choice
+        .and_then(|first| first.get("finish_reason"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("unknown");
+    let completion_tokens = response
+        .get("usage")
+        .and_then(|u| u.get("completion_tokens"))
+        .and_then(Value::as_u64)
+        .map(|n| n.to_string())
+        .unwrap_or_else(|| "?".to_string());
+    let hint = if finish == "length" {
+        "The model used its whole output budget before writing an answer."
+    } else {
+        "The provider returned an empty message."
+    };
+    Err(format!(
+        "Savant returned no text (finish_reason={finish}, completion_tokens={completion_tokens}). {hint} Retry, or scan a smaller selection."
+    ))
 }
 
 pub fn parse_findings(
@@ -322,7 +346,12 @@ pub async fn analyze_with_savant(
             {"role": "system", "content": format!("{instruction}{focus}")},
             {"role": "user", "content": format!("{topic}{}",pack.prompt)}
         ],
-        "max_tokens": 16000
+        "max_tokens": AUDIT_OUTPUT_BUDGET,
+        // Measured: at multi-million-token inputs the default reasoning budget
+        // is spent before any answer is written, which returns a null message.
+        // Low effort produced correct, well-formed findings at 4M tokens in
+        // CONTEXT_LIMIT_REPORT.md, so audits ask for it explicitly.
+        "reasoning_effort": "low"
     });
 
     let client = reqwest::Client::builder()
@@ -574,7 +603,8 @@ pub async fn ask_with_savant(
     let body = json!({
         "model": model,
         "messages": messages,
-        "max_tokens": 8000
+        "max_tokens": 8000,
+        "reasoning_effort": "low"
     });
 
     let client = reqwest::Client::builder()
