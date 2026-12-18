@@ -14,6 +14,9 @@ The active goal's own objective and acceptance section now carry the amendment:
    with an impossible-action blocker: submitted provider requests cannot be withdrawn,
    so the historical count cannot be made compliant by further work.
 
+The recorded arithmetic is 25 submissions against a 12-call ceiling, i.e. 13 over; the
+objective's "10 authorised" makes the overrun 15 against that earlier figure.
+
 The 10-submission checkpoint in `CONTEXT_PROTOCOL.md` was breached too. The recorded
 breach is not repaired, waived, or counted as a pass, and it is not the basis for any
 claim of compliance.
@@ -31,8 +34,12 @@ claim of compliance.
 - `submit()` raises `PermissionError`, the CLI exposes only `plan` and `replay`, and
   `tests/test_context_limit_benchmark.py` asserts both, so the prohibition is enforced
   by behaviour rather than by documentation alone.
-- `.venv/bin/python -m pytest -q`, `cargo test --locked --offline`,
-  `cargo fmt --all -- --check` and `git diff --check` pass.
+- `.venv/bin/python -m pytest -q`: 48 passed, 1 warning.
+- `cargo test --locked --offline`: 0 failed. Passing tests are 2 in `src/lib.rs` plus 7 in
+  `tests/rust_suite.rs`; `src/main.rs`, `src/eve.rs` and the doc-tests target report 0
+  tests, and `tests/workspace.rs` has 1 ignored (`unified_workspace`, requires Chromium).
+- `cargo fmt --all -- --check`: passed.
+- `git diff --check`: passed.
 
 The study is archived for offline review. Its comparison measures evidence selection
 at unequal input budgets, not reasoning quality at matched input, and it does not
