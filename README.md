@@ -107,7 +107,7 @@ Open **Connections** to sign in. GitHub can reuse an existing `gh auth login` se
 
 Use `CORPUS_<PROVIDER>_CLIENT_ID` and `CORPUS_<PROVIDER>_CLIENT_SECRET` with GITHUB, GOOGLE, SLACK, MICROSOFT or DROPBOX. Register `/oauth/<provider>/callback` in lowercase. For a private HTTPS proxy, preserve the local host and set CORPUS_PUBLIC_URL to the exact browser origin. Avoid logging callback queries.
 
-Preview retrieves provider content and uses temporary local files. Individual API responses are capped at 8 MB and a selection at 32 MB. Only the four most recent snapshots are available, for up to 30 minutes. Analyze sends the previewed input to Savant and saves the input and report in local SQLite. Tokens are stored unencrypted in `~/.local/share/corpus/connections.json` with owner-only file permissions. Sign in again on expiry. Disconnect forgets the local token and invalidates previews. Revoke provider authorization separately. Saved scans remain.
+Preview retrieves provider content and uses temporary local files. Individual API responses are capped at 8 MB and a selection at 32 MB. Only the four most recent snapshots are available, for up to 30 minutes. Analyze sends the previewed input to the provider and saves the input and report in local SQLite. Tokens are stored unencrypted in `~/.local/share/corpus/connections.json` with owner-only file permissions. Sign in again on expiry. Disconnect forgets the local token and invalidates previews. Revoke provider authorization separately. Saved scans remain.
 
 Example setup uses the Google account for both Drive and Gmail.
 
@@ -129,7 +129,7 @@ Run the offline benchmark from a clean checkout with `PYTHONPATH=src .venv/bin/p
 
 [Read the verified comparison](ATLAS_REPORT.md). The local workspace opens **Settlement audit** when the generated folder exists. Select **Report** to compare the saved findings, or **Files** to inspect individual receipts. Reanalyze sends the full folder with the same four-dispute question. The earlier Atlas work graph is a template stress test with broken references and repeated prose.
 
-Run these commands from the repository root after creating the 100 Atlas documents. The build and report steps run locally. The other two each make a Savant request and may incur usage charges.
+Run these commands from the repository root after creating the 100 Atlas documents. The build and report steps run locally. The other two each make a provider request and may incur usage charges.
 
 ```sh
 uv run python scripts/atlas_trial.py build
@@ -138,4 +138,4 @@ uv run python scripts/atlas_trial.py full
 uv run python scripts/settlement_report.py
 ```
 
-Generated sources and responses remain local under `generated/`. The synthetic ledger data is deterministic. Regenerated Savant prose and responses can vary.
+Generated sources and responses remain local under `generated/`. The synthetic ledger data is deterministic. Regenerated model prose and responses can vary.
