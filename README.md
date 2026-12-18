@@ -1,25 +1,33 @@
 # Corpus
 
-**An auditor for what your organisation has already written down.**
+**One finding needed a 1.92M-token window. Nothing smaller could hold it.**
 
-Your knowledge is spread across policy docs, support calls, runbooks, audit packets, ticket exports and mail. Each record is defensible on its own. The problems live between them: a promise that outlived the policy, a runbook that still promotes a region the architecture demoted, a limit that two teams wrote down differently.
+Corpus audits a whole document collection in a single model pass and reports where the records contradict each other, quoting the line on each side.
 
-Corpus reads the whole collection in one pass and reports those contradictions, with a quoted line from each side. You decide what to fix.
+Here is a real finding from a live scan of the committed 2,327-record demo corpus. The model cited five records as jointly contradicting the retention policy:
 
 ```text
-Corpus  ·  Atlas work graph  ·  2,327 records  ·  2,630,121 input tokens
-Scan · 5 findings
+[HIGH] Multiple approved retention exceptions far exceed the standard 30-day policy,
+       so a uniform 30-day customer statement is incomplete.
 
-[HIGH]  A customer was quoted a 60-day retention window while the policy says 30 days
-        support-retention-customer-call-0752.md: quoted a 60-day retention window
-        analytics-retention-audit-evidence-1108.md: Standard event retention is 30 days.
-
-[HIGH]  Multiple approved retention exceptions exceed the policy, so a uniform
-        30-day statement is incomplete                 (5 cited records)
-[MEDIUM] Export requests target data already past the retention window
-[MEDIUM] Customer FAQ says access tokens last 60 minutes; the baseline says 15
-[LOW]    Release docs say Thursday 16:00 UTC; the baseline says Tuesday 14:00 UTC
+       cited records at 173,968 and 2,094,596 estimated tokens
+       -> 1,920,628 tokens apart, 64% of the corpus
 ```
+
+Those five records sit up to **1.92M tokens apart**. A 1M window holds one side. Top-k retrieval ranks each record on its own wording, and none of them says "policy violation". A summariser compresses the exceptions and the rule into one paragraph, where the disagreement becomes an opinion. Only a window that contains all five can report the conflict with all five citations.
+
+The rest of the same scan:
+
+```text
+[HIGH]   A customer was quoted a 60-day retention window; the policy says 30 days
+[MEDIUM] Export requests target data already past the retention window      206,313 apart
+[MEDIUM] Customer FAQ says access tokens last 60 minutes; the baseline says 15
+[LOW]    Release docs say Thursday 16:00 UTC; the baseline says Tuesday 14:00  499,011 apart
+```
+
+`2,327 records · 2,630,121 billed input tokens · 0 ignored · 5 findings in 48s`
+
+Reproduce the distances: `python3 scripts/finding_spans.py demo/atlas-work-graph evidence/scan-9.json`. The scan itself is in [evidence/scan-9.json](evidence/scan-9.json).
 
 ## The question it answers
 
