@@ -230,7 +230,26 @@ fn test_parse_findings_and_demo_fixture() {
     assert_eq!(parsed[0].paths, vec!["README.md".to_string()]);
 
     let allowed: HashSet<String> = ["README.md".to_string()].into_iter().collect();
-    assert!(parse_findings(r#"{"findings":[{"id":"f1","severity":"high","category":"drift","summary":"s","explanation":"e","paths":["outside.txt"],"evidence":["x"],"confidence":"high"}]}"#, Some(&allowed)).is_err());
+    let outside = r#"{"findings":[{"id":"f1","severity":"high","category":"drift","summary":"s","explanation":"e","paths":["outside.txt"],"evidence":["x"],"confidence":"high"}]}"#;
+    let withheld = parse_findings(outside, Some(&allowed)).unwrap();
+    assert!(
+        withheld.is_empty(),
+        "a finding citing an unverifiable path must never reach the report"
+    );
+
+    // A model that cites a bare filename for a packed path is resolved when the
+    // basename is unambiguous, and withheld when it is not.
+    let nested: HashSet<String> = ["src/service.py".to_string(), "other/service.py".to_string()]
+        .into_iter()
+        .collect();
+    let bare = r#"{"findings":[{"id":"f1","severity":"high","category":"drift","summary":"s","explanation":"e","paths":["service.py"],"evidence":["port 8081"],"confidence":"high"}]}"#;
+    assert!(
+        parse_findings(bare, Some(&nested)).unwrap().is_empty(),
+        "an ambiguous basename must not be guessed"
+    );
+    let unique: HashSet<String> = ["src/service.py".to_string()].into_iter().collect();
+    let resolved = parse_findings(bare, Some(&unique)).unwrap();
+    assert_eq!(resolved[0].paths, vec!["src/service.py".to_string()]);
 
     let demo_pack = pack_directory("demo/port-mismatch", "docs").unwrap();
     let demo_findings = fixture_findings(&demo_pack);

@@ -93,6 +93,7 @@ pub fn parse_findings(
 
     let mut findings = Vec::with_capacity(raw_findings.len());
     let mut ids = HashSet::new();
+    let mut rejected = 0usize;
     for (idx, item) in raw_findings.iter().enumerate() {
         let index = idx + 1;
         let obj = item
@@ -129,11 +130,26 @@ pub fn parse_findings(
             return Err(format!("Finding {index} must cite at least one path"));
         }
         if let Some(allowed) = allowed_paths {
-            if paths.iter().any(|p| !allowed.contains(p)) {
-                return Err(format!(
-                    "Finding {index} cites a path outside the scanned corpus"
-                ));
+            // A multi-million-token pack often makes the model cite a bare
+            // filename where the pack uses a labelled path. Resolve
+            // unambiguous basenames, and withhold only the finding whose
+            // sources cannot be verified instead of discarding the report.
+            let mut resolved = Vec::with_capacity(paths.len());
+            let mut verified = true;
+            for path in &paths {
+                match resolve_path(path, allowed) {
+                    Some(found) => resolved.push(found),
+                    None => {
+                        verified = false;
+                        break;
+                    }
+                }
             }
+            if !verified {
+                rejected += 1;
+                continue;
+            }
+            paths = resolved;
         }
         let ev_val = obj["evidence"]
             .as_array()
@@ -191,7 +207,35 @@ pub fn parse_findings(
             confidence,
         });
     }
+    if rejected > 0 {
+        if let Some(first) = findings.first_mut() {
+            first.explanation = format!(
+                "{} ({} finding(s) withheld: the cited source could not be verified.)",
+                first.explanation, rejected
+            );
+        }
+    }
     Ok(findings)
+}
+
+/// Resolve one citation against the packed document paths: exact match first,
+/// then a leading `./`, then an unambiguous basename.
+fn resolve_path(cited: &str, allowed: &HashSet<String>) -> Option<String> {
+    if allowed.contains(cited) {
+        return Some(cited.to_string());
+    }
+    let wanted = cited.trim_start_matches("./");
+    if allowed.contains(wanted) {
+        return Some(wanted.to_string());
+    }
+    let base = wanted.rsplit('/').next().unwrap_or(wanted);
+    let mut matches = allowed
+        .iter()
+        .filter(|candidate| candidate.rsplit('/').next() == Some(base));
+    match (matches.next(), matches.next()) {
+        (Some(only), None) => Some(only.clone()),
+        _ => None,
+    }
 }
 
 pub fn fixture_findings(pack: &PackResult) -> Vec<Finding> {
