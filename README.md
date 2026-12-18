@@ -6,15 +6,15 @@ Contest entry (SubQ Contextmaxxing, deadline 2026-12-15 11:59pm PT) — targetin
 
 ## The idea in one line
 
-Open Corpus in a browser, point it at a repository, mail export, Drive folder, or local document folder, and it reads the selected source material in *one Savant request*. It reports inconsistencies, drift, risks, and ideas the corpus contains but nobody has connected.
+Open Corpus in a browser, point it at a repository, mail export, Drive folder, or local document folder, and it reads the selected source material in *one pass*. It reports inconsistencies, drift, risks, and ideas the corpus contains but nobody has connected.
 
 ## Why one-shot, not an agent
 
-Coding agents clone down and climb files one by one; their synthesis is lossy notes. Corpus ingests atomically: cross-file patterns (auth implemented three ways, a changed API updated in four of five places) only exist when everything is visible at once. Savant's 4M context vs 1M for rivals is the whole point — demo corpora are chosen to clear 1M tokens honestly (source + docs only, no build artefacts).
+Coding agents clone down and climb files one by one; their synthesis is lossy notes. Corpus ingests atomically: cross-file patterns (auth implemented three ways, a changed API updated in four of five places) only exist when everything is visible at once. That single-pass guarantee is the product — it holds for any source set larger than a coding agent can hold in notes, and demo corpora are chosen to clear 1M tokens honestly (source + docs only, no build artefacts).
 
 ## Web application
 
-Corpus is planned as a local web application. A small local service handles filesystem access, token counting, corpus assembly, Savant credentials, scan persistence, and fingerprint comparison. The browser provides the scan setup, progress view, token counter, file tree, findings, evidence, and rescan history.
+Corpus is planned as a local web application. A small local service handles filesystem access, token counting, corpus assembly, provider credentials, scan persistence, and fingerprint comparison. The browser provides the scan setup, progress view, token counter, file tree, findings, evidence, and rescan history.
 
 The scanner is read-only. It reports findings with source paths and evidence, while the person using it decides what to change.
 
@@ -30,7 +30,7 @@ The current workspace usability audit and ordered implementation backlog are in 
 
 Choose a source on Overview, type a request and press **Send**. Try “What port is configured?”, “Create project Release and scan it for conflicting deadlines” or “Scan project Release for stale configuration.” For multiple sources, include exact paths such as “Create project Review from local folders demo and src and scan it for port mismatches.”
 
-The Rust workspace sends your prompt to Savant to determine the next step. For questions it then sends the original question and selected files for a cited answer. Follow-up questions in the Ask tab use the loaded files directly. For actions, check the proposed sources and edit the project name or audit focus before applying. Creating a project saves it locally even if preview fails. **Run audit** sends the previewed files and focus to Savant. Each provider request may incur usage charges.
+The Rust workspace sends your prompt to the model provider to determine the next step. For questions it then sends the original question and selected files for a cited answer. Follow-up questions in the Ask tab use the loaded files directly. For actions, check the proposed sources and edit the project name or audit focus before applying. Creating a project saves it locally even if preview fails. **Run audit** sends the previewed files and focus to the provider. Each provider request may incur usage charges.
 
 The offline demo uses limited local rules and simulated answers. Run the isolated browser check with Chromium installed using `cargo test --locked --test workspace -- --ignored`.
 
@@ -42,17 +42,17 @@ The MVP is local and user-triggered. Connections supports provider sign-in. Sche
 
 ## Development status
 
-The first vertical slice now includes deterministic repository packing, repository, mail, and document-folder modes, PDF, DOCX, PPTX, ODT, and RTF text extraction, source-only default exclusions, token estimates, content fingerprints, a browser preview endpoint, cancellable analysis jobs, a Savant adapter, validated findings parsing, local SQLite persistence, rescan comparison, and a browser report view with file severity markers. A live Savant smoke test has been verified against the demo corpus.
+The first vertical slice now includes deterministic repository packing, repository, mail, and document-folder modes, PDF, DOCX, PPTX, ODT, and RTF text extraction, source-only default exclusions, token estimates, content fingerprints, a browser preview endpoint, cancellable analysis jobs, a single-pass provider adapter, validated findings parsing, local SQLite persistence, rescan comparison, and a browser report view with file severity markers. A live provider smoke test has been verified against the demo corpus.
 
 To test locally, run `cargo test` (or `PYTHONPATH=src python3 -m pytest -q` for the legacy Python suite). Start the native Rust web service with `cargo r` (or `cargo run --bin corpus-launcher`), then open `http://127.0.0.1:8787` in a browser. Run [the offline Atlas demo](DEMO.md) with `./demo.sh`. Python 3 prepares roughly three million estimated tokens locally and the browser opens the project preview automatically.
 
-The shortest launch commands are `cargo r` / `./run.sh` for the real Savant-backed Rust server and `./demo.sh` for the offline demo. Both serve `http://127.0.0.1:8787` by default and automatically read `~/.config/subq/key` if `SUBQ_API_KEY` is unset. Set `CORPUS_PORT` when another port is needed.
+The shortest launch commands are `cargo r` / `./run.sh` for the provider-backed Rust server and `./demo.sh` for the offline demo. Both serve `http://127.0.0.1:8787` by default and automatically read `~/.config/subq/key` if `SUBQ_API_KEY` is unset. Set `CORPUS_PORT` when another port is needed.
 
 After setting `SUBQ_API_KEY`, run `cargo run --bin corpus-launcher -- --smoke demo` for a one-request smoke test against `demo/`.
 
 The `demo/` directory contains a deliberately inconsistent miniature corpus. Point the app at it to demonstrate cross-file findings without scanning the project’s own implementation.
 
-## Savant-generated corpus
+## Generated fixture corpus
 
 To create a larger cross-referenced fixture with realistic documentation drift, run `python scripts/generate_savant_corpus.py`. It reads the Pi-managed key from `~/.config/subq/key` when `SUBQ_API_KEY` is not set, resumes past existing files, and writes 100 Markdown documents to `generated/atlas-knowledge/` by default. The fixture contains 20 handbooks and 80 short team records, with a few intentional operational contradictions for Corpus to surface. Use `--count 8` for a smaller run or `--overwrite` to regenerate existing files.
 
