@@ -64,6 +64,15 @@ def test_preflight(monkeypatch):
         runner.preflight(9, 12, [1, 2], 'test')
 
 
+def test_live_submission_is_prohibited(monkeypatch):
+    with pytest.raises(PermissionError, match='offline review only'):
+        runner.submit(b'{}', 'test')
+    monkeypatch.setattr(sys, 'argv', ['bench', 'live'])
+    with pytest.raises(SystemExit):
+        with contextlib.redirect_stderr(io.StringIO()):
+            runner.main()
+
+
 def test_citations_require_all_visible_sources():
     docs, truth = fixture()
     case = truth['Flint']
