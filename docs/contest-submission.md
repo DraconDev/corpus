@@ -10,33 +10,29 @@ Entry counts only with **both** an X post **and** the entry form.
 - Form: <https://subq.ai/contextmax>
 - Ready-to-post images: `~/Pictures/corpus-post/01-report-live-5-findings.png`, `02-findings-list.png`
 
-## X post — ready to paste (269 counted)
+## X post — ready to paste (255 counted)
+
+```
+same question, two windows
+
+4M: found the contradiction and quoted both sides
+200K: "no record designates eu-west-1 as a write promotion target"
+
+one @subquadratic request over 2.63M tokens vs a 200K slice
+github.com/DraconDev/corpus #BuiltWithSavant #contest
+```
+
+Alternative (271 counted):
 
 ```
 same corpus, same question, two windows
 
-4M: found the runbook that promotes eu-west-1 for writes and flagged the conflict
+4M: found the runbook promoting eu-west-1 for writes
 
 200K: "no record designates eu-west-1 as a write promotion target"
 
-2.63M tokens in one @subquadratic Savant request vs a 200K retrieval slice
-
-github.com/DraconDev/corpus
-#BuiltWithSavant #contest
-```
-
-Alternative opener (274 counted):
-
-```
-been arguing that context size actually matters so i tested it
-
-3M tokens in one savant request: found the contradiction and quoted both sides
-same corpus, 200K retrieval slice: "no record states a different value"
-
-it doesn't miss politely, it gives you an all-clear
-
-github.com/DraconDev/corpus
-#BuiltWithSavant #contest
+one @subquadratic Savant request vs a 200K retrieval slice
+github.com/DraconDev/corpus #BuiltWithSavant #contest
 ```
 
 ### Thread version (shows the receipts)
