@@ -10,62 +10,60 @@ Entry counts only with **both** an X post **and** the entry form.
 - Form: <https://subq.ai/contextmax>
 - Ready-to-post images: `~/Pictures/corpus-post/01-report-live-5-findings.png`, `02-findings-list.png`
 
-## X post — ready to paste (264 counted)
-
-Casual, first-person testing voice. Nothing here claims a product verdict, just what came back.
+## X post — ready to paste (269 counted)
 
 ```
-shoved 2.63M tokens of ops docs into one @subquadratic Savant request
+same corpus, same question, two windows
 
-no chunking, no rag. got 5 contradictions, one needing records ~1.9M tokens apart
+4M: found the runbook that promotes eu-west-1 for writes and flagged the conflict
 
-long context finally felt like a feature, not a spec number
+200K: "no record designates eu-west-1 as a write promotion target"
+
+2.63M tokens in one @subquadratic Savant request vs a 200K retrieval slice
 
 github.com/DraconDev/corpus
 #BuiltWithSavant #contest
 ```
 
-Alternative (273 counted):
+Alternative opener (274 counted):
 
 ```
-been testing what savant's big context is actually good for
+been arguing that context size actually matters so i tested it
 
-2.63M tokens of boring ops docs, one request, no chunking, no rag → 5 contradictions, incl. five exception records 1.9M tokens apart that break the 30 day policy
+3M tokens in one savant request: found the contradiction and quoted both sides
+same corpus, 200K retrieval slice: "no record states a different value"
+
+it doesn't miss politely, it gives you an all-clear
 
 github.com/DraconDev/corpus
 #BuiltWithSavant #contest
 ```
 
-### Thread version (if you want to show the work)
+### Thread version (shows the receipts)
 
-**1/**
-```
-shoved 2.63M tokens of ops docs into one @subquadratic Savant request
-
-no chunking, no rag. got 5 contradictions, one needing records ~1.9M tokens apart
-
-long context finally felt like a feature, not a spec number
-
-github.com/DraconDev/corpus
-#BuiltWithSavant #contest
-```
+**1/** the post above.
 
 **2/**
 ```
-the interesting bit is the distance
+the 200K lane wasn't a token sample. i gave it the top 153 records bm25 ranked for the same question — a fair 200K budget, the way you'd actually feed a smaller model
 
-this finding cited 5 records, from 174k to 2.09M tokens into the corpus. a 1M window holds one side of it. top-k retrieval ranks each record on its own words, and none of them says "policy breach"
-
-1.92M tokens apart is why it needed the whole thing
+it still said the contradicting record didn't exist, because that record shares no wording with the question
 ```
 
-**3/** (optional, the only place I'd mention numbers)
+**3/**
 ```
-for context, on the measured set: full corpus 10/10 contradictions verified, bm25 top-3 0/10. and a 1.8M-token audit got 4/4 while the same question over 63k tokens of daily summaries got 0/4
+on the broad question the pattern held: full corpus caught a planted contradiction with both sides cited. both 200K lanes (retrieval-shaped and evenly spread) caught none of the three planted ones
 
-summarising is where the disagreement turns into an opinion
+they returned neighbouring observations instead. confident, plausible, wrong
+```
 
-repro: python3 scripts/finding_spans.py demo/atlas-work-graph evidence/scan-9.json
+**4/** (optional, only if you want the numbers)
+```
+same repo has the measured sets: full context 10/10 verified vs bm25 top-3 0/10, and 1.8M tokens 4/4 vs 63k of daily summaries 0/4
+
+runs and repro commands are in evidence/context-compare.json
+
+#BuiltWithSavant #contest
 ```
 
 ## Entry form fields
