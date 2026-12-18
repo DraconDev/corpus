@@ -34,6 +34,10 @@ def test_context_conditions_are_stable_and_replayable(tmp_path, monkeypatch):
                                 choices=[dict(finish_reason='stop', message=dict(content='{"findings":[]}'))]))
 
     monkeypatch.setattr(runner, 'submit', mock)
+    with pytest.raises(ValueError, match='allowance'):
+        runner.collect(docs, plan, 12, [1, 2], 'test')
+    assert not sent
+    monkeypatch.setattr(runner, 'PRIOR_SUBMISSIONS', 0)
     runner.collect(docs, plan, 10, [1, 2], 'test')
     runner.collect(docs, plan, 10, [1, 2], 'test')
     assert len(sent) == len({r['request_sha'] for r in plan['rows']}) <= 12
@@ -48,6 +52,7 @@ def test_context_conditions_are_stable_and_replayable(tmp_path, monkeypatch):
 
 
 def test_preflight(monkeypatch):
+    monkeypatch.setattr(runner, 'PRIOR_SUBMISSIONS', 0)
     monkeypatch.delenv('SUBQ_API_URL', raising=False)
     monkeypatch.delenv('SUBQ_MODEL', raising=False)
     for count, budget, rates, key in [(9, 12, [1, 2], ''), (9, 8, [1, 2], 'test'),

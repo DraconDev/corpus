@@ -47,9 +47,20 @@ The provider rejected temperature=0 with HTTP 400, so this rerun uses the provid
 - 1000000: +5 verified findings for source order versus BM25.
 - 2000000: +6 verified findings for source order versus BM25.
 - 4000000: +10 verified findings for source order versus BM25.
-- uncapped: +10 verified findings for source order versus BM25.
+- uncapped: reused pair, not an independent observation.
 
-Source order won 6 of 6 distinct pairs on verified findings. A descriptive advantage in this sample only.
+Source order won 5 of 5 distinct pairs on verified findings. A descriptive advantage in this sample only.
+
+BM25 uses a fixed 32K estimated budget; all six rows share one response. The comparison measures evidence selection, not reasoning quality at equal input. Complete evidence sets available for the ten violations:
+
+- 100000 full: 2 available; 2 verified.
+- 100000 bm25: 0 available; 0 verified.
+- 500000 full: 3 available; 3 verified.
+- 1000000 full: 5 available; 5 verified.
+- 2000000 full: 6 available; 6 verified.
+- 4000000 full: 10 available; 10 verified.
+
+Budget disclosure: the temperature-1 rerun exceeded the 12-call authorization. Four batches of six plus one retry made 25 submissions, including a rate-limited attempt. Only the last six successful responses remain in the replay store. Row costs are estimates, not total spend; do not sum repeated rows.
 
 ## Verified examples
 
