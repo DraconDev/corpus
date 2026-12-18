@@ -10,59 +10,33 @@ Entry counts only with **both** an X post **and** the entry form.
 - Form: <https://subq.ai/contextmax>
 - Ready-to-post images: `~/Pictures/corpus-post/01-report-live-5-findings.png`, `02-findings-list.png`
 
-## X post — ready to paste (255 counted)
+## The message
+
+Post (276 counted; X counts the link as 23):
 
 ```
 same question, two windows
 
-4M: found the contradiction and quoted both sides
+4M: found it, quoted both sides
 200K: "no record designates eu-west-1 as a write promotion target"
 
-one @subquadratic request over 2.63M tokens vs a 200K slice
+with search the 200K one finds that, then misses the next
+
+one @subquadratic request, 2.63M tokens
 github.com/DraconDev/corpus #BuiltWithSavant #contest
 ```
 
-Alternative (271 counted):
+Reply (248 counted) — pre-empts "just give it a search tool":
 
 ```
-same corpus, same question, two windows
+being straight about the second half: the 200K lane had no search tool, so i gave it one
 
-4M: found the runbook promoting eu-west-1 for writes
+failover: first query found the runbook and cited it. works
 
-200K: "no record designates eu-west-1 as a write promotion target"
-
-one @subquadratic Savant request vs a 200K retrieval slice
-github.com/DraconDev/corpus #BuiltWithSavant #contest
+events-per-request: five queries, never surfaced the 12,000 line — it reuses the baseline's words
 ```
 
-If someone replies "just give it a search tool", the honest answer is already in the repo: `evidence/lookup-experiment.json` shows the model does try, finds the failover record on its first query in two of three tool variants, and misses the rate-limit one in all three because that sentence shares its wording with thousands of baseline copies.
-
-### Thread version
-
-**1/** the post above.
-
-**2/**
-```
-the 200K lane wasn't a token sample. i gave it the top 153 records bm25 ranked for the same question — a fair budget, the way you'd actually feed a smaller model
-
-it still said the contradicting record didn't exist
-```
-
-**3/**
-```
-with a search tool it's better: first query "eu-west-1 write promotion target", found it, cited it
-
-but on the events-per-request question five sensible queries never surfaced the 12,000 line, because that sentence reuses the baseline's wording
-
-long context skips the guessing
-```
-
-**4/** (optional numbers)
-```
-measured sets in the repo: full context 10/10 verified vs bm25 top-3 0/10, and 1.8M tokens 4/4 vs 63k of daily summaries 0/4
-
-runs: evidence/context-compare.json, evidence/lookup-experiment.json
-```
+Both are also in [post.txt](post.txt) for copy-paste. Every claim traceable: `evidence/context-compare.json` (the two windows), `evidence/lookup-experiment.json` (six search-tool runs, including the failures).
 
 ## Entry form fields
 

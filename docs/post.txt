@@ -1,0 +1,17 @@
+same question, two windows
+
+4M: found it, quoted both sides
+200K: "no record designates eu-west-1 as a write promotion target"
+
+with search the 200K one finds that, then misses the next
+
+one @subquadratic request, 2.63M tokens
+github.com/DraconDev/corpus #BuiltWithSavant #contest
+
+--- reply ---
+
+being straight about the second half: the 200K lane had no search tool, so i gave it one
+
+failover: first query found the runbook and cited it. works
+
+events-per-request: five queries, never surfaced the 12,000 line — it reuses the baseline's words
