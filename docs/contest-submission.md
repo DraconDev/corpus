@@ -44,7 +44,7 @@ Both are also in [post.txt](post.txt) for copy-paste. Every claim traceable: `ev
 |---|---|
 | Full name | (yours) |
 | Email | (yours) |
-| X handle | @DraconDev |
+| X handle | @dracon_uk |
 | Country of residence | (yours) |
 | X post link | paste after posting |
 | Repo link | https://github.com/DraconDev/corpus |
