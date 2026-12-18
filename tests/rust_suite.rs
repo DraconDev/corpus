@@ -238,6 +238,65 @@ fn test_parse_findings_and_demo_fixture() {
 }
 
 #[test]
+fn offline_findings_quote_the_packed_corpus() {
+    // The offline demo must never invent an excerpt: every evidence line has to
+    // be readable in the cited document of the same pack.
+    let dir = temp_dir("fixture-quotes");
+    let docs: [(&str, &str); 6] = [
+        (
+            "support-retention-customer-call-0001.md",
+            "Customer statement to verify: the account team quoted a 60-day retention window.",
+        ),
+        (
+            "analytics-retention-audit-evidence-0002.md",
+            "Standard event retention is 30 days.",
+        ),
+        (
+            "risk-regional-failover-runbook-0003.md",
+            "Exception under review: this runbook still names eu-west-1 as a write promotion target.",
+        ),
+        (
+            "risk-regional-failover-design-review-0004.md",
+            "The primary region is us-east-1 with eu-west-1 read replica.",
+        ),
+        (
+            "developer-experience-rate-limits-requirements-0005.md",
+            "Compatibility note: an older SDK example uses 12,000 events per request.",
+        ),
+        (
+            "developer-experience-rate-limits-test-plan-0006.md",
+            "The normal event limit is 10,000 events per request.",
+        ),
+    ];
+    for (name, body) in docs {
+        fs::write(dir.join(name), body).unwrap();
+    }
+    let pack = pack_directory(dir.to_str().unwrap(), "docs").unwrap();
+    let findings = fixture_findings(&pack);
+    let ids: Vec<&str> = findings.iter().map(|f| f.id.as_str()).collect();
+    assert_eq!(
+        ids,
+        vec![
+            "fixture-atlas-retention",
+            "fixture-atlas-failover",
+            "fixture-atlas-rate-limit"
+        ]
+    );
+    for finding in &findings {
+        assert_eq!(finding.paths.len(), 2, "{} cites two records", finding.id);
+        for line in &finding.evidence {
+            let (path, quote) = line.split_once(": ").expect("path and quote");
+            let source = fs::read_to_string(dir.join(path)).unwrap();
+            assert!(
+                source.contains(quote),
+                "{} quotes text missing from {path}",
+                finding.id
+            );
+        }
+    }
+}
+
+#[test]
 fn test_storage_scans_and_projects_and_comparisons() {
     let dir = temp_dir("storage");
     let pack = pack_directory("demo", "docs").unwrap();
