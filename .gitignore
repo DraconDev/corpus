@@ -62,6 +62,7 @@ fleet.db
 fleet_run_latest.json
 fleet_scheduler_latest.json
 fleet_scheduler_state.json
+generated/
 global_recipes.json
 keys.json
 keys/master.age
@@ -91,8 +92,6 @@ trajectory-*.txt
 web/games/audit-evidence/
 web/games/wip/football-forever/audit-evidence/
 web/games/wip/football-forever/docs/audit/
-# Large files (auto-added by dracon-sync)
-generated/
 !affiliate/.env.credentials.md
 !config/creds.json
 !config/licenses.json
