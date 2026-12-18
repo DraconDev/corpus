@@ -136,3 +136,6 @@ web/games/wip/football-forever/docs/audit/
 !state/events/*.jsonl
 # --- END DRACON MANAGED BLOCK ---
 *.egg-info/
+
+# Captured UI frames are regenerable working material, not deliverables.
+docs/screenshots/

@@ -28,3 +28,11 @@ dev = [
 
 [tool.setuptools.package-data]
 corpus = ["workspace.html"]
+
+[tool.pytest.ini_options]
+# Tests import the top-level `scripts` package as well as `corpus`, so the
+# repository root must be importable. Without this, `pytest` (as run in CI)
+# collects the module but cannot import it.
+pythonpath = ["."]
+addopts = "-q"
+testpaths = ["tests"]
