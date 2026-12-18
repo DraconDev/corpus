@@ -495,7 +495,7 @@ aside .sidebar-more{order:2}
 </div>
 <div class="ws-hero-meta">
 <div id="stats"></div>
-<div class="ctx-meter" aria-label="Savant 4M context usage"><div class="ctx-fill" id="ctx-fill"></div></div>
+<div class="ctx-meter" aria-label="4M-token context usage"><div class="ctx-fill" id="ctx-fill"></div></div>
 </div>
 </div>
 <div class="bar">
@@ -517,7 +517,7 @@ aside .sidebar-more{order:2}
 </div>
 <div id="ask-thread" aria-live="polite"></div>
 <form id="ask-form" class="ask-compose">
-<input id="ask-input" placeholder="Ask Savant about the loaded files…" autocomplete="off">
+<input id="ask-input" placeholder="Ask about the loaded files…" autocomplete="off">
 <button type="submit" class="primary" id="ask-send">Ask</button>
 </form>
 </div>
@@ -553,7 +553,7 @@ aside .sidebar-more{order:2}
 </div>
 <div id="panel-github" class="picker-box" hidden>
 <div class="all-github-card" id="github-all-card">
-<div><strong>Entire GitHub account (*)</strong><small>Packs accessible repositories in one pass up to Savant's ~4M context budget.</small></div>
+<div><strong>Entire GitHub account (*)</strong><small>Packs accessible repositories in one pass up to the ~4M context budget.</small></div>
 <div class="picker-item-actions"><button type="button" id="github-select-all">Use all (*)</button><button type="button" id="github-queue-all" hidden>+ Queue all repos</button></div>
 </div>
 <div class="picker-toolbar"><input id="github-filter" type="search" placeholder="Filter GitHub repositories…" aria-label="Filter GitHub repositories" style="flex:1;height:33px"><button type="button" id="github-connect-btn" hidden>Connect GitHub</button></div>
@@ -575,7 +575,7 @@ aside .sidebar-more{order:2}
 <label><span id="path-label">Source directory</span><div class="path-row"><input id="path" placeholder="/path/to/folder" autocomplete="off"><button type="button" id="stage-current" hidden>+ Queue</button></div></label>
 <label id="source-label-wrap" hidden>Label (optional)<input id="source-label" placeholder="e.g. Backend repo" autocomplete="off"></label>
 <small id="source-hint">Preview reads files locally. Documents mode extracts PDF, DOCX, PPTX, ODT and RTF. Mixed mode also includes EML and MBOX mail.</small>
-<div class="context-note"><b>Savant 4M context · single pass</b><br>Corpus packs selected files whole with no chunking. If entire GitHub (<code>*</code>) exceeds ~3.5M tokens, trailing files are listed under ignored.</div>
+<div class="context-note"><b>4M context · single pass</b><br>Corpus packs selected files whole with no chunking. If entire GitHub (<code>*</code>) exceeds ~3.5M tokens, trailing files are listed under ignored.</div>
 <div id="staged-wrap" class="staged-box" hidden><small id="staged-heading">Queued to add</small><div class="staged-list" id="staged-list"></div></div>
 <div id="setup-error" class="form-error" hidden></div>
 <button type="submit" class="primary" id="preview">Preview files</button>
@@ -638,7 +638,7 @@ function lock(value){
   $('analyze').title=needsSetup?'Set SUBQ_API_KEY and restart to analyze.':'Run full-context audit'
   $('analyze').disabled=value||!pack?.documents.length||needsSetup
   if($('ask-send')){
-    $('ask-send').title=needsSetup?'Set SUBQ_API_KEY and restart to ask questions.':'Ask Savant about the loaded corpus'
+    $('ask-send').title=needsSetup?'Set SUBQ_API_KEY and restart to ask questions.':'Ask about the loaded corpus'
     $('ask-send').disabled=value||!pack?.documents.length||needsSetup
   }
   if($('home-ask-btn')){
@@ -680,7 +680,7 @@ function jumpToPath(path,snippets=[]){
 }
 function resetAsk(){
   askHistory=[]
-  $('ask-context').textContent=pack?.documents.length?(pack.documents.length+' files · '+pack.token_estimate.toLocaleString()+' est. tokens · single Savant context'):'Load a source or project to ask questions.'
+  $('ask-context').textContent=pack?.documents.length?(pack.documents.length+' files · '+pack.token_estimate.toLocaleString()+' est. tokens · single context'):'Load a source or project to ask questions.'
   renderAsk()
 }
 function renderAsk(){
@@ -696,7 +696,7 @@ function renderAsk(){
   }
   for(const msg of askHistory){
     const card=add(thread,'div','','ask-msg'+(msg.role==='user'?' user':''))
-    add(card,'div',msg.role==='user'?'You':offline?'Offline fixture':'Savant','ask-msg-role')
+    add(card,'div',msg.role==='user'?'You':offline?'Offline fixture':'Corpus','ask-msg-role')
     add(card,'div',msg.content,'ask-msg-body')
     if(msg.role==='assistant'&&((msg.paths&&msg.paths.length)||(msg.citations&&msg.citations.length))){
       const citeBox=add(card,'div','','ask-citations')
@@ -885,7 +885,7 @@ let viewGeneration=0
 function setView(mode){
   viewGeneration++
   const home=mode==='home'
-  $('plan-message').textContent=home&&savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart Corpus to enable Savant.':''
+  $('plan-message').textContent=home&&savantPill==='Needs setup'?'Set SUBQ_API_KEY and restart Corpus to enable analysis.':''
   $('focus-row').hidden=true
   $('audit-focus').value=''
   $('overview').setAttribute('aria-current',home?'page':'false')
@@ -1159,7 +1159,7 @@ if(demoProjectId){
 const promptInput=$('home-ask-input'), targetMenu=$('home-ask-target')
 const planDialog=$('plan-dialog'), planMessage=$('plan-message')
 $('home-ask-form').hidden=$('ask-tab').hidden=!plannerEnabled
-if(plannerEnabled&&savantPill==='Needs setup')planMessage.textContent='Set SUBQ_API_KEY and restart Corpus to enable Savant.'
+if(plannerEnabled&&savantPill==='Needs setup')planMessage.textContent='Set SUBQ_API_KEY and restart Corpus to enable analysis.'
 $('home-ask-btn').disabled=savantPill==='Needs setup'
 function describeTarget(target,plan){
   if(plan.sources.length)return {sources:plan.sources}
@@ -1207,7 +1207,7 @@ async function handleRequest(prompt,target){
     $('plan-target').textContent=project?(creating?'Copy sources from ':'Scan project ')+project.name:'Selected sources'
     $('plan-sources').replaceChildren()
     for(const s of sources)add($('plan-sources'),'li',modeNames[s.mode]+' · '+(s.mode==='github'&&s.path==='*'?'All accessible repositories within scan limits':s.path))
-    $('plan-note').textContent=scanning?'Preview files first. Run audit starts the scan'+(offline?' with demo results.':' and sends the included text to Savant.'): 'Saves this project locally without starting a scan.'
+    $('plan-note').textContent=scanning?'Preview files first. Run audit starts the scan'+(offline?' with demo results.':' and sends the included text to the provider.'): 'Saves this project locally without starting a scan.'
     const apply=$('plan-apply')
     apply.textContent=creating?(scanning?'Create and preview':'Create project'):'Preview files'
     apply.disabled=false
@@ -1241,7 +1241,7 @@ async function handleRequest(prompt,target){
         $('audit-focus').value=focus
         $('focus-row').hidden=false
         tab(false)
-        status(offline?'Review the files, then run the offline audit. Demo findings are simulated.':'Review the files and focus. Run audit sends the included files to Savant.')
+        status(offline?'Review the files, then run the offline audit. Demo findings are simulated.':'Review the files and focus. Run audit sends the included files to the provider.')
       }catch(e){
         const error=planDialog.open?$('plan-error'):planMessage
         error.textContent=e.message
@@ -1256,7 +1256,7 @@ async function handleRequest(prompt,target){
 planDialog.oncancel=e=>{if($('plan-apply').disabled)e.preventDefault()}
 $('plan-cancel').onclick=()=>planDialog.close()
 
-$('home-ask-btn').title=offline?'Local demo. No files leave your computer.':'Sends your request to Savant. Questions also share the selected files.'
+$('home-ask-btn').title=offline?'Local demo. No files leave your computer.':'Sends your request to the provider. Questions also share the selected files.'
 $('home-ask-form').onsubmit=async e=>{
   e.preventDefault()
   const q=$('home-ask-input').value.trim()
@@ -1467,7 +1467,7 @@ async function preview(id){
 }
 for(const id of ['ops','mega','demo','atlas','custom'])$(id).onclick=()=>preview(id)
 const cloudModes={
-  github:['GitHub repository','owner/repository or *','Up to 400 eligible files per repository, or * for your entire GitHub account within Savant’s 4M context budget.'],
+  github:['GitHub repository','owner/repository or *','Up to 400 eligible files per repository, or * for your entire GitHub account within the ~4M context budget.'],
   gmail:['Gmail search','from:team@example.com newer_than:30d','Up to 50 matching messages.'],
   drive:['Google Drive folder','Folder ID from the Drive URL','Google Docs and text files among the first 50 direct children.']
 }
