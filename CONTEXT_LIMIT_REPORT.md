@@ -60,7 +60,7 @@ BM25 uses a fixed 32K estimated budget; all six rows share one response. The com
 - 2000000 full: 6 available; 6 verified.
 - 4000000 full: 10 available; 10 verified.
 
-Budget disclosure: the temperature-1 rerun exceeded the 12-call authorization. Four batches of six plus one retry made 25 submissions, including a rate-limited attempt. Only the last six successful responses remain in the replay store. Row costs are estimates, not total spend; do not sum repeated rows.
+Budget disclosure: the temperature-1 rerun exceeded the 12-call authorization. Four batches of six plus one retry made 25 submissions, including a rate-limited attempt. Only the last six successful responses remain in the replay store. Row costs are estimates, not total spend; do not sum repeated rows. The breached ceiling is not claimed as satisfied; see CONTEXT_VERIFICATION.md for the user-approved acceptance terms that govern this archived study.
 
 ## Verified examples
 
