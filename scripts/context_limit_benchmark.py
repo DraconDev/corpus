@@ -2,10 +2,8 @@
 from __future__ import annotations
 
 import argparse
-import http.client
 import json
 import math
-import ssl
 import os
 import time
 from pathlib import Path
@@ -31,14 +29,7 @@ def preflight(count: int, budget: int, rates: list[float], key: str) -> None:
 
 
 def submit(body: bytes, key: str) -> tuple[int, bytes]:
-    connection = http.client.HTTPSConnection('api.subq.ai', timeout=900, context=ssl.create_default_context(cafile='/etc/static/ssl/certs/ca-bundle.crt'))
-    try:
-        connection.request('POST', '/v1/chat/completions', body,
-                           {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
-        response = connection.getresponse()
-        return response.status, response.read()
-    finally:
-        connection.close()
+    raise PermissionError('Archived study: offline review only')
 
 
 def collect(docs: dict, manifest: dict, budget: int, rates: list[float], key: str) -> None:
@@ -68,7 +59,7 @@ def collect(docs: dict, manifest: dict, budget: int, rates: list[float], key: st
         start = time.monotonic()
         try:
             status, raw = submit(body, key)
-        except (OSError, http.client.HTTPException) as exc:
+        except OSError as exc:
             status, raw = 0, encode({'error': type(exc).__name__})
         metadata = dict(status=status, seconds=time.monotonic()-start, request_sha=sha, raw_sha=digest(raw))
         (slot / 'response.bin').write_bytes(raw)
@@ -85,7 +76,7 @@ def replay(manifest: dict) -> tuple[dict, list[float]]:
     for sha in {r['request_sha'] for r in manifest['rows']}:
         slot = STORE / sha
         if not slot.exists():
-            continue
+            raise ValueError('Missing archived response; refusing partial replay')
         meta = json.loads((slot / 'metadata.json').read_bytes())
         raw = (slot / 'response.bin').read_bytes()
         if meta['request_sha'] != sha or digest(raw) != meta['raw_sha']:
@@ -97,23 +88,16 @@ def replay(manifest: dict) -> tuple[dict, list[float]]:
 def main() -> None:
     from .context_report import report
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=['plan', 'preflight', 'live', 'replay'], default='plan', nargs='?')
-    parser.add_argument('--calls', type=int, default=0)
-    parser.add_argument('--rates', type=float, nargs=2, default=[])
+    parser.add_argument('mode', choices=['plan', 'replay'], default='replay', nargs='?')
     parser.add_argument('--out', type=Path, default=Path.cwd())
     args = parser.parse_args()
     docs, truth = fixture()
     manifest = matrix(docs, truth)
     count = len({r['request_sha'] for r in manifest['rows']})
     print(f'{count} distinct requests; {len(manifest["rows"])} paired lane records')
-    if args.mode in ('live', 'preflight'):
-        key_file = Path.home() / '.config/subq/key'
-        key = os.getenv('SUBQ_API_KEY') or (key_file.read_text().strip() if key_file.exists() else '')
-        preflight(count, args.calls, args.rates, key)
-        if args.mode == 'preflight':
-            return
-        collect(docs, manifest, args.calls, args.rates, key)
-    responses, rates = ({}, []) if args.mode == 'plan' else replay(manifest)
+    if args.mode == 'plan':
+        return
+    responses, rates = replay(manifest)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'CONTEXT_MANIFEST.json').write_bytes(encode(manifest) + b'\n')
     report(args.out, docs, truth, manifest, responses, rates)
