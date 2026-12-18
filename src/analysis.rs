@@ -174,26 +174,67 @@ pub fn fixture_findings(pack: &PackResult) -> Vec<Finding> {
     if pack.documents.is_empty() {
         return Vec::new();
     }
-    let policy = "Standard event retention is 30 days.";
-    let promise = "the account team quoted a 60-day retention window.";
-    let baseline = pack
-        .documents
-        .iter()
-        .find(|d| d.path.contains("retention-requirements-") && d.content.contains(policy));
-    let call = pack.documents.iter().find(|d| {
-        d.path.contains("support-retention-customer-call-") && d.content.contains(promise)
-    });
-    if let (Some(baseline), Some(call)) = (baseline, call) {
-        return vec![Finding {
-            id: "fixture-atlas-retention".into(),
-            severity: "high".into(),
-            category: "contradiction".into(),
-            summary: "Support quoted 60 days of retention against a 30-day policy".into(),
-            explanation: "Offline demo finding. Confirm whether this customer has an approved exception before relying on the longer retention window.".into(),
-            paths: vec![baseline.path.clone(), call.path.clone()],
-            evidence: vec![format!("{}: {policy}", baseline.path), format!("{}: {promise}", call.path)],
-            confidence: "high".into(),
-        }];
+    let mut findings = Vec::new();
+    // Each offline finding quotes text that exists in the packed corpus, so the
+    // demo shows real cross-document contradictions rather than invented ones.
+    let drifts: [(&str, &str, &str, &str, &str); 3] = [
+        (
+            "fixture-atlas-retention",
+            "The account team quoted a 60-day retention window against a 30-day policy",
+            "quoted a 60-day retention window",
+            "retention",
+            "Standard event retention is 30 days.",
+        ),
+        (
+            "fixture-atlas-failover",
+            "A failover runbook names eu-west-1 as a write promotion target while the baseline keeps it read-only",
+            "eu-west-1 as a write promotion target",
+            "regional-failover",
+            "eu-west-1 read replica",
+        ),
+        (
+            "fixture-atlas-rate-limit",
+            "An SDK example allows 12,000 events per request while the platform limit is 10,000",
+            "12,000 events per request",
+            "rate-limits",
+            "10,000 events per request",
+        ),
+    ];
+    for (id, summary, drift, topic, baseline) in drifts {
+        let Some(stated) = pack
+            .documents
+            .iter()
+            .find(|d| d.content.contains(drift))
+        else {
+            continue;
+        };
+        let Some(rule) = pack
+            .documents
+            .iter()
+            .find(|d| d.path.contains(topic) && d.content.contains(baseline))
+            .or_else(|| pack.documents.iter().find(|d| d.content.contains(baseline)))
+        else {
+            continue;
+        };
+        findings.push(Finding {
+            id: id.to_string(),
+            severity: "high".to_string(),
+            category: "contradiction".to_string(),
+            summary: summary.to_string(),
+            explanation: format!(
+                "Offline demo finding read from the packed corpus. {} states the exception; {} states the baseline. Confirm which one is authoritative before relying on either.",
+                stated.path, rule.path
+            ),
+            paths: vec![stated.path.clone(), rule.path.clone()],
+            evidence: vec![
+                format!("{}: {drift}", stated.path),
+                format!("{}: {baseline}", rule.path),
+            ],
+            confidence: "high".to_string(),
+        });
+    }
+    if !findings.is_empty() {
+        return findings;
     }
     let port_docs: Vec<_> = pack
         .documents
