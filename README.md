@@ -29,6 +29,21 @@ The rest of the same scan:
 
 Reproduce the distances: `python3 scripts/finding_spans.py demo/atlas-work-graph evidence/scan-9.json`. The scan itself is in [evidence/scan-9.json](evidence/scan-9.json).
 
+## What a 200K window sees
+
+For the sake of argument: same corpus, same question, two lanes. Full lane gets all 2,327 records (3.04M estimated tokens). The 200K lane gets the top 153 records a BM25 ranking fills to the same question — a fair 200K budget, not a token sample.
+
+| Question asked | 4M window (whole corpus) | 200K window (top-153 retrieval) |
+|---|---|---|
+| Which record names `eu-west-1` as a write promotion target, and does that conflict with the baseline? | Names the runbook, quotes it, and states the conflict with the read-replica baseline | **"No record in the corpus designates eu-west-1 as a write promotion target"** |
+| What is the maximum events per request, and does any record state a different value? | Finds the requirements records citing 12,000 against the 10,000 platform limit | **"The maximum number of events per request is 10,000. No record in the corpus states a different value."** |
+
+The 200K lane does not return "I could not find it". It returns a confident all-clear, which is worse: a reviewer reads that as verification. The record it needed was outside the window, and retrieval never ranked it because a runbook line about a write target shares no vocabulary with a question about failover policy.
+
+On the broad question, the pattern holds: the full corpus caught a planted contradiction with both sides cited, while both 200K lanes (retrieval-shaped and evenly-spread) caught none of the three planted contradictions — they returned neighbouring observations instead.
+
+Reproduce: `python3 scripts/context_compare.py --prepare /tmp/ctxcmp --full-report evidence/scan-9.json` and the saved runs in [evidence/context-compare.json](evidence/context-compare.json).
+
 ## The question it answers
 
 > What does my organisation collectively know that nobody has put together yet?

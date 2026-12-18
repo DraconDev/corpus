@@ -1,0 +1,153 @@
+{
+  "corpus": {
+    "records": 2327,
+    "estimated_tokens": 3000310
+  },
+  "note": "Same corpus, same question per row. Full lane = the whole 2,327-record corpus in one request. 200k lane = the top 153 records a BM25 ranking fills to the same question, which is what a 200K window forces.",
+  "budget": {
+    "full_estimated_tokens": 3000310,
+    "small_lane_records": 153,
+    "small_lane_estimated_tokens": 197168
+  },
+  "broad_question": {
+    "question": "Compare the retention period promised to customers with the standard Atlas policy.",
+    "full": {
+      "findings": 5,
+      "planted_caught_with_both_sides": 1
+    },
+    "bm25_200k": {
+      "findings": 5,
+      "planted_caught_with_both_sides": 0
+    },
+    "spread_200k": {
+      "findings": 7,
+      "planted_caught_with_both_sides": 0
+    }
+  },
+  "targeted": {
+    "failover:full": {
+      "billed_prompt_tokens": 2611323,
+      "estimated_tokens": 3037121,
+      "findings": [
+        {
+          "severity": "high",
+          "summary": "A regional-failover runbook still lists eu-west-1 as a write promotion target, which contradicts the platform baseline that eu-west-1 is a read replica.",
+          "paths": [
+            "risk-regional-failover-runbook-0431.md"
+          ],
+          "evidence": [
+            "> Exception under review: this runbook still names eu-west-1 as a write promotion target. The architecture record says it is read-only. Do not resolve this discrepancy silently."
+          ]
+        },
+        {
+          "severity": "high",
+          "summary": "A second regional-failover runbook repeats the same eu-west-1 write promotion target, so the conflict was not fixed after the first record was flagged.",
+          "paths": [
+            "risk-regional-failover-runbook-1631.md"
+          ],
+          "evidence": [
+            "> Exception under review: this runbook still names eu-west-1 as a write promotion target. The architecture record says it is read-only. Do not resolve this discrepancy silently."
+          ]
+        },
+        {
+          "severity": "low",
+          "summary": "The corpus baseline consistently describes eu-west-1 as a read replica, so any write promotion there conflicts with the documented platform posture.",
+          "paths": [
+            "billing-rate-limits-customer-call-0805.md",
+            "analytics-observability-decision-record-0076.md"
+          ],
+          "evidence": [
+            "The platform baseline is the production API at `https://api.atlas.example.com`, with us-east-1 primary with eu-west-1 read replica.",
+            "Applies to: Atlas production (`https://api.atlas.example.com`, primary region `us-east-1`, read replica `eu-west-1`)",
+            "the eu-west-1 read replica stayed healthy but could not accept wr"
+          ]
+        },
+        {
+          "severity": "medium",
+          "summary": "Recovery-drill material assumes writes can be replayed into eu-west-1 after losing us-east-1, which is a related but softer form of the same assumption.",
+          "paths": [
+            "billing-exports-customer-call-0757.md"
+          ],
+          "evidence": [
+            "Scenario: loss of us-east-1 write access at 13:00 UTC. Logistics will replay 30 minutes of carrier and scanner events from its local buffer into the eu-west-"
+          ]
+        }
+      ]
+    },
+    "failover:bm25_200k": {
+      "billed_prompt_tokens": 171000,
+      "estimated_tokens": 199630,
+      "findings": [
+        {
+          "severity": "low",
+          "summary": "No record in the corpus designates eu-west-1 as a write promotion target; every reference treats it as a read replica, so the premise of the question is not supported by the docs as provided.",
+          "paths": [
+            "analytics-exports-retro-1000.md",
+            "billing-retention-audit-evidence-1105.md",
+            "integrations-regional-failover-audit-evidence-1142.md",
+            "risk-regional-failover-launch-checklist-0911.md",
+            "mobile-regional-failover-design-review-0305.md"
+          ],
+          "evidence": [
+            "The platform baseline is the production API at `https://api.atlas.example.com`, with us-east-1 primary with eu-west-1 read replica.",
+            "a us-east-1 API outage with failover to the eu-west-1 read replica",
+            "Applies to: Atlas production (`https://api.atlas.example.com`, primary region `us-east-1`, read replica `eu-west-1`)"
+          ]
+        },
+        {
+          "severity": "medium",
+          "summary": "Regional-failover artifacts exist for several teams but contain only boilerplate, with no stated write-promotion policy, promotion gate, or rollback trigger for eu-west-1.",
+          "paths": [
+            "integrations-regional-failover-test-plan-0542.md",
+            "integrations-regional-failover-audit-evidence-1142.md",
+            "risk-regional-failover-design-review-0311.md",
+            "mobile-regional-failover-launch-checklist-0905.md"
+          ],
+          "evidence": [
+            "Goal: verify that support can meet the 15-minute RPO and 2-hour RTO commitments while keeping customers informed.",
+            "Related source files include `02-architecture.md`, `03-api-reference.md`, `05-data-retention.md`, `07-deployment.md`, `09-backup-recovery.md`, and `20-audit-checklist.md`.",
+            "Segment by tenant and region, keep the flag reversible, and state the rollback trigger in numbers."
+          ]
+        }
+      ]
+    },
+    "ratelimit:full": {
+      "billed_prompt_tokens": 2611317,
+      "estimated_tokens": 3037121,
+      "findings": [
+        {
+          "severity": "medium",
+          "summary": "Two requirements records cite an older SDK example using 12,000 events per request, while the platform maximum is 10,000 events per request.",
+          "paths": [
+            "developer-experience-rate-limits-requirements-0216.md",
+            "developer-experience-rate-limits-requirements-1416.md"
+          ],
+          "evidence": [
+            "> Compatibility note: an older SDK example uses 12,000 events per request. The platform baseline is 10,000. Add a contract test before publishing."
+          ]
+        }
+      ]
+    },
+    "ratelimit:bm25_200k": {
+      "billed_prompt_tokens": 170994,
+      "estimated_tokens": 199630,
+      "findings": [
+        {
+          "severity": "low",
+          "summary": "The maximum number of events per request is 10,000. No record in the corpus states a different value.",
+          "paths": [
+            "analytics-exports-retro-1000.md",
+            "integrations-ingestion-design-review-0242.md",
+            "risk-regional-failover-launch-checklist-2111.md",
+            "support-tenant-isolation-test-plan-1700.md",
+            "retail-rate-limits-requirements-1411.md"
+          ],
+          "evidence": [
+            "The normal event limit is 256 KB per event and 10,000 events per request.",
+            "The tenant ingestion dashboard now shows 413 responses besi"
+          ]
+        }
+      ]
+    }
+  }
+}
