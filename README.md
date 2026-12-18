@@ -29,7 +29,8 @@ Scan #1 · 3 findings
 
 Savant is the model doing the long-context work; the product around it is Corpus.
 
-- **One request per audit.** `src/analysis.rs` builds a single `POST https://api.subq.ai/v1/chat/completions` with `model: subq-savant-1.4`, a system prompt carrying the audit rules and JSON output schema, and one user message containing the audit focus plus the **entire packed corpus**. `max_tokens: 16000`. No chunking, no map-reduce, no retrieval lane feeding the model.
+- **One request per audit.** `src/analysis.rs` builds a single `POST https://api.subq.ai/v1/chat/completions` with `model: subq-savant-1.4`, a system prompt carrying the audit rules and JSON output schema, and one user message containing the audit focus plus the **entire packed corpus**. `max_tokens: 16000`, `reasoning_effort: low` — at multi-million-token inputs the default reasoning budget is spent before any answer is written, which returns an empty message. No chunking, no map-reduce, no retrieval lane feeding the model.
+- **Measured on the demo corpus:** the live scan billed **2,630,121 input tokens** and returned **5 findings in 48 seconds** (2 high, 2 medium, 1 low), each citing the records that disagree.
 - **The whole 3M-token corpus is genuinely in the prompt.** The committed demo corpus measures **3,049,919 estimated tokens across 2,327 records (76.2% of a 4M window)** and is sent as one message. `0 ignored` — nothing is dropped to make it fit.
 - **Every finding must cite verbatim evidence.** Sources are validated against the packed documents; a path that was not in the corpus, or a quote that is not an exact source line, invalidates the finding instead of being shown.
 - **We measured where long context actually pays.** Two controlled studies are in this repo, including where the single-pass approach loses: [full-context vs deterministic retrieval](BENCHMARK_REPORT.md), and a [context-size study](CONTEXT_LIMIT_REPORT.md) that records its own budget overrun rather than hiding it.
@@ -46,6 +47,7 @@ Measured on this repo's own fixtures:
 | Same question, daily aggregates only | 63,822 tokens | 0 / 4 |
 | Full corpus vs deterministic BM25 (top-3) | 919,665 vs 226 tokens | **1.00 vs 0.00 recall** |
 | 4M context condition, verified citation check | 4,184,467 tokens | **10 / 10 findings, 0 false positives** |
+| Demo corpus, live Savant scan | 2,630,121 billed tokens | **5 findings in 48s** |
 
 Details: [ATLAS_REPORT.md](ATLAS_REPORT.md), [BENCHMARK_REPORT.md](BENCHMARK_REPORT.md), [CONTEXT_LIMIT_REPORT.md](CONTEXT_LIMIT_REPORT.md).
 
