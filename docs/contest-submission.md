@@ -35,31 +35,33 @@ one @subquadratic Savant request vs a 200K retrieval slice
 github.com/DraconDev/corpus #BuiltWithSavant #contest
 ```
 
-### Thread version (shows the receipts)
+If someone replies "just give it a search tool", the honest answer is already in the repo: `evidence/lookup-experiment.json` shows the model does try, finds the failover record on its first query in two of three tool variants, and misses the rate-limit one in all three because that sentence shares its wording with thousands of baseline copies.
+
+### Thread version
 
 **1/** the post above.
 
 **2/**
 ```
-the 200K lane wasn't a token sample. i gave it the top 153 records bm25 ranked for the same question — a fair 200K budget, the way you'd actually feed a smaller model
+the 200K lane wasn't a token sample. i gave it the top 153 records bm25 ranked for the same question — a fair budget, the way you'd actually feed a smaller model
 
-it still said the contradicting record didn't exist, because that record shares no wording with the question
+it still said the contradicting record didn't exist
 ```
 
 **3/**
 ```
-on the broad question the pattern held: full corpus caught a planted contradiction with both sides cited. both 200K lanes (retrieval-shaped and evenly spread) caught none of the three planted ones
+with a search tool it's better: first query "eu-west-1 write promotion target", found it, cited it
 
-they returned neighbouring observations instead. confident, plausible, wrong
+but on the events-per-request question five sensible queries never surfaced the 12,000 line, because that sentence reuses the baseline's wording
+
+long context skips the guessing
 ```
 
-**4/** (optional, only if you want the numbers)
+**4/** (optional numbers)
 ```
-same repo has the measured sets: full context 10/10 verified vs bm25 top-3 0/10, and 1.8M tokens 4/4 vs 63k of daily summaries 0/4
+measured sets in the repo: full context 10/10 verified vs bm25 top-3 0/10, and 1.8M tokens 4/4 vs 63k of daily summaries 0/4
 
-runs and repro commands are in evidence/context-compare.json
-
-#BuiltWithSavant #contest
+runs: evidence/context-compare.json, evidence/lookup-experiment.json
 ```
 
 ## Entry form fields

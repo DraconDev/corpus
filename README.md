@@ -44,6 +44,16 @@ On the broad question, the pattern holds: the full corpus caught a planted contr
 
 Reproduce: `python3 scripts/context_compare.py --prepare /tmp/ctxcmp --full-report evidence/scan-9.json` and the saved runs in [evidence/context-compare.json](evidence/context-compare.json).
 
+### Can a 200K model just look it up?
+
+Fair challenge: the lane above had no search tool, so "no record seems to indicate" was partly the harness talking. We ran it again with a literal search tool over the same corpus and up to five search rounds.
+
+It does try. On the failover question the model's first query was `eu-west-1 write promotion target`, it found the runbook in round one, and it answered with the right citation. Two of three tool variants recovered it. The third variant returned baseline lines instead of the exception line and the model then said no such record existed.
+
+On the rate-limit question it composed five sensible queries (`events per request`, `maximum number of events`, `events per batch`…) and never got the 12,000 line back, because that sentence shares its wording with thousands of boilerplate copies of the baseline. It answered that it could not verify a different value.
+
+So: retrieval can recover these when the query vocabulary is guessable from the question, and degrades exactly when the exception reuses the baseline's words. Long context does not have to guess a query, which is the whole difference. All six runs are in [evidence/lookup-experiment.json](evidence/lookup-experiment.json); the tool variants differ only in how matches are capped, and that alone flipped a result — a retrieval-precision effect, not a context-size one.
+
 ## The question it answers
 
 > What does my organisation collectively know that nobody has put together yet?
