@@ -139,11 +139,11 @@ def reviewed_pack(request: PreviewRequest):
 def index() -> str:
 
     offline = os.getenv("CORPUS_ANALYZER") == "fixture"
-    analyzer = "Offline fixture" if offline else "SubQ Savant"
+    analyzer = "Offline fixture" if offline else "Whole-corpus audit"
     savant_status = "Demo mode · no login" if offline else (
         "Server API key loaded" if os.getenv("SUBQ_API_KEY") else "Needs key · set SUBQ_API_KEY"
     )
-    savant_pill = "Demo" if offline else ("Configured" if os.getenv("SUBQ_API_KEY") else "Needs setup")
+    savant_pill = "Demo mode" if offline else ("AI ready" if os.getenv("SUBQ_API_KEY") else "Needs setup")
     return (Path(__file__).with_name("workspace.html").read_text(encoding="utf-8")
             .replace("__PLANNER__", "disabled")
             .replace("__ENGINE__", analyzer)

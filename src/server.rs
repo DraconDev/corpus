@@ -334,7 +334,7 @@ async fn index(State(state): State<AppState>) -> Html<String> {
     let analyzer = if offline {
         "Offline fixture"
     } else {
-        "SubQ Savant"
+        "Whole-corpus audit"
     };
     let savant_status = if offline {
         "Demo mode · no login"
@@ -344,9 +344,9 @@ async fn index(State(state): State<AppState>) -> Html<String> {
         "Needs key · set SUBQ_API_KEY"
     };
     let savant_pill = if offline {
-        "Demo"
+        "Demo mode"
     } else if has_key {
-        "Configured"
+        "AI ready"
     } else {
         "Needs setup"
     };
