@@ -1,6 +1,6 @@
 # Corpus
 
-**One finding needed a 1.92M-token window. Nothing smaller could hold it.**
+**What a big context window is actually worth, measured.**
 
 Corpus audits a whole document collection in a single model pass and reports where the records contradict each other, quoting the line on each side.
 
@@ -14,7 +14,7 @@ Here is a real finding from a live scan of the committed 2,327-record demo corpu
        -> 1,920,628 tokens apart, 64% of the corpus
 ```
 
-Those five records sit up to **1.92M tokens apart**. A 1M window holds one side. Top-k retrieval ranks each record on its own wording, and none of them says "policy violation". A summariser compresses the exceptions and the rule into one paragraph, where the disagreement becomes an opinion. Only a window that contains all five can report the conflict with all five citations.
+Those five records sit up to **1.92M tokens apart**. A 1M window holds one side of that. Top-k retrieval ranks each record on its own wording, and none of them says "policy violation". A summariser merges the exceptions and the rule into one paragraph, where the disagreement quietly becomes an opinion. A window that contains all five can report the conflict with all five citations.
 
 The rest of the same scan:
 

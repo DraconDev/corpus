@@ -10,42 +10,63 @@ Entry counts only with **both** an X post **and** the entry form.
 - Form: <https://subq.ai/contextmax>
 - Ready-to-post images: `~/Pictures/corpus-post/01-report-live-5-findings.png`, `02-findings-list.png`
 
-## X post — ready to paste (273 chars)
+## X post — ready to paste (264 counted)
+
+Casual, first-person testing voice. Nothing here claims a product verdict, just what came back.
 
 ```
-Everyone quotes the 30-day retention policy. Nobody read the five exception records — spread 1.92M tokens apart — that contradict it.
+shoved 2.63M tokens of ops docs into one @subquadratic Savant request
 
-2.63M tokens in one @subquadratic Savant request joined all six and cited each one.
+no chunking, no rag. got 5 contradictions, one needing records ~1.9M tokens apart
+
+long context finally felt like a feature, not a spec number
 
 github.com/DraconDev/corpus
 #BuiltWithSavant #contest
 ```
 
-Alternatives under 280:
+Alternative (273 counted):
 
 ```
-One finding needed a 1.92M-token window: five records spread 64% of the corpus apart, jointly breaking a 30-day policy nobody checked them against.
+been testing what savant's big context is actually good for
 
-One 2.63M-token @subquadratic Savant request caught it, with five citations.
+2.63M tokens of boring ops docs, one request, no chunking, no rag → 5 contradictions, incl. five exception records 1.9M tokens apart that break the 30 day policy
 
 github.com/DraconDev/corpus
 #BuiltWithSavant #contest
 ```
 
-```
-2,327 records. 2.63M tokens in one @subquadratic Savant request. No chunking, no RAG.
+### Thread version (if you want to show the work)
 
-It joined five exception records 1.92M tokens apart and showed they break the 30-day retention policy. 5 findings, 48s, each citing both sides.
+**1/**
+```
+shoved 2.63M tokens of ops docs into one @subquadratic Savant request
+
+no chunking, no rag. got 5 contradictions, one needing records ~1.9M tokens apart
+
+long context finally felt like a feature, not a spec number
 
 github.com/DraconDev/corpus
 #BuiltWithSavant #contest
 ```
 
-## Optional follow-up reply
+**2/**
+```
+the interesting bit is the distance
 
-> Why distance is the point: the five records sit from 174K to 2.09M tokens into the corpus. A 1M window holds one side of that. BM25 top-3 ranked them separately — on this repo's measured set retrieval found 0/10 of the contradictions whole context found, because no single record contains a "policy violation" line to rank.
->
-> Reproduce: `python3 scripts/finding_spans.py demo/atlas-work-graph evidence/scan-9.json`
+this finding cited 5 records, from 174k to 2.09M tokens into the corpus. a 1M window holds one side of it. top-k retrieval ranks each record on its own words, and none of them says "policy breach"
+
+1.92M tokens apart is why it needed the whole thing
+```
+
+**3/** (optional, the only place I'd mention numbers)
+```
+for context, on the measured set: full corpus 10/10 contradictions verified, bm25 top-3 0/10. and a 1.8M-token audit got 4/4 while the same question over 63k tokens of daily summaries got 0/4
+
+summarising is where the disagreement turns into an opinion
+
+repro: python3 scripts/finding_spans.py demo/atlas-work-graph evidence/scan-9.json
+```
 
 ## Entry form fields
 
