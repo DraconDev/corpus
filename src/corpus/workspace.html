@@ -198,6 +198,7 @@ aside .sidebar-more{margin-top:auto;padding-top:8px;border-top:1px solid var(--l
 aside .sidebar-more summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:6px 10px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;cursor:pointer}
 aside .sidebar-more summary::after{content:'▸';font-size:11px;transition:transform .15s}
 aside .sidebar-more[open] summary::after{transform:rotate(90deg)}
+aside .sidebar-more:not([open]) #sources{display:none}
 aside .sidebar-more summary::-webkit-details-marker{display:none}
 aside .sidebar-more #sources{margin-top:4px}
 .form-error{padding:9px 12px;border-radius:8px;background:var(--raised);border:1px solid #525252;color:#ffb4bd;font-size:12px;margin:8px 0}
