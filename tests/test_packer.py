@@ -187,7 +187,7 @@ def test_fixture_findings_are_cited_to_the_packed_document(tmp_path):
 
 
 def test_fixture_finds_demo_port_contradiction():
-    findings = fixture_findings(pack_directory("demo", mode="docs"))
+    findings = fixture_findings(pack_directory("demo/port-mismatch", mode="docs"))
     assert findings[0].id == "fixture-port-drift"
     assert set(findings[0].paths) == {"README.md", "config.yaml", "src/service.py"}
 
