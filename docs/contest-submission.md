@@ -12,15 +12,14 @@ Entry counts only with **both** an X post **and** the entry form.
 
 ## The message
 
-Post (276 counted; X counts the link as 23). The first line states the actual difference in input — the 200K window could only hold 153 of the 2,327 records — because the windows did not see the same material, and that is the point:
+Chosen and counting 256 (X counts the link as 23). The first line names the real difference: the 200K window could only hold part of the corpus, which is the point rather than a flaw in the test.
 
 ```
-one corpus. 4M held all 2,327 records, the 200K window only held 153
+gave savant all 2,327 records (2.63M tokens), then gave the same corpus to a 200K window
 
-4M: found the contradiction, quoted both sides
+full: found the contradiction, quoted both sides
 200K: "no record designates eu-west-1 as a write promotion target"
 
-2.63M tokens in one @subquadratic request
 github.com/DraconDev/corpus #BuiltWithSavant #contest
 ```
 
