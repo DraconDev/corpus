@@ -5,6 +5,10 @@ This file is submission logistics, not the product README. See [../README.md](..
 Deadline: **Friday, 18 December 2026, 11:59 p.m. PT** (= 19 Dec 07:59 UTC).
 Entry counts only with **both** an X post **and** the entry form.
 
+**Status: post is live.** <https://x.com/dracon_uk/status/2090985774829170743>
+
+**Entry form is pre-filled** at <https://subq.ai/contextmax> with project name, description, repo link and the post link. Still needs the personal fields (first/last name, email, country), the 18+/rules checkbox and Submit — those are the entrant's own attestations.
+
 - Repo: <https://github.com/DraconDev/corpus> (public, MIT)
 - Category: **Best Document Intelligence**
 - Form: <https://subq.ai/contextmax>
