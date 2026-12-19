@@ -12,17 +12,15 @@ Entry counts only with **both** an X post **and** the entry form.
 
 ## The message
 
-Post (276 counted; X counts the link as 23):
+Post (276 counted; X counts the link as 23). The first line states the actual difference in input — the 200K window could only hold 153 of the 2,327 records — because the windows did not see the same material, and that is the point:
 
 ```
-same question, two windows
+one corpus. 4M held all 2,327 records, the 200K window only held 153
 
-4M: found it, quoted both sides
+4M: found the contradiction, quoted both sides
 200K: "no record designates eu-west-1 as a write promotion target"
 
-with search the 200K one finds that, then misses the next
-
-one @subquadratic request, 2.63M tokens
+2.63M tokens in one @subquadratic request
 github.com/DraconDev/corpus #BuiltWithSavant #contest
 ```
 
@@ -36,7 +34,7 @@ failover: first query found the runbook and cited it. works
 events-per-request: five queries, never surfaced the 12,000 line — it reuses the baseline's words
 ```
 
-Both are also in [post.txt](post.txt) for copy-paste. Every claim traceable: `evidence/context-compare.json` (the two windows), `evidence/lookup-experiment.json` (six search-tool runs, including the failures).
+Also in [post.txt](post.txt). Traceable to `evidence/context-compare.json` and `evidence/lookup-experiment.json`.
 
 ## Entry form fields
 

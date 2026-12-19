@@ -1,11 +1,9 @@
-same question, two windows
+one corpus. 4M held all 2,327 records, the 200K window only held 153
 
-4M: found it, quoted both sides
+4M: found the contradiction, quoted both sides
 200K: "no record designates eu-west-1 as a write promotion target"
 
-with search the 200K one finds that, then misses the next
-
-one @subquadratic request, 2.63M tokens
+2.63M tokens in one @subquadratic request
 github.com/DraconDev/corpus #BuiltWithSavant #contest
 
 --- reply ---
